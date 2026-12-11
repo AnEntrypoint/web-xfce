@@ -2,11 +2,12 @@ import { WindowManager } from "./wm.mjs";
 import { Panel } from "./panel.mjs";
 import { Desktop } from "./desktop.mjs";
 import { Launcher } from "./launcher.mjs";
+import { el } from "./dom.mjs";
 import { loadConfig } from "./api.mjs";
 
-const { apps, live } = await loadConfig();
+const { apps, live, thebirdUrl } = await loadConfig();
 const manager = new WindowManager(document.getElementById("surface"));
-const launcher = new Launcher({ manager, apps, live });
+const launcher = new Launcher({ manager, apps, live, thebirdUrl });
 new Panel({ element: document.getElementById("panel"), manager, launcher });
 new Desktop({
   root: document.getElementById("desktop"),
@@ -14,4 +15,13 @@ new Desktop({
   launcher,
   apps,
 });
+if (!live) {
+  document.body.append(
+    el("div", {
+      id: "hosted-note",
+      class: "hosted-note",
+      text: "Hosted demo: web apps and the Thebird window work here. Native X apps and edge processes need the local desktop server: run \"npm start\" in web-xfce.",
+    }),
+  );
+}
 if (apps[0]) launcher.open(apps[0].id);
