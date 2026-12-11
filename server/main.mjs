@@ -1,4 +1,5 @@
 import http from "node:http";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import net from "node:net";
@@ -62,11 +63,17 @@ const serveStatic = (req, res, pathname) => {
   });
 };
 
+const trusted = (req) => req.headers["x-web-xfce"] === "1" && (!req.headers.origin || req.headers.origin === "http://" + req.headers.host);
+const bearer = (req) => (req.headers.authorization ?? "").replace(/^Bearer /, "");
+const authorized = (token, session) => Boolean(session && session.token) && typeof token === "string" && token.length === session.token.length && crypto.timingSafeEqual(Buffer.from(token), Buffer.from(session.token));
+
 const handleApi = async (req, res, url) => {
+
   if (req.method === "GET" && url.pathname === "/api/config") {
     return send(res, 200, { apps: clientApps(), displays: displays.list(), thebirdUrl });
   }
   if (req.method === "POST" && url.pathname === "/api/displays") {
+    if (!trusted(req)) return send(res, 403, { error: "untrusted request" });
     const body = await readJson(req);
     const app = config.apps.find((candidate) => candidate.id === body.app && candidate.kind === "x");
     if (!app) return send(res, 404, { error: "no X app with that id" });
@@ -79,6 +86,8 @@ const handleApi = async (req, res, url) => {
   }
   const match = url.pathname.match(/^\/api\/displays\/(\d+)$/);
   if (match && req.method === "DELETE") {
+    const session = displays.get(Number(match[1]));
+    if (!trusted(req) || !authorized(bearer(req), session)) return send(res, 403, { error: "forbidden" });
     await displays.close(Number(match[1]));
     return send(res, 200, { closed: true });
   }
@@ -116,7 +125,8 @@ const server = http.createServer(async (req, res) => {
 server.on("upgrade", (req, socket, head) => {
   const match = new URL(req.url, "http://localhost").pathname.match(/^\/x\/(\d+)$/);
   const session = match ? displays.get(Number(match[1])) : undefined;
-  if (!session) return socket.destroy();
+  const socketUrl = new URL(req.url, "http://localhost");
+  if (!session || !authorized(socketUrl.searchParams.get("token"), session) || (req.headers.origin && req.headers.origin !== "http://" + req.headers.host)) return socket.destroy();
   wss.handleUpgrade(req, socket, head, (ws) => bridge(ws, session));
 });
 

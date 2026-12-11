@@ -67,7 +67,7 @@ export class Launcher {
       height: app.height,
       onClose: () => {
         closed = true;
-        if (session) api.closeDisplay(session.id).catch(() => {});
+        if (session) api.closeDisplay(session.id, session.token).catch(() => {});
       },
       render: (body) => body.append(el("div", { class: "x-status", text: "Starting " + app.name + "..." })),
     });
@@ -75,7 +75,7 @@ export class Launcher {
     api
       .openDisplay(app.id, Math.round(width), Math.round(height))
       .then((info) => {
-        if (closed) return api.closeDisplay(info.id);
+        if (closed) return api.closeDisplay(info.id, info.token);
         session = info;
         this.attach(win, info);
       })
@@ -84,9 +84,10 @@ export class Launcher {
       });
   }
 
-  socketUrl(id) {
+  socketUrl(id, token) {
     const url = new URL(`x/${id}`, location.href);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
+    url.searchParams.set("token", token);
     return url.href;
   }
 
@@ -97,7 +98,7 @@ export class Launcher {
     win.body.append(canvas);
     const view = new XView({
       canvas,
-      url: this.socketUrl(info.id),
+      url: this.socketUrl(info.id, info.token),
       cookie: info.cookie,
       status: (message) => {
         if (message) win.body.append(el("div", { class: "x-status error", text: message }));

@@ -4,15 +4,21 @@ const json = async (response) => {
   return body;
 };
 
+const guarded = { "x-web-xfce": "1" };
+
 export const api = {
   config: () => fetch("api/config").then(json),
   openDisplay: (app, width, height) =>
     fetch("api/displays", {
       method: "POST",
-      headers: { "content-type": "application/json" },
+      headers: { ...guarded, "content-type": "application/json" },
       body: JSON.stringify({ app, width, height }),
     }).then(json),
-  closeDisplay: (id) => fetch(`api/displays/${id}`, { method: "DELETE" }).then(json),
+  closeDisplay: (id, token) =>
+    fetch("api/displays/" + id, {
+      method: "DELETE",
+      headers: { ...guarded, authorization: "Bearer " + token },
+    }).then(json),
 };
 
 export const loadConfig = async () => {

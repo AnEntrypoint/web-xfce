@@ -118,6 +118,7 @@ export class Displays {
     const number = this.allocateNumber();
     const display = `:${number}`;
     const cookie = crypto.randomBytes(16).toString("hex");
+    const token = crypto.randomBytes(24).toString("hex");
     const authFile = this.writeAuth(number, cookie);
     const env = { ...this.env, XAUTHORITY: authFile };
     const log = this.logFd(number, "x");
@@ -133,6 +134,7 @@ export class Displays {
       listeners: new Set(),
       clients: 0,
       timer: null,
+      token,
       onEnd(listener) {
         this.listeners.add(listener);
       },
@@ -163,7 +165,7 @@ export class Displays {
       await this.close(number);
       throw error;
     }
-    return { ...this.describe(session), cookie };
+    return { ...this.describe(session), cookie, token };
   }
 
   async close(number) {
