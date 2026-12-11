@@ -12,7 +12,7 @@ Structure and interaction patterns follow HeyPuter/puter's GUI (src/gui/src/UI: 
 
 Environment: PORT (8800), HOST (127.0.0.1), THEBIRD_URL (http://127.0.0.1:4173, the thebird web host's DEFAULT_PORT).
 
-Browser test: start the server, then npm run test:e2e. CHROME_BIN selects the Chromium (default /usr/bin/google-chrome-stable); PLAYWRIGHT_CORE selects a playwright-core entry point.
+Browser test: start the server, then npm run test:e2e. CHROME_BIN selects the Chromium (default /data/cache/bin/chromium, the open-source Chromium; Google Chrome is not allowed here); PLAYWRIGHT_CORE selects a playwright-core entry point.
 
 ## Layout
 

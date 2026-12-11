@@ -6,7 +6,7 @@ const require = createRequire(import.meta.url);
 const playwrightPath = process.env.PLAYWRIGHT_CORE ?? "/data/workspace/ccvdemo/node_modules/playwright-core/index.js";
 const { chromium } = require(playwrightPath);
 const base = process.env.BASE_URL ?? "http://127.0.0.1:8800";
-const chrome = process.env.CHROME_BIN ?? "/usr/bin/google-chrome-stable";
+const chrome = process.env.CHROME_BIN ?? "/data/cache/bin/chromium";
 const shotDir = process.env.SHOT_DIR ?? path.join(process.cwd(), ".runtime");
 fs.mkdirSync(shotDir, { recursive: true });
 
