@@ -30,6 +30,21 @@ Why this design: it needs no root (the X server and VNC packages are unpacked fr
 
 Web apps are cheaper still: an iframe of thebird's /sites/<id>/ costs no pixel stream. gridcraft, wordcraft and pdfcraft are registered that way. The craft CLIs in /data/workspace/ac do not link libX11, libxcb, libGL, GTK or Qt, so none of them needs the X path today. Use kind "x" for any native app that does.
 
+## Edge processes (real X11 over Wisp)
+
+Processes inside edgejs reach an X display over the thebird Wisp proxy. The display is a real Xvfb listening on TCP port 6000+N with MIT-MAGIC-COOKIE-1 authentication; the cookie comes back from POST /api/displays.
+
+The edge sandbox cannot reach its own loopback, so the client uses the host's LAN address (the xDisplay field, e.g. 192.168.1.5:100). thebird must allow exactly those ports for the host's own addresses:
+
+    THEBIRD_WISP_ALLOW_LOCAL_PORTS=6100-6199 (set where thebird runs)
+
+Without it the connection is refused with write EIO. Run the checks:
+
+    npm run test:x        # X client against Xvfb directly
+    npm run test:edge-x   # the same client inside edgejs, through Wisp (needs ../thebird and Chromium)
+
+The client is xclient/xclient.cjs: connection setup, CreateWindow, MapWindow, CreateGC, PolyFillRectangle, GetImage, with a watchdog. It runs under host Node and under the edge runtime unchanged.
+
 ## Verified
 
 - Xvfb plus x11vnc on a display answers the RFB 003.008 greeting, and the WebSocket bridge carries it as binary frames.

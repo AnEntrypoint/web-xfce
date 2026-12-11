@@ -1,12 +1,25 @@
+import { execFileSync, spawn } from "node:child_process";
+import crypto from "node:crypto";
+import os from "node:os";
 import fs from "node:fs";
 import net from "node:net";
 import path from "node:path";
-import { spawn } from "node:child_process";
 
 const FIRST_NUMBER = 100;
 const LAST_NUMBER = 199;
 const VNC_PORT_BASE = 25900;
+const X_PORT_BASE = 6000;
 const IDLE_MS = 30000;
+
+const hostAddress = () => {
+  if (process.env.XHOST) return process.env.XHOST;
+  for (const entries of Object.values(os.networkInterfaces())) {
+    for (const entry of entries ?? []) {
+      if (entry.family === "IPv4" && !entry.internal) return entry.address;
+    }
+  }
+  return "127.0.0.1";
+};
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -41,8 +54,10 @@ export class Displays {
   constructor({ root }) {
     this.base = path.join(root, ".xroot");
     this.logDir = path.join(root, ".runtime", "logs");
+    this.authDir = path.join(root, ".runtime", "xauth");
     this.sessions = new Map();
     fs.mkdirSync(this.logDir, { recursive: true });
+    fs.mkdirSync(this.authDir, { recursive: true });
     this.env = {
       ...process.env,
       LD_LIBRARY_PATH: [
@@ -68,10 +83,20 @@ export class Displays {
     return fs.openSync(path.join(this.logDir, `${number}-${name}.log`), "a");
   }
 
+  writeAuth(number, cookie) {
+    const file = path.join(this.authDir, `${number}.xauth`);
+    fs.rmSync(file, { force: true });
+    fs.writeFileSync(file, "");
+    execFileSync("xauth", ["-f", file, "add", `:${number}`, "MIT-MAGIC-COOKIE-1", cookie]);
+    return file;
+  }
+
   describe(session) {
     return {
       id: session.number,
       display: session.display,
+      xDisplay: `${hostAddress()}:${session.number}`,
+      xPort: X_PORT_BASE + session.number,
       port: session.port,
       app: session.app,
       width: session.width,
@@ -87,10 +112,28 @@ export class Displays {
     return this.sessions.get(number);
   }
 
+  attach(session) {
+    session.clients += 1;
+    clearTimeout(session.timer);
+  }
+
+  detach(session) {
+    session.clients -= 1;
+    if (session.clients === 0) this.scheduleIdle(session);
+  }
+
+  scheduleIdle(session) {
+    clearTimeout(session.timer);
+    session.timer = setTimeout(() => this.close(session.number), IDLE_MS);
+  }
+
   async open({ app, width, height }) {
     const number = this.allocateNumber();
     const display = `:${number}`;
     const port = VNC_PORT_BASE + number;
+    const cookie = crypto.randomBytes(16).toString("hex");
+    const authFile = this.writeAuth(number, cookie);
+    const env = { ...this.env, XAUTHORITY: authFile };
     const log = this.logFd(number, "x");
     const children = [];
     const session = {
@@ -113,8 +156,8 @@ export class Displays {
     try {
       const xvfb = spawn(
         this.bin("Xvfb"),
-        [display, "-screen", "0", `${width}x${height}x24`, "-nolisten", "tcp", "-ac"],
-        { env: this.env, detached: true, stdio: ["ignore", log, log] },
+        [display, "-screen", "0", `${width}x${height}x24`, "-listen", "tcp", "-auth", authFile],
+        { env, detached: true, stdio: ["ignore", log, log] },
       );
       children.push(xvfb);
       xvfb.on("exit", () => this.close(number));
@@ -123,40 +166,27 @@ export class Displays {
       const vnc = spawn(
         this.bin("x11vnc"),
         ["-display", display, "-rfbport", String(port), "-localhost", "-nopw", "-shared", "-forever", "-quiet", "-noxrecord", "-noxfixes", "-noxrandr"],
-        { env: this.env, detached: true, stdio: ["ignore", log, log] },
+        { env, detached: true, stdio: ["ignore", log, log] },
       );
       children.push(vnc);
       vnc.on("exit", () => this.close(number));
       await waitUntil(() => portOpen(port), 15000, "the VNC endpoint");
 
-      const application = spawn(app.command[0], app.command.slice(1), {
-        env: { ...process.env, DISPLAY: display },
-        detached: true,
-        stdio: ["ignore", log, log],
-      });
-      children.push(application);
-      application.on("exit", () => this.close(number));
-      application.on("error", () => this.close(number));
+      if (app.command) {
+        const application = spawn(app.command[0], app.command.slice(1), {
+          env: { ...process.env, DISPLAY: display, XAUTHORITY: authFile },
+          detached: true,
+          stdio: ["ignore", log, log],
+        });
+        children.push(application);
+        application.on("exit", () => this.close(number));
+        application.on("error", () => this.close(number));
+      }
     } catch (error) {
       await this.close(number);
       throw error;
     }
-    return this.describe(session);
-  }
-
-  attach(session) {
-    session.clients += 1;
-    clearTimeout(session.timer);
-  }
-
-  detach(session) {
-    session.clients -= 1;
-    if (session.clients === 0) this.scheduleIdle(session);
-  }
-
-  scheduleIdle(session) {
-    clearTimeout(session.timer);
-    session.timer = setTimeout(() => this.close(session.number), IDLE_MS);
+    return { ...this.describe(session), cookie };
   }
 
   async close(number) {
@@ -167,6 +197,7 @@ export class Displays {
     for (const child of session.children) killGroup(child.pid);
     for (const listener of session.listeners) listener();
     fs.rmSync(`/tmp/.X11-unix/X${number}`, { force: true });
+    fs.rmSync(path.join(this.authDir, `${number}.xauth`), { force: true });
   }
 
   async closeAll() {
