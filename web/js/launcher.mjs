@@ -1,13 +1,14 @@
-import RFB from "../vendor/novnc/core/rfb.js";
+import { XView } from "./xview.mjs";
 import { el } from "./dom.mjs";
 import { api } from "./api.mjs";
 import { openPopup } from "./popup.mjs";
 
 export class Launcher {
-  constructor({ manager, apps, live }) {
+  constructor({ manager, apps, live, thebirdUrl }) {
     this.manager = manager;
     this.apps = apps;
     this.live = live;
+    this.thebirdUrl = thebirdUrl;
   }
 
   find(id) {
@@ -39,23 +40,24 @@ export class Launcher {
     });
   }
 
+  notice(app) {
+    this.manager.open({
+      title: app.name,
+      icon: app.icon,
+      width: 440,
+      height: 170,
+      render: (body) =>
+        body.append(
+          el("div", {
+            class: "x-status",
+            text: app.name + " needs the desktop server. Run \"npm start\" in web-xfce, then reload.",
+          }),
+        ),
+    });
+  }
+
   openX(app) {
-    if (!this.live) {
-      this.manager.open({
-        title: app.name,
-        icon: app.icon,
-        width: 440,
-        height: 170,
-        render: (body) =>
-          body.append(
-            el("div", {
-              class: "x-status",
-              text: `${app.name} needs the desktop server. Run "npm start" in web-xfce, then reload.`,
-            }),
-          ),
-      });
-      return;
-    }
+    if (!this.live) return this.notice(app);
     let session = null;
     let closed = false;
     const win = this.manager.open({
@@ -67,7 +69,7 @@ export class Launcher {
         closed = true;
         if (session) api.closeDisplay(session.id).catch(() => {});
       },
-      render: (body) => body.append(el("div", { class: "x-status", text: `Starting ${app.name}…` })),
+      render: (body) => body.append(el("div", { class: "x-status", text: "Starting " + app.name + "..." })),
     });
     const { width, height } = win.body.getBoundingClientRect();
     api
@@ -90,32 +92,33 @@ export class Launcher {
 
   attach(win, info) {
     win.body.replaceChildren();
-    const rfb = new RFB(win.body, this.socketUrl(info.id), {
-      shared: true,
-      scaleViewport: true,
-      resizeSession: false,
+    const canvas = document.createElement("canvas");
+    canvas.className = "x-canvas";
+    win.body.append(canvas);
+    const view = new XView({
+      canvas,
+      url: this.socketUrl(info.id),
+      cookie: info.cookie,
+      status: (message) => {
+        if (message) win.body.append(el("div", { class: "x-status error", text: message }));
+      },
     });
-    const fit = new ResizeObserver(() => {
-      rfb.scaleViewport = true;
+    win.xview = view;
+    view.start().catch((error) => {
+      win.body.replaceChildren(el("div", { class: "x-status error", text: error.message }));
     });
-    fit.observe(win.body);
-    rfb.addEventListener("disconnect", () => {
-      fit.disconnect();
-      win.body.append(el("div", { class: "x-status", text: "Session ended" }));
-    });
-    rfb.addEventListener("credentialsrequired", () => rfb.disconnect());
   }
 
   showMenu(anchor) {
-    const item = (app) => ({ label: `${app.icon}  ${app.name}`, action: () => this.open(app.id) });
+    const group = (kind) => this.apps.filter((app) => (app.kind ?? "web") === kind).map((app) => ({ label: app.icon + "  " + app.name, action: () => this.open(app.id) }));
     openPopup({
       anchor,
       items: [
         { header: "Web and Thebird" },
-        ...this.apps.filter((app) => app.kind !== "x").map(item),
+        ...group("web"),
         { separator: true },
         { header: "Native apps over X" },
-        ...this.apps.filter((app) => app.kind === "x").map(item),
+        ...group("x"),
       ],
     });
   }

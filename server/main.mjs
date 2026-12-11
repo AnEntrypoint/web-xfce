@@ -87,7 +87,7 @@ const handleApi = async (req, res, url) => {
 
 const bridge = (ws, session) => {
   displays.attach(session);
-  const tcp = net.connect(session.port, "127.0.0.1");
+  const tcp = net.connect(session.xPort, "127.0.0.1");
   tcp.on("data", (chunk) => {
     if (ws.readyState === OPEN) ws.send(chunk);
   });

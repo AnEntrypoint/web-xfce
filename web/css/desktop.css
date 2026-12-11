@@ -59,6 +59,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
   background: linear-gradient(135deg, transparent 52%, #9aa0a8 52%, #9aa0a8 62%, transparent 62%, transparent 74%, #9aa0a8 74%);
 }
 .window.maximized .window-grip { display: none; }
+.x-canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; image-rendering: pixelated; background: #1e1e1e; }
 .x-status { position: absolute; inset: 0; display: grid; place-items: center; color: #555; }
 .x-status.error { color: #a33; }
 #panel {

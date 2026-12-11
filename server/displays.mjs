@@ -1,25 +1,13 @@
 import { execFileSync, spawn } from "node:child_process";
 import crypto from "node:crypto";
-import os from "node:os";
 import fs from "node:fs";
-import net from "node:net";
+import os from "node:os";
 import path from "node:path";
 
 const FIRST_NUMBER = 100;
 const LAST_NUMBER = 199;
-const VNC_PORT_BASE = 25900;
 const X_PORT_BASE = 6000;
 const IDLE_MS = 30000;
-
-const hostAddress = () => {
-  if (process.env.XHOST) return process.env.XHOST;
-  for (const entries of Object.values(os.networkInterfaces())) {
-    for (const entry of entries ?? []) {
-      if (entry.family === "IPv4" && !entry.internal) return entry.address;
-    }
-  }
-  return "127.0.0.1";
-};
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -32,22 +20,22 @@ const waitUntil = async (test, timeoutMs, label) => {
   throw new Error(`timed out waiting for ${label}`);
 };
 
-const portOpen = (port) =>
-  new Promise((resolve) => {
-    const socket = net.connect(port, "127.0.0.1");
-    socket.once("connect", () => {
-      socket.destroy();
-      resolve(true);
-    });
-    socket.once("error", () => resolve(false));
-  });
-
 const killGroup = (pid) => {
   try {
     process.kill(-pid, "SIGTERM");
   } catch {
     return;
   }
+};
+
+const hostAddress = () => {
+  if (process.env.XHOST) return process.env.XHOST;
+  for (const entries of Object.values(os.networkInterfaces())) {
+    for (const entry of entries ?? []) {
+      if (entry.family === "IPv4" && !entry.internal) return entry.address;
+    }
+  }
+  return "127.0.0.1";
 };
 
 export class Displays {
@@ -97,7 +85,6 @@ export class Displays {
       display: session.display,
       xDisplay: `${hostAddress()}:${session.number}`,
       xPort: X_PORT_BASE + session.number,
-      port: session.port,
       app: session.app,
       width: session.width,
       height: session.height,
@@ -130,7 +117,6 @@ export class Displays {
   async open({ app, width, height }) {
     const number = this.allocateNumber();
     const display = `:${number}`;
-    const port = VNC_PORT_BASE + number;
     const cookie = crypto.randomBytes(16).toString("hex");
     const authFile = this.writeAuth(number, cookie);
     const env = { ...this.env, XAUTHORITY: authFile };
@@ -139,7 +125,7 @@ export class Displays {
     const session = {
       number,
       display,
-      port,
+      xPort: X_PORT_BASE + number,
       app: app.id,
       width,
       height,
@@ -162,15 +148,6 @@ export class Displays {
       children.push(xvfb);
       xvfb.on("exit", () => this.close(number));
       await waitUntil(() => fs.existsSync(`/tmp/.X11-unix/X${number}`), 15000, "the X server");
-
-      const vnc = spawn(
-        this.bin("x11vnc"),
-        ["-display", display, "-rfbport", String(port), "-localhost", "-nopw", "-shared", "-forever", "-quiet", "-noxrecord", "-noxfixes", "-noxrandr"],
-        { env, detached: true, stdio: ["ignore", log, log] },
-      );
-      children.push(vnc);
-      vnc.on("exit", () => this.close(number));
-      await waitUntil(() => portOpen(port), 15000, "the VNC endpoint");
 
       if (app.command) {
         const application = spawn(app.command[0], app.command.slice(1), {
