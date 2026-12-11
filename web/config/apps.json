@@ -1,0 +1,66 @@
+{
+  "thebirdUrl": "https://anentrypoint.github.io/thebird",
+  "apps": [
+    {
+      "id": "thebird",
+      "name": "Thebird",
+      "icon": "🐦",
+      "kind": "web",
+      "url": "{thebird}/",
+      "width": 980,
+      "height": 620
+    },
+    {
+      "id": "gridcraft",
+      "name": "GridCraft",
+      "icon": "▦",
+      "kind": "web",
+      "local": true,
+      "url": "{thebird}/sites/gridcraft/",
+      "width": 1100,
+      "height": 700
+    },
+    {
+      "id": "wordcraft",
+      "name": "WordCraft",
+      "icon": "✎",
+      "kind": "web",
+      "local": true,
+      "url": "{thebird}/sites/wordcraft/",
+      "width": 1000,
+      "height": 720
+    },
+    {
+      "id": "pdfcraft",
+      "name": "PDFCraft",
+      "icon": "📄",
+      "kind": "web",
+      "local": true,
+      "url": "{thebird}/sites/pdfcraft/",
+      "width": 1000,
+      "height": 720
+    },
+    {
+      "id": "xterm",
+      "name": "Terminal (X)",
+      "icon": "⌨",
+      "kind": "x",
+      "command": [
+        "xfce4-terminal"
+      ],
+      "width": 900,
+      "height": 560
+    },
+    {
+      "id": "xclock",
+      "name": "Clock (X)",
+      "icon": "🕒",
+      "kind": "x",
+      "command": [
+        "xclock"
+      ],
+      "width": 240,
+      "height": 240
+    }
+  ]
+}
