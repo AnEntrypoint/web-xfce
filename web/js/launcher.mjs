@@ -19,6 +19,7 @@ export class Launcher {
     const app = this.find(id);
     if (!app) return;
     if (app.kind === "x") this.openX(app);
+    else if (app.kind === "edge") this.openEdge(app);
     else this.openWeb(app);
   }
 
@@ -84,6 +85,70 @@ export class Launcher {
       });
   }
 
+  openEdge(app) {
+    if (!this.live) return this.notice(app);
+    let info = null;
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      if (info) api.closeDisplay(info.id, info.token).catch(() => {});
+      [process, view].forEach((win) => win.el.isConnected && win.close());
+    };
+    const process = this.manager.open({
+      title: app.name + " process",
+      icon: app.icon,
+      width: 560,
+      height: 300,
+      onClose: close,
+      render: (body) => body.append(el("div", { class: "x-status", text: "Starting the edge process..." })),
+    });
+    const view = this.manager.open({
+      title: app.name + " display",
+      icon: app.icon,
+      width: app.width,
+      height: app.height,
+      onClose: close,
+      render: (body) => body.append(el("div", { class: "x-status", text: "Starting the display..." })),
+    });
+    view.rect.x = process.rect.x + process.rect.width + 12;
+    view.rect.y = process.rect.y;
+    view.applyRect();
+    api
+      .openDisplay(app.id, app.width, app.height)
+      .then(async (created) => {
+        info = created;
+        if (closed) return api.closeDisplay(info.id, info.token);
+        this.attach(view, info);
+        const terminal = await this.terminalUrl(app, info);
+        process.body.replaceChildren(
+          el("div", { style: { padding: "16px" } },
+            el("p", { text: "The edge process runs in its own Thebird tab: an embedded frame cannot start the edge engine, because its storage is partitioned." }),
+            el("button", { class: "app-menu-button", text: "Start the process in Thebird", on: { click: () => window.open(terminal, "_blank") } }),
+          ),
+        );
+      })
+      .catch((error) => {
+        process.body.replaceChildren(el("div", { class: "x-status error", text: error.message }));
+      });
+  }
+
+
+  async gzipBase64(text) {
+    const stream = new Blob([text]).stream().pipeThrough(new CompressionStream("gzip"));
+    const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
+    let binary = "";
+    for (const byte of bytes) binary += String.fromCharCode(byte);
+    return btoa(binary);
+  }
+
+  async terminalUrl(app, info) {
+    const script = await fetch("xclient/xclient.cjs").then((response) => response.text());
+    const encoded = await this.gzipBase64(script);
+    const command = `node -e "require('fs').writeFileSync('/workspace/xclient.cjs', require('zlib').gunzipSync(Buffer.from('${encoded}', 'base64')))"; DISPLAY='${info.xDisplay}' XCOOKIE='${info.cookie}' HOLD_MS=${app.holdMs ?? 600000} node /workspace/xclient.cjs`;
+    return this.thebirdUrl + "/?" + new URLSearchParams({ run: command }).toString();
+  }
+
   socketUrl(id, token) {
     const url = new URL(`x/${id}`, location.href);
     url.protocol = url.protocol === "https:" ? "wss:" : "ws:";
@@ -120,6 +185,9 @@ export class Launcher {
         { separator: true },
         { header: "Native apps over X" },
         ...group("x"),
+        { separator: true },
+        { header: "Edge processes on X" },
+        ...group("edge"),
       ],
     });
   }

@@ -35,5 +35,5 @@ const remaining = await (await fetch(base + "/api/config")).json();
 await browser.close();
 const result = { icons, windowCount, canvasBox, bodyBox, remainingDisplays: remaining.displays.length, errors };
 console.log(JSON.stringify(result, null, 2));
-const ok = icons.length >= 6 && windowCount >= 2 && canvasBox && canvasBox.width > 0 && canvasBox.width <= bodyBox.width + 2 && remaining.displays.length === 0 && errors.length === 0;
+const ok = icons.length >= 6 && windowCount >= 1 && canvasBox && canvasBox.width > 0 && canvasBox.width <= bodyBox.width + 2 && remaining.displays.length === 0 && errors.length === 0;
 process.exit(ok ? 0 : 1);

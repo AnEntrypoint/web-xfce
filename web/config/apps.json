@@ -41,6 +41,15 @@
       "height": 720
     },
     {
+      "id": "edge-demo",
+      "name": "Edge X demo",
+      "icon": "⚙",
+      "kind": "edge",
+      "local": true,
+      "width": 360,
+      "height": 260
+    },
+    {
       "id": "xterm",
       "name": "Terminal (X)",
       "icon": "⌨",

@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const thebird = process.env.THEBIRD_DIR ?? "/data/workspace/thebird";
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? "/data/workspace/ccvdemo/node_modules/playwright-core/index.js");
-const xclient = fs.readFileSync(path.join(root, "xclient", "xclient.cjs"), "utf8");
+const xclient = fs.readFileSync(path.join(root, "web", "xclient", "xclient.cjs"), "utf8");
 const host = process.env.XHOST ?? "127.0.0.1";
 const bounded = (promise, ms, fallback) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(fallback), ms))]);
 

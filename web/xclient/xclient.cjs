@@ -1,5 +1,12 @@
 const net = require("net");
 
+let stage = "start";
+const watchdog = setTimeout(() => {
+  console.log(JSON.stringify({ error: "timeout at " + stage }));
+  process.exit(1);
+}, 25000);
+watchdog.unref();
+
 const parseDisplay = (text) => {
   const match = /^(.*):(\d+)(?:\.\d+)?$/.exec(text);
   if (!match) throw new Error("bad DISPLAY " + text);
@@ -7,6 +14,8 @@ const parseDisplay = (text) => {
 };
 
 const pad4 = (n) => (4 - (n % 4)) % 4;
+
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const connect = (host, port) =>
   new Promise((resolve, reject) => {
@@ -52,20 +61,14 @@ const reader = (socket) => {
     });
 };
 
-let stage = "start";
-const watchdog = setTimeout(() => {
-  console.log(JSON.stringify({ error: "timeout at " + stage }));
-  process.exit(1);
-}, 25000);
-watchdog.unref();
-
 const run = async () => {
   const { host, number } = parseDisplay(process.env.DISPLAY || "");
   const cookie = Buffer.from(process.env.XCOOKIE || "", "hex");
+  const holdMs = Number(process.env.HOLD_MS || 0);
   stage = "connect";
   const socket = await connect(host, 6000 + number);
-  stage = "setup";
   const read = reader(socket);
+  stage = "setup";
   const name = Buffer.from("MIT-MAGIC-COOKIE-1");
   const setup = Buffer.alloc(12);
   setup[0] = 0x6c;
@@ -105,14 +108,19 @@ const run = async () => {
       }
     }
   };
+  const sync = async () => {
+    const request = Buffer.alloc(4);
+    request[0] = 43;
+    request.writeUInt16LE(1, 2);
+    send(request);
+    await reply();
+  };
 
-  stage = "requests";
   const wid = (resourceBase | 1) >>> 0;
   const gc = (resourceBase | 2) >>> 0;
   const width = 200;
   const height = 120;
   const background = 0x3a6ea5;
-  const foreground = 0xff8800;
   const rectangles = [[20, 20, 60, 40], [100, 50, 50, 40]];
 
   const createWindow = Buffer.alloc(40);
@@ -142,22 +150,37 @@ const run = async () => {
   createGC.writeUInt32LE(gc, 4);
   createGC.writeUInt32LE(wid, 8);
   createGC.writeUInt32LE(0x4, 12);
-  createGC.writeUInt32LE(foreground, 16);
+  createGC.writeUInt32LE(0xff8800, 16);
   send(createGC);
 
-  const fill = Buffer.alloc(12 + rectangles.length * 8);
-  fill[0] = 70;
-  fill.writeUInt16LE(fill.length / 4, 2);
-  fill.writeUInt32LE(wid, 4);
-  fill.writeUInt32LE(gc, 8);
-  rectangles.forEach(([x, y, w, h], index) => {
-    const at = 12 + index * 8;
-    fill.writeInt16LE(x, at);
-    fill.writeInt16LE(y, at + 2);
-    fill.writeUInt16LE(w, at + 4);
-    fill.writeUInt16LE(h, at + 6);
-  });
-  send(fill);
+  const changeGC = (color) => {
+    const request = Buffer.alloc(16);
+    request[0] = 56;
+    request.writeUInt16LE(4, 2);
+    request.writeUInt32LE(gc, 4);
+    request.writeUInt32LE(0x4, 8);
+    request.writeUInt32LE(color, 12);
+    return request;
+  };
+
+  const fillRectangles = () => {
+    const fill = Buffer.alloc(12 + rectangles.length * 8);
+    fill[0] = 70;
+    fill.writeUInt16LE(fill.length / 4, 2);
+    fill.writeUInt32LE(wid, 4);
+    fill.writeUInt32LE(gc, 8);
+    rectangles.forEach(([x, y, w, h], index) => {
+      const at = 12 + index * 8;
+      fill.writeInt16LE(x, at);
+      fill.writeInt16LE(y, at + 2);
+      fill.writeUInt16LE(w, at + 4);
+      fill.writeUInt16LE(h, at + 6);
+    });
+    return fill;
+  };
+
+  stage = "requests";
+  send(fillRectangles());
 
   const getImage = Buffer.alloc(20);
   getImage[0] = 73;
@@ -173,8 +196,7 @@ const run = async () => {
   const image = await reply();
 
   const pixel = (x, y) => image.body.readUInt32LE((y * width + x) * 4) & 0xffffff;
-  socket.end();
-  return {
+  const result = {
     vendor,
     root: "0x" + root.toString(16),
     screen: screenInfo,
@@ -185,6 +207,21 @@ const run = async () => {
     filledSecond: "0x" + pixel(125, 70).toString(16),
     imageBytes: image.body.length,
   };
+  if (holdMs > 0) {
+    clearTimeout(watchdog);
+    console.log(JSON.stringify({ stage: "drawn", ...result }));
+    stage = "hold";
+    const palette = [0xff8800, 0x33cc66, 0xcc3366, 0x3366ff];
+    const until = Date.now() + holdMs;
+    for (let step = 1; Date.now() < until; step += 1) {
+      send(changeGC(palette[step % palette.length]));
+      send(fillRectangles());
+      await sync();
+      await sleep(250);
+    }
+  }
+  socket.end();
+  return result;
 };
 
 run().then(

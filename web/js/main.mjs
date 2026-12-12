@@ -24,4 +24,3 @@ if (!live) {
     }),
   );
 }
-if (apps[0]) launcher.open(apps[0].id);

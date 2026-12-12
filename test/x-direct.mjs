@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const displays = new Displays({ root });
 const session = await displays.open({ app: { id: "x-protocol-test" }, width: 320, height: 240 });
 try {
-  const out = execFileSync(process.execPath, [path.join(root, "xclient", "xclient.cjs")], {
+  const out = execFileSync(process.execPath, [path.join(root, "web", "xclient", "xclient.cjs")], {
     env: { ...process.env, DISPLAY: session.xDisplay, XCOOKIE: session.cookie },
     encoding: "utf8",
   });

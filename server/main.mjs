@@ -75,7 +75,7 @@ const handleApi = async (req, res, url) => {
   if (req.method === "POST" && url.pathname === "/api/displays") {
     if (!trusted(req)) return send(res, 403, { error: "untrusted request" });
     const body = await readJson(req);
-    const app = config.apps.find((candidate) => candidate.id === body.app && candidate.kind === "x");
+    const app = config.apps.find((candidate) => candidate.id === body.app && (candidate.kind === "x" || candidate.kind === "edge"));
     if (!app) return send(res, 404, { error: "no X app with that id" });
     const session = await displays.open({
       app,
