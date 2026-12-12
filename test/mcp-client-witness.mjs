@@ -12,6 +12,7 @@ const port = Number(process.env.PORT ?? 8860);
 const hostedUrl = process.env.DESKTOP_URL ?? null;
 const desktopUrl = hostedUrl ?? "http://127.0.0.1:" + port + "/";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const textOf = (result) => result.content[0].text;
 const require = createRequire(import.meta.url);
 
 const server = hostedUrl ? { kill() {} } : spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
@@ -82,6 +83,25 @@ try {
   const noticeText = JSON.parse(notifications.contents[0].text).map((entry) => entry.text);
   check("notificationResourceUpdated", noticeText.some((text) => text.includes("Trash")) && updates.includes("desktop://notifications"));
   check("windowResourceUpdated", updates.includes("desktop://windows"));
+
+  const terminal = JSON.parse(textOf(await client.callTool({ name: "desktop_launch", arguments: { app: "thebird" } })))?.windows?.[0] ?? null;
+  check("terminalLaunched", Boolean(terminal?.id));
+  if (terminal) {
+    await sleep(12000);
+    const terminalBox = await client.callTool({ name: "desktop_click", arguments: { window: terminal.id, x: Math.round(terminal.width / 2), y: Math.round(terminal.height / 2) } });
+    check("terminalClicked", !terminalBox.isError);
+    await client.callTool({ name: "desktop_type", arguments: { window: terminal.id, text: "echo $((6*7))" } });
+    await client.callTool({ name: "desktop_key", arguments: { window: terminal.id, key: "Enter" } });
+    let output = "";
+    for (let attempt = 0; attempt < 30 && !/^42$/m.test(output); attempt++) {
+      await sleep(1000);
+      const read = JSON.parse((await client.callTool({ name: "desktop_read_window", arguments: { id: terminal.id } })).content[0].text);
+      output = read.frameText ?? "";
+    }
+    check("terminalRunsTypedCommand", /^42$/m.test(output));
+    report.notes.push("terminal output read through desktop_read_window's frameText: " + JSON.stringify(output.split("\n").slice(-4)));
+    await client.callTool({ name: "desktop_close", arguments: { id: terminal.id } });
+  }
 
   for (const win of JSON.parse((await client.callTool({ name: "desktop_list_windows", arguments: {} })).content[0].text)) {
     await client.callTool({ name: "desktop_close", arguments: { id: win.id } });

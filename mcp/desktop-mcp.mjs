@@ -85,6 +85,24 @@ const watch = (uri) => {
   subscriptions.set(uri, timer);
 };
 
+const findFrameSrc = (node) => {
+  if (!node || typeof node !== "object") return null;
+  if (node.role === "frame" && node.src) return node.src;
+  for (const child of node.children ?? []) {
+    const hit = findFrameSrc(child);
+    if (hit) return hit;
+  }
+  return null;
+};
+
+const frameText = async (src) => {
+  const { page } = await ensureSession();
+  const wanted = new URL(src, page.url()).href;
+  const frame = page.frames().find((candidate) => candidate.url() === wanted);
+  if (!frame) return null;
+  return frame.evaluate(() => document.body?.innerText ?? "").catch((error) => "frame unreadable: " + error.message);
+};
+
 const windowOrigin = async (id) => {
   const box = await api("box", id);
   return box ? { x: box.x, y: box.y } : null;
@@ -116,7 +134,10 @@ const callTool = async (name, args) => {
   if (name === "desktop_resize") return textContent({ ok: await api("resize", args.id, args.width, args.height) });
   if (name === "desktop_read_window") {
     const tree = await api("tree", args.id);
-    return tree ? textContent(tree) : failureContent("no window " + args.id);
+    if (!tree) return failureContent("no window " + args.id);
+    const src = findFrameSrc(tree);
+    if (!src) return textContent(tree);
+    return textContent({ ...tree, frameText: await frameText(src) });
   }
   if (name === "desktop_click") {
     const { page } = await ensureSession();
