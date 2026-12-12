@@ -1,0 +1,1306 @@
+{
+  "note": "Accessibility sample of the owner's desktop: XFCE chrome only (panel, dock, settings, application finder, file manager). Other applications' titles are not recorded.",
+  "surfaces": [
+    {
+      "surface": "settings",
+      "app": "xfce4-settings-manager",
+      "bounds": {
+        "height": 500,
+        "width": 640,
+        "x": 448,
+        "y": 149
+      },
+      "nodes": [
+        {
+          "role": "dialog",
+          "name": "Settings"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "textfield",
+          "name": "Search",
+          "states": [
+            "focused"
+          ],
+          "actions": [
+            "Click",
+            "SetValue",
+            "TypeText",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "scrollarea",
+          "actions": [
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "group",
+          "actions": [
+            "Scroll"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollarea",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "group",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Scroll"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "button",
+          "name": "Help",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "All Settings",
+          "states": [
+            "disabled"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Close",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "panel",
+      "app": "xfce4-panel",
+      "bounds": {
+        "height": 49,
+        "width": 306,
+        "x": 615,
+        "y": 750
+      },
+      "nodes": [
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "Show Desktop",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "button",
+          "name": "Terminal Emulator",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Open launcher menu",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "button",
+          "name": "File Manager",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Open launcher menu",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "button",
+          "name": "Web Browser",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Open launcher menu",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "button",
+          "name": "Application Finder",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Open launcher menu",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "Directory Menu",
+          "actions": [
+            "Click"
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "panel",
+      "app": "xfce4-panel",
+      "bounds": {
+        "height": 27,
+        "width": 1536,
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "Applications",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "oscraft net client - Chromium",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Signal - Chromium",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Chromium",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Thunar",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "web-xfce - Thunar",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Xfce Terminal",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Terminal - ✳ Claude Code",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "xfce4-appfinder",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Application Finder",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "xfce4-settings-manager",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Settings",
+          "states": [
+            "checked"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group",
+          "actions": [
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "switch",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "2026-12-12",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "dev",
+          "actions": [
+            "Click"
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "appfinder",
+      "app": "xfce4-appfinder",
+      "bounds": {
+        "height": 422,
+        "width": 580,
+        "x": 483,
+        "y": 231
+      },
+      "nodes": [
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "textfield",
+          "actions": [
+            "Click",
+            "SetValue",
+            "TypeText",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "image",
+          "name": "go-up-symbolic",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group",
+          "actions": [
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "scrollarea",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "table",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Select",
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "column",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollarea",
+          "actions": [
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "table",
+          "actions": [
+            "Select",
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "column",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "button",
+          "name": "Preferences",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Launch",
+          "states": [
+            "disabled"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "file-manager",
+      "app": "thunar",
+      "bounds": {
+        "height": 480,
+        "width": 640,
+        "x": 5,
+        "y": 314
+      },
+      "nodes": [
+        {
+          "role": "group"
+        },
+        {
+          "role": "toolbar"
+        },
+        {
+          "role": "group",
+          "name": "Show the menu",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Menu",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Go to the previous visited folder",
+          "states": [
+            "disabled"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Back",
+          "states": [
+            "disabled"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Go to the next visited folder",
+          "states": [
+            "disabled"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Forward",
+          "states": [
+            "disabled"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Open the parent folder"
+        },
+        {
+          "role": "button",
+          "name": "Open Parent",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Go to the home folder"
+        },
+        {
+          "role": "button",
+          "name": "Home",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Open a new tab for the displayed location",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "New Tab",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Open a new Thunar window for the displayed location",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "New Window",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Open/Close Split View",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Split View",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Undo the latest operation",
+          "states": [
+            "disabled",
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Undo",
+          "states": [
+            "disabled",
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Redo the latest operation",
+          "states": [
+            "disabled",
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Redo",
+          "states": [
+            "disabled",
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Show the contents in less detail",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Zoom Out",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Show the contents in more detail",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Zoom In",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Show the contents at the normal size",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Normal Size",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Display folder content in an icon view",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "radiobutton",
+          "states": [
+            "checked",
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Display folder content in a detailed list view",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "radiobutton",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Display folder content in a compact list view",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "radiobutton",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Change the active view type",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Menu",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "menuitem",
+          "name": "Icon View",
+          "states": [
+            "disabled",
+            "offscreen"
+          ]
+        },
+        {
+          "role": "menuitem",
+          "name": "List View",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "menuitem",
+          "name": "Compact View",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "textfield",
+          "actions": [
+            "Click",
+            "SetValue",
+            "TypeText",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "image",
+          "name": "dialog-error-symbolic",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Reload the current folder",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Reload",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Search for a specific file in the current folder and Recent"
+        },
+        {
+          "role": "switch",
+          "name": "Search for Files...",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Example for a custom action",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Open Terminal Here",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "menu",
+          "actions": [
+            "Select"
+          ]
+        },
+        {
+          "role": "menu",
+          "name": "File",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "menu",
+          "name": "Edit",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "menu",
+          "name": "View",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "menu",
+          "name": "Go",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "menu",
+          "name": "Bookmarks",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "menu",
+          "name": "Help",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "menuitem",
+          "states": [
+            "disabled"
+          ]
+        },
+        {
+          "role": "group",
+          "actions": [
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "scrollarea",
+          "actions": [
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "table",
+          "actions": [
+            "Select",
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "column",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "group",
+          "actions": [
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "status",
+          "name": "Information",
+          "states": [
+            "hidden"
+          ]
+        },
+        {
+          "role": "group",
+          "states": [
+            "offscreen"
+          ]
+        },
+        {
+          "role": "group",
+          "states": [
+            "offscreen"
+          ]
+        },
+        {
+          "role": "group",
+          "states": [
+            "offscreen"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Empty Trash",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Restore Selected Items",
+          "states": [
+            "disabled",
+            "offscreen"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "name": "Search with Catfish...",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "group",
+          "actions": [
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "tablist",
+          "actions": [
+            "Select"
+          ]
+        },
+        {
+          "role": "tab",
+          "states": [
+            "selected"
+          ],
+          "actions": [
+            "Select"
+          ]
+        },
+        {
+          "role": "group",
+          "name": "Icon view",
+          "actions": [
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollarea",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "SetFocus",
+            "Scroll"
+          ]
+        },
+        {
+          "role": "group",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Scroll"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        },
+        {
+          "role": "scrollbar",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "SetValue"
+          ]
+        }
+      ]
+    }
+  ]
+}
