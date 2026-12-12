@@ -69,24 +69,32 @@ try {
   step("editorTypedText", find(tree, (node) => node.role === "textbox")?.value === "written through the MCP server");
   await shot("04-editor");
 
-  const settingsWindow = (await json("desktop_launch", { app: "settings" })).windows[0];
-  await sleep(600);
-  const settingsTree = await json("desktop_read_window", { id: settingsWindow.id });
-  const box = find(settingsTree, (node) => ["checkbox", "textbox", "combobox"].includes(node.role) && node.bounds);
-  step("settingsHasControls", Boolean(box));
-  const before = JSON.stringify(await resource("desktop://settings"));
-  await call("desktop_click", { x: box.bounds.x + Math.round(box.bounds.width / 2), y: box.bounds.y + Math.round(box.bounds.height / 2) });
-  await call("desktop_key", { key: box.role === "checkbox" ? "space" : "ArrowUp" });
-  await sleep(500);
-  const after = JSON.stringify(await resource("desktop://settings"));
-  step("settingChangeRecorded", before !== after);
-  await shot("05-settings");
-
   await call("desktop_key", { key: "PrintScreen" });
   await sleep(900);
   const notes = (await resource("desktop://notifications")).map((entry) => entry.text);
   step("screenshotNotified", notes.some((text) => /screenshot/i.test(text)));
-  step("thebirdNotificationsPresent", (await resource("desktop://notifications")).some((entry) => /thebird/i.test(entry.app ?? "") || /panel|e2epanel|terminal/i.test(entry.text)));
+  const settingsWindow = (await json("desktop_launch", { app: "settings" })).windows[0];
+  await sleep(600);
+  const settingsTree = await json("desktop_read_window", { id: settingsWindow.id });
+  const box = find(settingsTree, (node) => ["checkbox", "textbox", "combobox"].includes(node.role) && node.bounds && /\//.test(node.name ?? ""));
+  step("settingsHasControls", Boolean(box));
+  const before = JSON.stringify(await resource("desktop://settings"));
+  await call("desktop_click", { x: box.bounds.x + Math.round(box.bounds.width / 2), y: box.bounds.y + Math.round(box.bounds.height / 2) });
+  if (box.role === "checkbox") await call("desktop_key", { key: "space" });
+  else {
+    await call("desktop_key", { key: "Control+a" });
+    await call("desktop_type", { text: "menu,minimize,maximize,close" });
+  }
+  await call("desktop_key", { key: "Tab" });
+  await sleep(500);
+  const after = JSON.stringify(await resource("desktop://settings"));
+  step("settingChangeRecorded", before !== after);
+  report.settingsDiag = { before, after, role: box.role, name: box.name };
+  await shot("05-settings");
+
+  await runInTerminal(terminal, "node -e \"require('http').createServer((q,r)=>r.end('ok')).listen(3101)\"", /./);
+  step("webserverBecomesDesktopInterface", Boolean(await until(async () => (await resource("desktop://interfaces")).find((entry) => entry.id === "port:3101"), 60000)));
+  step("thebirdNotificationsPresent", Boolean(await until(async () => (await resource("desktop://notifications")).some((entry) => /3101/.test(entry.text)), 20000)));
   await shot("06-final");
 } catch (error) {
   report.error = String(error.message ?? error).slice(0, 400);

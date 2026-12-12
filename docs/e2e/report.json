@@ -9,14 +9,25 @@
   "generatedInterfaceRegistered": true,
   "generatedInterfaceIsDesktopWindow": true,
   "interfaceWindowReadable": true,
-  "editorTypedText": false,
-  "settingsHasControls": false
+  "editorTypedText": true,
+  "screenshotNotified": true,
+  "settingsHasControls": true,
+  "settingChangeRecorded": true,
+  "webserverBecomesDesktopInterface": true,
+  "thebirdNotificationsPresent": true
  },
  "screenshots": [
   "docs/e2e/01-desktop.png",
   "docs/e2e/02-terminal.png",
   "docs/e2e/03-generated-interface.png",
-  "docs/e2e/04-editor.png"
+  "docs/e2e/04-editor.png",
+  "docs/e2e/05-settings.png",
+  "docs/e2e/06-final.png"
  ],
- "error": "Cannot read properties of null (reading 'bounds')"
+ "settingsDiag": {
+  "before": "{}",
+  "after": "{\"xsettings\":{\"Gtk/DecorationLayout\":\"menu,minimize,maximize,close\"}}",
+  "role": "textbox",
+  "name": "Gtk/DecorationLayout"
+ }
 }
