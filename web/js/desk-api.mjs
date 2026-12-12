@@ -108,6 +108,12 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       return app ? app.id : null;
     },
     craft: () => (craft ? craft.all() : []),
+    vfs: {
+      list: (path) => launcher.vfs.list(path),
+      exists: (path) => launcher.vfs.exists(path),
+      read: (path) => launcher.vfs.read(path),
+      write: (path, content) => launcher.vfs.write(path, content),
+    },
     settings: {
       get: (channel, path) => settings?.get(channel, path),
       set: (channel, path, value) => settings?.set(channel, path, value),
@@ -119,9 +125,9 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
     openUrl: (spec) => launcher.openUrl(spec).id,
     craftSwitch: (id) => (craft ? craft.switch(id).then(() => true) : Promise.resolve(false)),
     runExec: (exec) => (shell ? shell.runExec(exec) : null),
-    notify: (text) => {
+    notify: (text, app = null) => {
       if (!shell) return false;
-      shell.notify(text);
+      shell.notify(text, null, 4000, app);
       return true;
     },
     read: (id) => {

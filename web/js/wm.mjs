@@ -42,6 +42,13 @@ export class WindowManager extends EventTarget {
     this.cycleMinimized = pick("cycleMinimized", false);
     this.cycleWorkspaces = pick("cycleWorkspaces", false);
     this.maximizedOffset = pick("maximizedOffset", 0);
+    this.boxMove = pick("boxMove", false);
+    this.boxResize = pick("boxResize", false);
+    this.cycleRaise = pick("cycleRaise", false);
+    this.cycleAppsOnly = pick("cycleAppsOnly", false);
+    this.cycleDrawFrame = pick("cycleDrawFrame", true);
+    this.cyclePreview = pick("cyclePreview", true);
+    this.cycleTabwinMode = pick("cycleTabwinMode", 0);
     for (const win of this.windows ?? []) {
       win.iconNode.hidden = !this.showAppIcon;
       win.titleNode.style.textAlign = this.titleAlignment;
@@ -112,8 +119,22 @@ export class WindowManager extends EventTarget {
     const index = list.indexOf(this.active);
     const target = reverse ? index - 1 : index + 1;
     if (!this.wrapCycle && (target < 0 || target >= list.length)) return false;
-    this.focus(list[(target + list.length) % list.length]);
+    const next = list[(target + list.length) % list.length];
+    this.focus(next, { raise: this.cycleRaise || !this.cycling });
+    this.cycleList = this.cycleAppsOnly ? list.filter((win, position) => win.appId === null || list.findIndex((other) => other.appId === win.appId) === position || win === next) : list;
+    this.cycleTarget = next;
     return true;
+  }
+
+  beginCycle() {
+    this.cycling = true;
+  }
+
+  endCycle() {
+    if (!this.cycling) return;
+    this.cycling = false;
+    if (this.cycleTarget && !this.cycleRaise) this.raise(this.cycleTarget);
+    this.cycleTarget = null;
   }
 
   addWorkspace() {

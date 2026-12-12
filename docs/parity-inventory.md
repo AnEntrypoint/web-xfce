@@ -6,26 +6,26 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Category | Rows | Implemented | Stored only | Missing |
 | --- | ---: | ---: | ---: | ---: |
-| shortcuts | 131 | 94 | 37 | 0 |
+| shortcuts | 131 | 116 | 15 | 0 |
 | desktop icons | 17 | 16 | 1 | 0 |
-| launchers | 52 | 35 | 17 | 0 |
+| launchers | 52 | 39 | 13 | 0 |
 | displays | 1 | 0 | 1 | 0 |
-| file manager | 2 | 0 | 2 | 0 |
+| file manager | 2 | 2 | 0 | 0 |
 | desktop | 65 | 16 | 49 | 0 |
-| notifications | 2 | 0 | 2 | 0 |
+| notifications | 2 | 2 | 0 | 0 |
 | panel | 46 | 44 | 2 | 0 |
 | power | 4 | 0 | 4 | 0 |
 | screensaver | 4 | 4 | 0 | 0 |
-| xfce4-settings-manager | 2 | 0 | 2 | 0 |
-| window manager | 80 | 56 | 24 | 0 |
+| xfce4-settings-manager | 2 | 2 | 0 | 0 |
+| window manager | 80 | 63 | 17 | 0 |
 | theme and fonts | 1 | 0 | 1 | 0 |
-| **total** | 407 | 265 | 142 | 0 |
+| **total** | 407 | 304 | 103 | 0 |
 
 ## shortcuts
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| <Actions>/XfceDesktop/next-background |  | stored |
+| <Actions>/XfceDesktop/next-background |  | implemented |
 | <Actions>/XfceDesktop/primary-menu | <Shift>F10 | implemented |
 | <Actions>/XfceDesktop/primary-menu-2 | Menu | implemented |
 | <Actions>/XfceDesktop/reload | <Primary>r | implemented |
@@ -33,40 +33,40 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | <Actions>/XfceDesktop/reload-2 | Reload | implemented |
 | <Actions>/XfceDesktop/secondary-menu | <Primary><Shift>F10 | implemented |
 | <Actions>/XfceDesktop/secondary-menu-2 | <Primary>Menu | implemented |
-| <Actions>/XfdesktopFileIconManager/copy | <Primary>c | stored |
-| <Actions>/XfdesktopFileIconManager/copy-2 | <Primary>Insert | stored |
-| <Actions>/XfdesktopFileIconManager/create-document |  | stored |
-| <Actions>/XfdesktopFileIconManager/create-folder | <Primary><Shift>n | stored |
-| <Actions>/XfdesktopFileIconManager/cut | <Primary>x | stored |
+| <Actions>/XfdesktopFileIconManager/copy | <Primary>c | implemented |
+| <Actions>/XfdesktopFileIconManager/copy-2 | <Primary>Insert | implemented |
+| <Actions>/XfdesktopFileIconManager/create-document |  | implemented |
+| <Actions>/XfdesktopFileIconManager/create-folder | <Primary><Shift>n | implemented |
+| <Actions>/XfdesktopFileIconManager/cut | <Primary>x | implemented |
 | <Actions>/XfdesktopFileIconManager/cut-2 |  | stored |
-| <Actions>/XfdesktopFileIconManager/delete | <Shift>Delete | stored |
-| <Actions>/XfdesktopFileIconManager/delete-2 | <Shift>KP_Delete | stored |
+| <Actions>/XfdesktopFileIconManager/delete | <Shift>Delete | implemented |
+| <Actions>/XfdesktopFileIconManager/delete-2 | <Shift>KP_Delete | implemented |
 | <Actions>/XfdesktopFileIconManager/delete-3 |  | stored |
-| <Actions>/XfdesktopFileIconManager/empty-trash |  | stored |
+| <Actions>/XfdesktopFileIconManager/empty-trash |  | implemented |
 | <Actions>/XfdesktopFileIconManager/open | <Primary>o | implemented |
-| <Actions>/XfdesktopFileIconManager/open-filesystem |  | stored |
+| <Actions>/XfdesktopFileIconManager/open-filesystem |  | implemented |
 | <Actions>/XfdesktopFileIconManager/open-home | <Alt>Home | implemented |
-| <Actions>/XfdesktopFileIconManager/open-trash |  | stored |
+| <Actions>/XfdesktopFileIconManager/open-trash |  | implemented |
 | <Actions>/XfdesktopFileIconManager/open-with-other |  | stored |
-| <Actions>/XfdesktopFileIconManager/paste | <Primary>v | stored |
-| <Actions>/XfdesktopFileIconManager/paste-2 | <Shift>Insert | stored |
-| <Actions>/XfdesktopFileIconManager/paste-into-folder |  | stored |
-| <Actions>/XfdesktopFileIconManager/properties | <Alt>Return | stored |
+| <Actions>/XfdesktopFileIconManager/paste | <Primary>v | implemented |
+| <Actions>/XfdesktopFileIconManager/paste-2 | <Shift>Insert | implemented |
+| <Actions>/XfdesktopFileIconManager/paste-into-folder |  | implemented |
+| <Actions>/XfdesktopFileIconManager/properties | <Alt>Return | implemented |
 | <Actions>/XfdesktopFileIconManager/properties-2 | <Alt>ISO_Enter | stored |
-| <Actions>/XfdesktopFileIconManager/properties-3 | <Alt>KP_Enter | stored |
-| <Actions>/XfdesktopFileIconManager/rename | F2 | stored |
-| <Actions>/XfdesktopFileIconManager/toggle-show-hidden | <Primary>h | stored |
-| <Actions>/XfdesktopFileIconManager/trash | Delete | stored |
-| <Actions>/XfdesktopFileIconManager/trash-2 | KP_Delete | stored |
+| <Actions>/XfdesktopFileIconManager/properties-3 | <Alt>KP_Enter | implemented |
+| <Actions>/XfdesktopFileIconManager/rename | F2 | implemented |
+| <Actions>/XfdesktopFileIconManager/toggle-show-hidden | <Primary>h | implemented |
+| <Actions>/XfdesktopFileIconManager/trash | Delete | implemented |
+| <Actions>/XfdesktopFileIconManager/trash-2 | KP_Delete | implemented |
 | <Actions>/XfdesktopFileIconManager/trash-3 |  | stored |
 | <Actions>/XfdesktopIconView/activate | space | implemented |
 | <Actions>/XfdesktopIconView/activate-2 | KP_Space | stored |
 | <Actions>/XfdesktopIconView/activate-3 | Return | implemented |
 | <Actions>/XfdesktopIconView/activate-4 | ISO_Enter | stored |
 | <Actions>/XfdesktopIconView/activate-5 | KP_Enter | implemented |
-| <Actions>/XfdesktopIconView/arrange-icons |  | stored |
+| <Actions>/XfdesktopIconView/arrange-icons |  | implemented |
 | <Actions>/XfdesktopIconView/select-all | <Primary>a | implemented |
-| <Actions>/XfdesktopIconView/toggle-cursor | <Primary>space | stored |
+| <Actions>/XfdesktopIconView/toggle-cursor | <Primary>space | implemented |
 | <Actions>/XfdesktopIconView/toggle-cursor-2 | <Primary>KP_Space | stored |
 | <Actions>/XfdesktopIconView/unselect-all | Escape | implemented |
 | commands/custom/<Alt><Super>s | orca | stored |
@@ -192,7 +192,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | OnlyShowIn | XFCE; | implemented |
 | StartupNotify | true | implemented |
 | Terminal | false | implemented |
-| Type | Application | stored |
+| Type | Application | implemented |
 | Version | 1.0 | stored |
 | X-AppStream-Ignore | True | stored |
 | X-XFCE-Source | file:///usr/share/applications/xfce4-terminal-emulator.desktop | stored |
@@ -205,7 +205,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | OnlyShowIn | XFCE; | implemented |
 | StartupNotify | true | implemented |
 | Terminal | false | implemented |
-| Type | Application | stored |
+| Type | Application | implemented |
 | Version | 1.0 | stored |
 | X-AppStream-Ignore | True | stored |
 | X-XFCE-MimeType | inode/directory;x-scheme-handler/trash; | stored |
@@ -219,7 +219,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | OnlyShowIn | XFCE; | implemented |
 | StartupNotify | true | implemented |
 | Terminal | false | implemented |
-| Type | Application | stored |
+| Type | Application | implemented |
 | Version | 1.0 | stored |
 | X-AppStream-Ignore | True | stored |
 | X-XFCE-MimeType | x-scheme-handler/http;x-scheme-handler/https; | stored |
@@ -232,7 +232,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | Name | Application Finder | implemented |
 | StartupNotify | true | implemented |
 | Terminal | false | implemented |
-| Type | Application | stored |
+| Type | Application | implemented |
 | Version | 1.0 | stored |
 | X-XFCE-Source | file:///usr/share/applications/xfce4-appfinder.desktop | stored |
 
@@ -246,8 +246,8 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| last-icon-view-zoom-level | THUNAR_ZOOM_LEVEL_100_PERCENT | stored |
-| last-view | ThunarIconView | stored |
+| last-icon-view-zoom-level | THUNAR_ZOOM_LEVEL_100_PERCENT | implemented |
+| last-view | ThunarIconView | implemented |
 
 ## desktop
 
@@ -323,8 +323,8 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| applications/known_applications | org.freedesktop.network-manager-applet, xfce4-power-manager | stored |
-| log-max-size-enabled | true | stored |
+| applications/known_applications | org.freedesktop.network-manager-applet, xfce4-power-manager | implemented |
+| log-max-size-enabled | true | implemented |
 
 ## panel
 
@@ -399,8 +399,8 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| last/window-height | 500 | stored |
-| last/window-width | 640 | stored |
+| last/window-height | 500 | implemented |
+| last/window-width | 640 | implemented |
 
 ## window manager
 
@@ -408,20 +408,20 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | --- | --- | --- |
 | general/activate_action | bring | stored |
 | general/borderless_maximize | true | implemented |
-| general/box_move | false | stored |
-| general/box_resize | false | stored |
+| general/box_move | false | implemented |
+| general/box_resize | false | implemented |
 | general/button_layout | O\|SHMC | implemented |
 | general/button_offset | 0 | implemented |
 | general/button_spacing | 0 | implemented |
 | general/click_to_focus | true | implemented |
-| general/cycle_apps_only | false | stored |
-| general/cycle_draw_frame | true | stored |
+| general/cycle_apps_only | false | implemented |
+| general/cycle_draw_frame | true | implemented |
 | general/cycle_hidden | true | stored |
 | general/cycle_minimized | false | implemented |
 | general/cycle_minimum | true | stored |
-| general/cycle_preview | true | stored |
-| general/cycle_raise | false | stored |
-| general/cycle_tabwin_mode | 0 | stored |
+| general/cycle_preview | true | implemented |
+| general/cycle_raise | false | implemented |
+| general/cycle_tabwin_mode | 0 | implemented |
 | general/cycle_workspaces | false | implemented |
 | general/double_click_action | maximize | implemented |
 | general/double_click_distance | 5 | implemented |

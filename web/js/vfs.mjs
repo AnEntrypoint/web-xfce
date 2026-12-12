@@ -12,6 +12,7 @@ const SEED = {
   [HOME + "/Videos"]: { type: "dir" },
   [HOME + "/Downloads"]: { type: "dir" },
   [TRASH]: { type: "dir" },
+  [HOME + "/Desktop"]: { type: "dir" },
 };
 
 export const joinPath = (dir, name) => (dir === "/" ? "/" + name : dir + "/" + name);
@@ -81,6 +82,37 @@ export class Vfs {
       const candidate = stem + " (" + n + ")" + extension;
       if (!this.exists(joinPath(dir, candidate))) return candidate;
     }
+  }
+
+  remove(path) {
+    if (!this.exists(path) || path === "/") return false;
+    for (const key of Object.keys(this.entries)) if (key === path || key.startsWith(path + "/")) delete this.entries[key];
+    this.save();
+    return true;
+  }
+
+  copy(path, targetDir) {
+    if (!this.exists(path)) return null;
+    const name = this.uniqueName(targetDir, baseName(path));
+    const target = joinPath(targetDir, name);
+    for (const key of Object.keys(this.entries)) {
+      if (key === path || key.startsWith(path + "/")) this.entries[target + key.slice(path.length)] = { ...this.entries[key] };
+    }
+    this.save();
+    return target;
+  }
+
+  rename(path, name) {
+    const target = joinPath(parentOf(path), name);
+    if (this.exists(target)) throw new Error(name + " already exists");
+    for (const key of Object.keys(this.entries)) {
+      if (key === path || key.startsWith(path + "/")) {
+        this.entries[target + key.slice(path.length)] = this.entries[key];
+        delete this.entries[key];
+      }
+    }
+    this.save();
+    return target;
   }
 
   trash(path) {

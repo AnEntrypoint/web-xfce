@@ -44,6 +44,7 @@ const NUMPAD_ALIAS = { 1: "KP_End", 2: "KP_Down", 3: "KP_Next", 4: "KP_Left", 6:
 
 export const keyNames = (event) => {
   if (event.code === "NumpadEnter") return ["KP_Enter"];
+  if (event.code === "NumpadDecimal") return ["KP_Delete"];
   const digit = /^Numpad(\d)$/.exec(event.code ?? "");
   if (digit) return ["KP_" + digit[1], ...(NUMPAD_ALIAS[digit[1]] ? [NUMPAD_ALIAS[digit[1]]] : [])];
   const name = keyName(event);
@@ -104,10 +105,42 @@ export const installKeyboard = ({ settings, manager, shell }) => {
       modal.win.applyRect();
     }
   };
+  const hideTabwin = () => {
+    document.getElementById("tabwin")?.remove();
+    document.querySelectorAll(".window.cycle-target").forEach((node) => node.classList.remove("cycle-target"));
+    manager.endCycle();
+  };
+  const cycleWindows = (reverse) => {
+    manager.beginCycle();
+    if (!manager.cycle(reverse)) return false;
+    document.getElementById("tabwin")?.remove();
+    document.querySelectorAll(".window.cycle-target").forEach((node) => node.classList.remove("cycle-target"));
+    if (manager.cycleDrawFrame) manager.cycleTarget.el.classList.add("cycle-target");
+    const overlay = document.createElement("div");
+    overlay.id = "tabwin";
+    overlay.className = "tabwin" + (manager.cycleTabwinMode === 1 ? " tabwin-grid" : "");
+    for (const win of manager.cycleList) {
+      const item = document.createElement("div");
+      item.className = "tabwin-item" + (win === manager.cycleTarget ? " tabwin-selected" : "");
+      if (manager.cyclePreview) {
+        const preview = document.createElement("div");
+        preview.className = "tabwin-preview";
+        preview.textContent = win.icon;
+        item.append(preview);
+      }
+      const label = document.createElement("span");
+      label.textContent = win.title;
+      item.append(label);
+      overlay.append(item);
+    }
+    document.body.append(overlay);
+    return true;
+  };
+  window.addEventListener("keyup", (event) => { if (event.key === "Alt" || event.key === "Meta") hideTabwin(); }, true);
   const channelValue = (path) => (settings.channels["xfce4-keyboard-shortcuts"] ?? {})[path];
   const xfwmActions = {
-    cycle_windows_key: () => manager.cycle(false),
-    cycle_reverse_windows_key: () => manager.cycle(true),
+    cycle_windows_key: () => cycleWindows(false),
+    cycle_reverse_windows_key: () => cycleWindows(true),
     close_window_key: () => manager.active?.close(),
     maximize_window_key: () => manager.active?.toggleMaximize(),
     hide_window_key: () => manager.active?.minimize(),
@@ -124,7 +157,7 @@ export const installKeyboard = ({ settings, manager, shell }) => {
     lower_window_key: () => manager.active && manager.lower(manager.active),
     move_window_next_workspace_key: () => manager.active?.moveToWorkspace(manager.active.workspace + 1),
     move_window_prev_workspace_key: () => manager.active?.moveToWorkspace(manager.active.workspace - 1),
-    switch_window_key: () => manager.cycle(false),
+    switch_window_key: () => cycleWindows(false),
     move_window_key: () => beginModal("move"),
     resize_window_key: () => beginModal("resize"),
     left_key: () => step(-10, 0),

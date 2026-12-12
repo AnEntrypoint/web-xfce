@@ -22,7 +22,7 @@ export const installBackendBridge = ({ backend, api = window.webxfce, target = w
       case "window.list":
         return api.windows();
       case "notify":
-        return { ok: api.notify(args.text) };
+        return { ok: api.notify(args.text, args.app) };
       default:
         throw new Error("unknown op " + op);
     }

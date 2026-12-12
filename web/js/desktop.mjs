@@ -1,6 +1,6 @@
 import { el } from "./dom.mjs";
 import { openPopup } from "./popup.mjs";
-import { HOME } from "./vfs.mjs";
+import { HOME, TRASH, joinPath, baseName } from "./vfs.mjs";
 import { parseChord, keyNames, sameMods } from "./keyboard.mjs";
 
 const WALLPAPERS = ["wallpaper-xfce", "wallpaper-dusk", "wallpaper-slate"];
@@ -18,6 +18,9 @@ export class Desktop {
     this.manager = manager;
     this.settings = settings;
     this.selection = new Set();
+    this.vfs = launcher.vfs ?? null;
+    this.showHidden = false;
+    this.clipboard = null;
     this.wallpaper = Math.max(0, WALLPAPERS.indexOf(localStorage.getItem("wallpaper")));
     this.applyWallpaper();
     this.renderIcons();
@@ -79,7 +82,149 @@ export class Desktop {
         );
       }),
     );
+    if (this.vfs) this.renderFiles(cells);
     this.paintSelection();
+  }
+
+  desktopDir() {
+    return HOME + "/Desktop";
+  }
+
+  fileEntries() {
+    return this.vfs.list(this.desktopDir()).filter((entry) => this.showHidden || !entry.name.startsWith("."));
+  }
+
+  renderFiles(cells) {
+    const taken = new Set([...cells.values()].map((cell) => cell.row + "," + cell.col));
+    let next = 0;
+    for (const entry of this.fileEntries()) {
+      while (taken.has((next % 7) + "," + (3 + Math.floor(next / 7)))) next += 1;
+      const row = next % 7;
+      const col = 3 + Math.floor(next / 7);
+      taken.add(row + "," + col);
+      next += 1;
+      this.iconsElement.append(
+        el("button", {
+          class: "desk-icon desk-file" + (entry.type === "dir" ? " desk-folder" : ""),
+          title: entry.name,
+          "data-file": entry.path,
+          "data-app": entry.path,
+          style: { left: ORIGIN.x + col * COLUMN + "px", top: ORIGIN.y + row * ROW + "px" },
+          on: {
+            pointerdown: (event) => {
+              event.stopPropagation();
+              this.select(entry.path);
+            },
+            dblclick: () => this.openFileIcon(entry),
+          },
+        }, el("span", { class: "desk-glyph", text: entry.type === "dir" ? "📁" : "📄" }), el("span", { class: "desk-label", text: entry.name })),
+      );
+    }
+  }
+
+  openFileIcon(entry) {
+    if (entry.type === "dir") return this.launcher.open("filemanager", { path: entry.path });
+    const content = this.vfs.read(entry.path) ?? "";
+    if (!this.launcher.openFile(entry.name, content, entry.path)) {
+      const editor = this.apps.find((candidate) => candidate.kind === "editor");
+      if (editor) this.launcher.openEditor(editor, { file: entry.name, content, path: entry.path });
+    }
+  }
+
+  fileSelection() {
+    return [...this.selection].filter((id) => this.vfs?.exists(id));
+  }
+
+  createOnDesktop(kind) {
+    const name = this.vfs.uniqueName(this.desktopDir(), kind === "dir" ? "New Folder" : "New Document.json");
+    const target = joinPath(this.desktopDir(), name);
+    if (kind === "dir") this.vfs.mkdir(target);
+    else this.vfs.write(target, "");
+    this.renderIcons();
+    this.selection = new Set([target]);
+    this.paintSelection();
+    return target;
+  }
+
+  rename() {
+    const [path] = this.fileSelection();
+    if (!path) return false;
+    const label = this.iconsElement.querySelector('.desk-file[data-file="' + CSS.escape(path) + '"] .desk-label');
+    if (!label) return false;
+    const input = el("input", { class: "desk-rename", type: "text", value: baseName(path), "aria-label": "Rename" });
+    input.addEventListener("keydown", (event) => {
+      event.stopPropagation();
+      if (event.key === "Enter") {
+        try {
+          this.vfs.rename(path, input.value.trim() || baseName(path));
+        } catch (error) {
+          this.launcher.announce?.(error.message);
+        }
+        this.renderIcons();
+      }
+      if (event.key === "Escape") this.renderIcons();
+    });
+    label.replaceWith(input);
+    input.focus();
+    input.select();
+    return true;
+  }
+
+  trashSelected(permanent) {
+    const paths = this.fileSelection();
+    for (const path of paths) permanent ? this.vfs.remove(path) : this.vfs.trash(path);
+    this.selection = new Set();
+    this.renderIcons();
+    return paths.length > 0;
+  }
+
+  copySelected(cut) {
+    const paths = this.fileSelection();
+    if (!paths.length) return false;
+    this.clipboard = { paths, cut };
+    return true;
+  }
+
+  paste(into) {
+    if (!this.clipboard) return false;
+    const dir = into ? this.fileSelection().find((path) => this.vfs.isDir(path)) ?? this.desktopDir() : this.desktopDir();
+    for (const path of this.clipboard.paths) {
+      if (!this.vfs.exists(path)) continue;
+      if (this.clipboard.cut) {
+        const target = this.vfs.copy(path, dir);
+        if (target) this.vfs.remove(path);
+      } else this.vfs.copy(path, dir);
+    }
+    if (this.clipboard.cut) this.clipboard = null;
+    this.renderIcons();
+    return true;
+  }
+
+  properties() {
+    const [path] = this.fileSelection();
+    if (!path) return false;
+    const entry = this.vfs.entries[path];
+    const body = entry.type === "file" ? (entry.content ?? "").length + " bytes" : this.vfs.list(path).length + " items";
+    const dialog = el("div", { id: "properties-dialog", class: "logout-dialog" },
+      el("h3", { text: baseName(path) + " Properties" }),
+      el("p", { class: "props-type", text: "Type: " + (entry.type === "dir" ? "folder" : "file") }),
+      el("p", { class: "props-size", text: "Size: " + body }),
+      el("p", { class: "props-path", text: "Location: " + path }),
+      el("button", { class: "props-close", text: "Close", on: { click: () => dialog.remove() } }),
+    );
+    document.body.append(dialog);
+    return true;
+  }
+
+  toggleCursor() {
+    const first = this.visible()[0]?.id;
+    const target = [...this.selection][0] ?? first;
+    if (!target) return false;
+    if (this.selection.has(target) && this.selection.size > 1) this.selection.delete(target);
+    else if (this.selection.has(target)) this.selection = new Set();
+    else this.selection.add(target);
+    this.paintSelection();
+    return true;
   }
 
   select(id) {
@@ -88,7 +233,7 @@ export class Desktop {
   }
 
   selectAll() {
-    this.selection = new Set(this.visible().map((app) => app.id));
+    this.selection = new Set([...this.visible().map((app) => app.id), ...(this.vfs ? this.fileEntries().map((entry) => entry.path) : [])]);
     this.paintSelection();
   }
 
@@ -97,7 +242,10 @@ export class Desktop {
   }
 
   activateSelected() {
-    for (const id of [...this.selection]) this.launcher.open(id);
+    for (const id of [...this.selection]) {
+      if (this.vfs?.exists(id)) this.openFileIcon({ path: id, name: baseName(id), type: this.vfs.isDir(id) ? "dir" : "file" });
+      else this.launcher.open(id);
+    }
   }
 
   accelerators(event) {
@@ -121,6 +269,33 @@ export class Desktop {
       "XfdesktopIconView/activate-5": () => this.activateSelected(),
       "XfdesktopFileIconManager/open": () => this.activateSelected(),
       "XfdesktopFileIconManager/open-home": () => this.launcher.open("filemanager", { path: HOME }),
+      "XfdesktopFileIconManager/create-folder": () => this.createOnDesktop("dir"),
+      "XfdesktopFileIconManager/create-document": () => this.createOnDesktop("file"),
+      "XfdesktopFileIconManager/rename": () => this.rename(),
+      "XfdesktopFileIconManager/trash": () => this.trashSelected(false),
+      "XfdesktopFileIconManager/trash-2": () => this.trashSelected(false),
+      "XfdesktopFileIconManager/trash-3": () => this.trashSelected(false),
+      "XfdesktopFileIconManager/delete": () => this.trashSelected(true),
+      "XfdesktopFileIconManager/delete-2": () => this.trashSelected(true),
+      "XfdesktopFileIconManager/delete-3": () => this.trashSelected(true),
+      "XfdesktopFileIconManager/copy": () => this.copySelected(false),
+      "XfdesktopFileIconManager/copy-2": () => this.copySelected(false),
+      "XfdesktopFileIconManager/cut": () => this.copySelected(true),
+      "XfdesktopFileIconManager/cut-2": () => this.copySelected(true),
+      "XfdesktopFileIconManager/paste": () => this.paste(false),
+      "XfdesktopFileIconManager/paste-2": () => this.paste(false),
+      "XfdesktopFileIconManager/paste-into-folder": () => this.paste(true),
+      "XfdesktopFileIconManager/properties": () => this.properties(),
+      "XfdesktopFileIconManager/properties-2": () => this.properties(),
+      "XfdesktopFileIconManager/properties-3": () => this.properties(),
+      "XfdesktopFileIconManager/toggle-show-hidden": () => { this.showHidden = !this.showHidden; this.renderIcons(); },
+      "XfdesktopFileIconManager/open-trash": () => this.launcher.open("filemanager", { path: TRASH }),
+      "XfdesktopFileIconManager/open-filesystem": () => this.launcher.open("filemanager", { path: "/" }),
+      "XfdesktopFileIconManager/empty-trash": () => { for (const entry of this.vfs.list(TRASH)) this.vfs.remove(entry.path); this.renderIcons(); },
+      "XfdesktopIconView/toggle-cursor": () => this.toggleCursor(),
+      "XfdesktopIconView/toggle-cursor-2": () => this.toggleCursor(),
+      "XfdesktopIconView/arrange-icons": () => this.renderIcons(),
+      "XfceDesktop/next-background": () => this.nextWallpaper(),
     };
     for (const [path, chord] of Object.entries(this.settings.channels.accels ?? {})) {
       const action = actions[path.replace(/^<Actions>\//, "")];
@@ -151,6 +326,13 @@ export class Desktop {
       items: [
         { header: "Open" },
         ...this.visible().map((app) => ({ label: app.icon + "  " + app.name, action: () => this.launcher.open(app.id) })),
+        { separator: true },
+        { label: "Create Folder", action: () => this.createOnDesktop("dir") },
+        { label: "Create Document", action: () => this.createOnDesktop("file") },
+        { label: "Paste Into Folder", action: () => this.paste(true) },
+        { label: "Open Trash", action: () => this.launcher.open("filemanager", { path: TRASH }) },
+        { label: "Empty Trash", action: () => { for (const entry of this.vfs.list(TRASH)) this.vfs.remove(entry.path); } },
+        { label: "Open File System", action: () => this.launcher.open("filemanager", { path: "/" }) },
         { separator: true },
         { label: "Next wallpaper", action: () => this.nextWallpaper() },
         { label: "Tidy icons", action: () => this.renderIcons() },

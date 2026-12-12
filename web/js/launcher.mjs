@@ -208,7 +208,28 @@ export class Launcher {
       input.focus();
       input.select();
     };
+    const ZOOM = [25, 38, 50, 75, 100, 150, 200, 400];
+    const settingsRef = this.settings;
+    const zoomOf = () => Number(/(\d+)_PERCENT/.exec(String(settingsRef?.get("thunar", "last-icon-view-zoom-level") ?? ""))?.[1] ?? 100);
+    const applyView = () => {
+      list.dataset.view = String(settingsRef?.get("thunar", "last-view") ?? "ThunarIconView");
+      list.style.setProperty("--fm-zoom", String(zoomOf() / 100));
+    };
+    const setZoom = (delta) => {
+      const index = Math.max(0, Math.min(ZOOM.length - 1, ZOOM.indexOf(zoomOf()) + delta));
+      settingsRef?.set("thunar", "last-icon-view-zoom-level", "THUNAR_ZOOM_LEVEL_" + ZOOM[index] + "_PERCENT");
+      applyView();
+    };
+    const setView = (view) => {
+      settingsRef?.set("thunar", "last-view", view);
+      applyView();
+    };
     const toolbar = el("div", { class: "fm-toolbar" },
+      el("button", { class: "fm-view-icon", title: "Icon View", text: "▦", on: { click: () => setView("ThunarIconView") } }),
+      el("button", { class: "fm-view-list", title: "List View", text: "☰", on: { click: () => setView("ThunarDetailsView") } }),
+      el("button", { class: "fm-view-compact", title: "Compact View", text: "▤", on: { click: () => setView("ThunarCompactView") } }),
+      el("button", { class: "fm-zoom-out", title: "Zoom Out", text: "−", on: { click: () => setZoom(-1) } }),
+      el("button", { class: "fm-zoom-in", title: "Zoom In", text: "+", on: { click: () => setZoom(1) } }),
       el("button", { class: "fm-up", title: "Open Parent", text: "↑", on: { click: () => go(parentOf(cwd)) } }),
       el("button", { class: "fm-home", title: "Home", text: "⌂", on: { click: () => go(HOME) } }),
       el("button", { class: "fm-new-folder", title: "New Folder", text: "New Folder", on: { click: () => create("dir") } }),
@@ -240,6 +261,7 @@ export class Launcher {
       height: 460,
       render: (body) => body.append(toolbar, el("div", { class: "fm-main" }, sidebar, list), status),
     });
+    applyView();
     paint();
   }
 
@@ -359,7 +381,7 @@ export class Launcher {
         ...group("craft"),
         { separator: true },
         { header: "System" },
-        ...group("finder"),
+        ...["finder", "filemanager", "taskmanager", "settings", "browser"].flatMap((kind) => group(kind)),
       ],
     });
   }

@@ -97,6 +97,49 @@ try {
   await page.locator(".fm-place", { hasText: "Trash" }).click();
   results.trashHoldsDeletedFile = (await page.locator('.fm-item[data-name="notes.js"]').count()) === 1;
 
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
+  await sleep(200);
+
+  const menuOpen = async (label) => {
+    await page.click(".app-menu-button");
+    await sleep(150);
+    await page.locator(".popup .popup-item", { hasText: new RegExp("^.{0,4}\\s*" + label + "$") }).first().click();
+    await sleep(300);
+  };
+  await menuOpen("Web Browser");
+  results.browserOpensFromMenu = (await titles()).includes("Web Browser");
+  await page.locator(".browser-address").fill("example.org");
+  await page.keyboard.press("Enter");
+  await sleep(200);
+  const firstSrc = await page.evaluate(() => document.querySelector(".browser-frame").getAttribute("src"));
+  await page.locator(".browser-address").fill("example.com/path");
+  await page.keyboard.press("Enter");
+  await sleep(200);
+  const secondSrc = await page.evaluate(() => document.querySelector(".browser-frame").getAttribute("src"));
+  await page.locator(".browser-back").click();
+  await sleep(200);
+  results.browserLoadsAndGoesBack = firstSrc === "https://example.org" && secondSrc === "https://example.com/path" && (await page.evaluate(() => document.querySelector(".browser-frame").getAttribute("src"))) === "https://example.org";
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
+  await sleep(200);
+
+  await menuOpen("Settings");
+  results.settingsOpensFromMenu = (await titles()).includes("Settings");
+  await page.locator(".sm-pane", { hasText: /^Window Manager$/ }).click();
+  await page.locator(".sm-search").fill("snap_width");
+  const widthInput = page.locator('input[data-row="xfconf/xfwm4:general/snap_width"]');
+  await widthInput.fill("16");
+  await widthInput.dispatchEvent("change");
+  results.settingsPaneEditsApply = (await page.evaluate(() => window.webxfce.settings.get("xfwm4", "general/snap_width"))) === "16";
+  await page.evaluate(() => window.webxfce.settings.reset());
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
+  await sleep(200);
+
+  await menuOpen("File Manager");
+  results.fileManagerOpensFromMenu = (await titles()).includes("File Manager");
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
+  await menuOpen("Task Manager");
+  results.taskManagerOpensFromMenu = (await titles()).includes("Task Manager");
+
   results.noPageErrors = pageErrors.length === 0;
 } catch (error) {
   results.error = String(error.message ?? error).slice(0, 300);

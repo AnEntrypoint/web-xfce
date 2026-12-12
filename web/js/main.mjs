@@ -26,6 +26,7 @@ const craft = new CraftLoader({ backend });
 const launcher = new Launcher({ manager, apps, live, backend, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
 launcher.notify = (text) => shell.notify(text);
+shell.settings = settings;
 launcher.vfs = new Vfs();
 launcher.settings = settings;
 new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft });

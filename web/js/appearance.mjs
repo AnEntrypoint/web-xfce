@@ -31,6 +31,13 @@ export const wmOptions = (settings) => {
     cycleMinimized: flag("cycle_minimized", "false"),
     cycleWorkspaces: flag("cycle_workspaces", "false"),
     maximizedOffset: Number(wm("maximized_offset", 0)),
+    boxMove: flag("box_move", "false"),
+    boxResize: flag("box_resize", "false"),
+    cycleRaise: flag("cycle_raise", "false"),
+    cycleAppsOnly: flag("cycle_apps_only", "false"),
+    cycleDrawFrame: flag("cycle_draw_frame", "true"),
+    cyclePreview: flag("cycle_preview", "true"),
+    cycleTabwinMode: Number(wm("cycle_tabwin_mode", 0)),
   };
 };
 

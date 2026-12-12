@@ -17,6 +17,7 @@ export const launcherEntries = (settings) => {
 };
 
 export const showsInXfce = (entry) => {
+  if (entry.Type !== undefined && entry.Type !== "Application") return false;
   const only = String(entry.OnlyShowIn ?? "").split(";").map((item) => item.trim()).filter(Boolean);
   return only.length === 0 || only.includes("XFCE");
 };

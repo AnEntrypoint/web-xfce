@@ -26,9 +26,17 @@ export class Shell {
     this.log = [];
   }
 
-  notify(text, action = null, timeout = 4000) {
-    this.log.push({ text, action: action?.label ?? null, at: new Date().toISOString() });
-    if (this.log.length > 50) this.log.shift();
+  registerApp(app) {
+    if (!app || !this.settings) return;
+    const known = String(this.settings.get("xfce4-notifyd", "applications/known_applications") ?? "").split(",").map((item) => item.trim()).filter(Boolean);
+    if (!known.includes(app)) this.settings.set("xfce4-notifyd", "applications/known_applications", [...known, app].join(", "));
+  }
+
+  notify(text, action = null, timeout = 4000, app = null) {
+    this.registerApp(app);
+    this.log.push({ text, app, action: action?.label ?? null, at: new Date().toISOString() });
+    const capped = this.settings ? bool(this.settings.get("xfce4-notifyd", "log-max-size-enabled") ?? "true") : true;
+    while (capped && this.log.length > 50) this.log.shift();
     const note = el("div", { class: "toast", text });
     if (action) {
       note.append(

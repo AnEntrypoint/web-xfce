@@ -7,7 +7,7 @@
       "setting": "<Actions>/XfceDesktop/next-background",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfceDesktop/primary-menu",
@@ -79,7 +79,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/copy",
       "value": "<Primary>c",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/copy-2",
@@ -88,7 +88,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/copy-2",
       "value": "<Primary>Insert",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/create-document",
@@ -97,7 +97,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/create-document",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/create-folder",
@@ -106,7 +106,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/create-folder",
       "value": "<Primary><Shift>n",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/cut",
@@ -115,7 +115,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/cut",
       "value": "<Primary>x",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/cut-2",
@@ -133,7 +133,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/delete",
       "value": "<Shift>Delete",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/delete-2",
@@ -142,7 +142,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/delete-2",
       "value": "<Shift>KP_Delete",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/delete-3",
@@ -160,7 +160,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/empty-trash",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/open",
@@ -178,7 +178,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/open-filesystem",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/open-home",
@@ -196,7 +196,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/open-trash",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/open-with-other",
@@ -214,7 +214,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/paste",
       "value": "<Primary>v",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/paste-2",
@@ -223,7 +223,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/paste-2",
       "value": "<Shift>Insert",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/paste-into-folder",
@@ -232,7 +232,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/paste-into-folder",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/properties",
@@ -241,7 +241,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/properties",
       "value": "<Alt>Return",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/properties-2",
@@ -259,7 +259,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/properties-3",
       "value": "<Alt>KP_Enter",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/rename",
@@ -268,7 +268,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/rename",
       "value": "F2",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/toggle-show-hidden",
@@ -277,7 +277,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/toggle-show-hidden",
       "value": "<Primary>h",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/trash",
@@ -286,7 +286,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/trash",
       "value": "Delete",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/trash-2",
@@ -295,7 +295,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/trash-2",
       "value": "KP_Delete",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/trash-3",
@@ -358,7 +358,7 @@
       "setting": "<Actions>/XfdesktopIconView/arrange-icons",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/select-all",
@@ -376,7 +376,7 @@
       "setting": "<Actions>/XfdesktopIconView/toggle-cursor",
       "value": "<Primary>space",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/toggle-cursor-2",
@@ -637,7 +637,7 @@
       "setting": "Type",
       "value": "Application",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-13/17968880961:Version",
@@ -754,7 +754,7 @@
       "setting": "Type",
       "value": "Application",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-14/17968880962:Version",
@@ -880,7 +880,7 @@
       "setting": "Type",
       "value": "Application",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-15/17968880963:Version",
@@ -997,7 +997,7 @@
       "setting": "Type",
       "value": "Application",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-16/17968880974:Version",
@@ -1033,7 +1033,7 @@
       "setting": "last-icon-view-zoom-level",
       "value": "THUNAR_ZOOM_LEVEL_100_PERCENT",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/thunar:last-view",
@@ -1042,7 +1042,7 @@
       "setting": "last-view",
       "value": "ThunarIconView",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace0/color-style",
@@ -2419,7 +2419,7 @@
       "setting": "applications/known_applications",
       "value": "org.freedesktop.network-manager-applet, xfce4-power-manager",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-notifyd:log-max-size-enabled",
@@ -2428,7 +2428,7 @@
       "setting": "log-max-size-enabled",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:configver",
@@ -2923,7 +2923,7 @@
       "setting": "last/window-height",
       "value": "500",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-settings-manager:last/window-width",
@@ -2932,7 +2932,7 @@
       "setting": "last/window-width",
       "value": "640",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/activate_action",
@@ -2959,7 +2959,7 @@
       "setting": "general/box_move",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/box_resize",
@@ -2968,7 +2968,7 @@
       "setting": "general/box_resize",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/button_layout",
@@ -3013,7 +3013,7 @@
       "setting": "general/cycle_apps_only",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_draw_frame",
@@ -3022,7 +3022,7 @@
       "setting": "general/cycle_draw_frame",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_hidden",
@@ -3058,7 +3058,7 @@
       "setting": "general/cycle_preview",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_raise",
@@ -3067,7 +3067,7 @@
       "setting": "general/cycle_raise",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_tabwin_mode",
@@ -3076,7 +3076,7 @@
       "setting": "general/cycle_tabwin_mode",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_workspaces",

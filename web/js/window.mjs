@@ -268,9 +268,24 @@ export class AppWindow {
     const offsetY = event.clientY - this.rect.y;
     surface.setPointerCapture(event.pointerId);
     this.el.classList.add("moving");
-    const move = (moveEvent) => this.moveTo(moveEvent.clientX - offsetX, moveEvent.clientY - offsetY);
+    let outline = null;
+    if (this.manager.boxMove) {
+      outline = el("div", { class: "window-outline" });
+      this.manager.surface.append(outline);
+      Object.assign(outline.style, { left: this.rect.x + "px", top: this.rect.y + "px", width: this.rect.width + "px", height: this.rect.height + "px" });
+    }
+    const move = (moveEvent) => {
+      const x = moveEvent.clientX - offsetX;
+      const y = moveEvent.clientY - offsetY;
+      if (outline) Object.assign(outline.style, { left: x + "px", top: y + "px" });
+      else this.moveTo(x, y);
+    };
     const stop = (upEvent) => {
       this.el.classList.remove("moving");
+      if (outline) {
+        this.moveTo(parseFloat(outline.style.left), parseFloat(outline.style.top));
+        outline.remove();
+      }
       if (this.manager.tileOnMove && upEvent?.clientX !== undefined && this.tileFromEdge(upEvent)) {
         surface.removeEventListener("pointermove", move);
         surface.removeEventListener("pointerup", stop);
@@ -295,13 +310,30 @@ export class AppWindow {
     const startWidth = this.rect.width;
     const startHeight = this.rect.height;
     this.grip.setPointerCapture(event.pointerId);
+    let outline = null;
+    if (this.manager.boxResize) {
+      outline = el("div", { class: "window-outline" });
+      this.manager.surface.append(outline);
+      Object.assign(outline.style, { left: this.rect.x + "px", top: this.rect.y + "px", width: this.rect.width + "px", height: this.rect.height + "px" });
+    }
     const move = (moveEvent) => {
-      this.rect.width = Math.max(MIN_WIDTH, startWidth + moveEvent.clientX - startX);
-      this.rect.height = Math.max(MIN_HEIGHT, startHeight + moveEvent.clientY - startY);
-      this.applyRect();
+      const width = Math.max(MIN_WIDTH, startWidth + moveEvent.clientX - startX);
+      const height = Math.max(MIN_HEIGHT, startHeight + moveEvent.clientY - startY);
+      if (outline) Object.assign(outline.style, { width: width + "px", height: height + "px" });
+      else {
+        this.rect.width = width;
+        this.rect.height = height;
+        this.applyRect();
+      }
     };
     this.el.classList.add("resizing");
     const stop = () => {
+      if (outline) {
+        this.rect.width = parseFloat(outline.style.width);
+        this.rect.height = parseFloat(outline.style.height);
+        outline.remove();
+        this.applyRect();
+      }
       this.el.classList.remove("resizing");
       this.grip.removeEventListener("pointermove", move);
       this.grip.removeEventListener("pointerup", stop);
