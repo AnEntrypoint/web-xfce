@@ -4,7 +4,8 @@
       "ActiveProfile": "Default"
     },
     "thunar": {
-      "last-view": "ThunarIconView"
+      "last-view": "ThunarIconView",
+      "last-icon-view-zoom-level": "THUNAR_ZOOM_LEVEL_100_PERCENT"
     },
     "xfce4-desktop": {
       "backdrop/screen0/monitor0/workspace0/color-style": "0",

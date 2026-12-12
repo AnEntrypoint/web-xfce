@@ -1405,6 +1405,15 @@
       "status": "missing"
     },
     {
+      "id": "xfconf/thunar:last-icon-view-zoom-level",
+      "source": "xfconf/thunar",
+      "category": "file manager",
+      "setting": "last-icon-view-zoom-level",
+      "value": "THUNAR_ZOOM_LEVEL_100_PERCENT",
+      "type": "string",
+      "status": "missing"
+    },
+    {
       "id": "xfconf/thunar:last-view",
       "source": "xfconf/thunar",
       "category": "file manager",
