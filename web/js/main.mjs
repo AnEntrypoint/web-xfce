@@ -4,6 +4,7 @@ import { Desktop } from "./desktop.mjs";
 import { Launcher } from "./launcher.mjs";
 import { el } from "./dom.mjs";
 import { loadConfig } from "./api.mjs";
+import { installDeskApi } from "./desk-api.mjs";
 
 const { apps, live, thebirdUrl } = await loadConfig();
 const manager = new WindowManager(document.getElementById("surface"));
@@ -15,6 +16,7 @@ new Desktop({
   launcher,
   apps,
 });
+installDeskApi({ manager, launcher, apps });
 if (!live) {
   document.body.append(
     el("div", {

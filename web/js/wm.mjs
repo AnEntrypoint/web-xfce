@@ -8,6 +8,7 @@ export class WindowManager extends EventTarget {
     this.active = null;
     this.topZ = 10;
     this.cascade = 0;
+    this.nextId = 0;
     window.addEventListener("resize", () => this.windows.forEach((win) => win.keepVisible()));
   }
 
@@ -25,6 +26,7 @@ export class WindowManager extends EventTarget {
       x: 130 + offset,
       y: 30 + offset,
     });
+    win.id = ++this.nextId;
     this.windows.push(win);
     this.surface.append(win.el);
     win.focus();
