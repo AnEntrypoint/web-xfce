@@ -92,7 +92,7 @@ try {
   await page.evaluate(([id]) => window.webxfce.move(id, 120, 90), [fm.id]);
   await sleep(300);
   await page.locator(".fm-place", { hasText: "Documents" }).click({ force: true });
-  await sleep(500);
+  await sleep(1200);
   const before = (await wins()).map((w) => w.title).sort();
   const fmBefore = (await wins()).find((w) => w.title === "File Manager");
   results.sessionBeforeReload = await page.evaluate(() => JSON.parse(localStorage.getItem("web-xfce:session:v1") ?? "[]").map((entry) => entry.session.appId + ":" + JSON.stringify(entry.session.options)));

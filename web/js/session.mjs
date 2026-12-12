@@ -15,6 +15,15 @@ export const installSession = ({ manager, launcher, thebird, storage = globalThi
     }, 200);
   };
   manager.addEventListener("change", save);
+  let last = "";
+  setInterval(() => {
+    if (restoring) return;
+    const now = JSON.stringify(snapshot());
+    if (now !== last) {
+      last = now;
+      storage.setItem(KEY, now);
+    }
+  }, 500);
   window.addEventListener("pagehide", () => { if (!restoring) storage.setItem(KEY, JSON.stringify(snapshot())); });
 
   const place = (win, entry) => {
