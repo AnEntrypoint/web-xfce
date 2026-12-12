@@ -1,8 +1,22 @@
 import { el, clamp } from "./dom.mjs";
+import { openPopup } from "./popup.mjs";
 
 const HEAD_HEIGHT = 30;
 const MIN_WIDTH = 260;
 const MIN_HEIGHT = 160;
+
+const BUTTONS = {
+  O: { title: "Window menu", text: "≡", side: "left" },
+  S: { title: "Shade", text: "▴", action: "shade" },
+  H: { title: "Minimize", text: "–", action: "minimize" },
+  M: { title: "Maximize", text: "□", action: "toggleMaximize" },
+  C: { title: "Close", text: "×", action: "close", className: "window-close" },
+};
+
+export const parseLayout = (layout) => {
+  const [left = "", right = ""] = String(layout).split("|");
+  return { left: [...left], right: [...right] };
+};
 
 export class AppWindow {
   constructor(manager, options) {
@@ -10,27 +24,20 @@ export class AppWindow {
     this.title = options.title;
     this.icon = options.icon ?? "";
     this.onClose = options.onClose;
+    this.workspace = options.workspace ?? manager.currentWorkspace;
     this.minimized = false;
     this.maximized = false;
+    this.shaded = false;
     this.restoreRect = null;
     this.rect = { x: options.x, y: options.y, width: options.width, height: options.height };
     this.titleNode = el("span", { class: "window-title", text: this.title });
     this.body = el("div", { class: "window-body" });
-    this.head = el(
-      "header",
-      { class: "window-head" },
-      el("span", { class: "window-icon", text: this.icon }),
-      this.titleNode,
-      el(
-        "div",
-        { class: "window-buttons" },
-        el("button", { class: "window-button", title: "Minimize", text: "–", on: { click: () => this.minimize() } }),
-        el("button", { class: "window-button", title: "Maximize", text: "□", on: { click: () => this.toggleMaximize() } }),
-        el("button", { class: "window-button window-close", title: "Close", text: "×", on: { click: () => this.close() } }),
-      ),
-    );
+    this.leftButtons = el("div", { class: "window-buttons window-buttons-left" });
+    this.rightButtons = el("div", { class: "window-buttons window-buttons-right" });
+    this.head = el("header", { class: "window-head" }, this.leftButtons, el("span", { class: "window-icon", text: this.icon }), this.titleNode, this.rightButtons);
     this.grip = el("div", { class: "window-grip" });
     this.el = el("section", { class: "window" }, this.head, this.body, this.grip);
+    this.buildButtons(manager.layout);
     this.el.addEventListener("pointerdown", () => this.focus(), true);
     this.head.addEventListener("pointerdown", (event) => this.startDrag(event));
     this.head.addEventListener("dblclick", (event) => {
@@ -41,9 +48,47 @@ export class AppWindow {
     options.render?.(this.body, this);
   }
 
+  buildButtons(layout) {
+    const parts = parseLayout(layout);
+    const make = (code) => {
+      const spec = BUTTONS[code];
+      if (!spec) return null;
+      const button = el("button", { class: "window-button " + (spec.className ?? ""), title: spec.title, text: spec.text });
+      button.addEventListener("click", (event) => {
+        event.stopPropagation();
+        if (spec.side === "left") return this.openMenu(button);
+        this[spec.action]();
+      });
+      return button;
+    };
+    for (const code of parts.left) { const node = make(code); if (node) this.leftButtons.append(node); }
+    for (const code of parts.right) { const node = make(code); if (node) this.rightButtons.append(node); }
+  }
+
+  openMenu(anchor) {
+    openPopup({
+      anchor,
+      items: [
+        { label: "Minimize", action: () => this.minimize() },
+        { label: this.maximized ? "Restore" : "Maximize", action: () => this.toggleMaximize() },
+        { label: this.shaded ? "Unshade" : "Shade", action: () => this.shade() },
+        { separator: true },
+        ...this.manager.workspaceNames.map((name, index) => ({ label: "Move to " + name, action: () => this.moveToWorkspace(index) })),
+        { separator: true },
+        { label: "Close", action: () => this.close() },
+      ],
+    });
+  }
+
+  moveToWorkspace(index) {
+    this.workspace = index;
+    this.manager.changed();
+  }
+
   applyRect() {
     const { x, y, width, height } = this.rect;
-    Object.assign(this.el.style, { left: `${x}px`, top: `${y}px`, width: `${width}px`, height: `${height}px` });
+    const shownHeight = this.shaded ? HEAD_HEIGHT : height;
+    Object.assign(this.el.style, { left: x + "px", top: y + "px", width: width + "px", height: shownHeight + "px" });
   }
 
   setTitle(title) {
@@ -62,9 +107,15 @@ export class AppWindow {
 
   minimize() {
     this.minimized = true;
-    this.el.hidden = true;
     this.el.classList.remove("active");
     if (this.manager.active === this) this.manager.active = null;
+    this.manager.changed();
+  }
+
+  shade() {
+    this.shaded = !this.shaded;
+    this.el.classList.toggle("shaded", this.shaded);
+    this.applyRect();
     this.manager.changed();
   }
 
@@ -91,6 +142,16 @@ export class AppWindow {
     this.applyRect();
   }
 
+  snapToEdges() {
+    const area = this.manager.area();
+    const snap = this.manager.snapWidth;
+    if (!snap) return;
+    if (Math.abs(this.rect.x) < snap) this.rect.x = 0;
+    if (Math.abs(this.rect.x + this.rect.width - area.width) < snap) this.rect.x = area.width - this.rect.width;
+    if (Math.abs(this.rect.y) < snap) this.rect.y = 0;
+    this.applyRect();
+  }
+
   keepVisible() {
     if (this.maximized) {
       const area = this.manager.area();
@@ -107,6 +168,7 @@ export class AppWindow {
     this.head.setPointerCapture(event.pointerId);
     const move = (moveEvent) => this.moveTo(moveEvent.clientX - offsetX, moveEvent.clientY - offsetY);
     const stop = () => {
+      this.snapToEdges();
       this.head.removeEventListener("pointermove", move);
       this.head.removeEventListener("pointerup", stop);
       this.head.removeEventListener("pointercancel", stop);
@@ -117,7 +179,7 @@ export class AppWindow {
   }
 
   startResize(event) {
-    if (event.button !== 0 || this.maximized) return;
+    if (event.button !== 0 || this.maximized || this.shaded) return;
     event.preventDefault();
     const startX = event.clientX;
     const startY = event.clientY;

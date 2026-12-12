@@ -94,3 +94,40 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .popup-item:hover { background: var(--accent); color: #fff; }
 .popup-header { padding: 6px 10px 2px; color: #666; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
 .popup-separator { height: 1px; margin: 4px 6px; background: #d0d3d8; }
+#panel-top {
+  position: fixed; top: 0; left: 0; right: 0; height: 26px; z-index: 100000;
+  display: flex; align-items: center; gap: 4px; padding: 0 4px;
+  background: var(--panel-bg); color: var(--panel-fg); border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+#desktop { top: 26px; bottom: 0; }
+#icons { top: 38px; }
+#panel-dock {
+  position: fixed; left: 50%; bottom: 0; transform: translateX(-50%); z-index: 100000;
+  display: flex; align-items: center; gap: 4px; padding: 0 8px; border-radius: 8px 8px 0 0;
+  background: var(--panel-bg); color: var(--panel-fg); border: 1px solid rgba(255, 255, 255, 0.12); border-bottom: 0;
+  transition: transform 200ms ease;
+}
+#panel-dock.autohide:not(.shown):not(:hover) { transform: translate(-50%, 100%); }
+.dock-button {
+  width: 40px; height: 40px; border: 0; border-radius: 6px; background: transparent; color: inherit;
+  font-size: 22px; cursor: pointer;
+}
+.dock-button:hover { background: rgba(255, 255, 255, 0.14); }
+.pager { display: flex; gap: 2px; }
+.pager-cell {
+  width: 22px; height: 20px; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 3px;
+  background: rgba(255, 255, 255, 0.06); color: inherit; font: inherit; cursor: pointer;
+}
+.pager-active { background: var(--accent); }
+.systray { display: flex; gap: 4px; padding: 0 6px; }
+.tray-item { font-size: 13px; }
+.clock { display: flex; flex-direction: column; align-items: flex-end; padding: 0 8px; line-height: 1.1; font-variant-numeric: tabular-nums; font-size: 11px; }
+.actions-button { height: 24px; border: 0; background: transparent; color: inherit; cursor: pointer; font-size: 14px; }
+.separator { width: 1px; height: 60%; background: rgba(255, 255, 255, 0.25); margin: 0 4px; }
+.tasks { display: flex; gap: 4px; min-width: 0; flex: 1; overflow: hidden; }
+.window-head { font-family: Sans, "Noto Sans", sans-serif; font-weight: 700; font-size: 12px; }
+.window-buttons-left, .window-buttons-right { display: flex; gap: 2px; }
+.window.shaded .window-body, .window.shaded .window-grip { display: none; }
+.window[hidden] { display: none; }
+#toasts { position: fixed; top: 34px; right: 12px; z-index: 160000; display: flex; flex-direction: column; gap: 8px; }
+.toast { padding: 8px 12px; border-radius: 6px; background: rgba(20, 22, 26, 0.94); color: #f4f4f4; font-size: 12px; max-width: 360px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35); }

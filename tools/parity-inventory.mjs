@@ -69,6 +69,36 @@ if (fs.existsSync(iconsYaml)) {
   });
 }
 
+
+const CHANNELS_EXPORTED = ["xfce4-panel", "xfwm4", "xsettings", "xfce4-keyboard-shortcuts", "xfce4-desktop", "xfce4-notifyd", "xfce4-power-manager", "xfce4-screensaver", "thunar", "displays"];
+const exported = {};
+for (const file of fs.readdirSync(channelDir).filter((f) => f.endsWith(".xml")).sort()) {
+  const channel = file.replace(/\.xml$/, "");
+  if (!CHANNELS_EXPORTED.includes(channel)) continue;
+  const values = {};
+  for (const leaf of parseXfconf(fs.readFileSync(path.join(channelDir, file), "utf8"))) {
+    values[leaf.path] = Array.isArray(leaf.value) ? leaf.value.join(", ") : redact(leaf.value);
+  }
+  exported[channel] = values;
+}
+const launchers = [];
+for (const dir of fs.readdirSync(panelDir).filter((d) => d.startsWith("launcher-")).sort()) {
+  for (const file of fs.readdirSync(path.join(panelDir, dir)).filter((f) => f.endsWith(".desktop")).sort()) {
+    const entry = {};
+    let inEntry = false;
+    for (const line of fs.readFileSync(path.join(panelDir, dir, file), "utf8").split("\n")) {
+      if (line.startsWith("[")) { inEntry = line.trim() === "[Desktop Entry]"; continue; }
+      if (!inEntry || !line.includes("=")) continue;
+      const at = line.indexOf("=");
+      const key = line.slice(0, at);
+      if (["Name", "Exec", "Icon", "Comment"].includes(key)) entry[key] = line.slice(at + 1);
+    }
+    launchers.push({ id: dir + "/" + file.replace(/\.desktop$/, ""), file: dir + "/" + file, ...entry });
+  }
+}
+fs.mkdirSync(path.join(root, "web", "config"), { recursive: true });
+fs.writeFileSync(path.join(root, "web", "config", "xfconf.json"), JSON.stringify({ channels: exported, launchers }, null, 2) + "\n");
+
 const sorted = rows.sort((a, b) => a.id.localeCompare(b.id));
 for (const row of sorted) row.status = implemented.has(row.id) ? "implemented" : "missing";
 

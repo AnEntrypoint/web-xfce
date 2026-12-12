@@ -1,20 +1,24 @@
-export const installDeskApi = ({ manager, launcher, apps }) => {
+export const installDeskApi = ({ manager, launcher, apps, shell }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
     id: win.id,
     title: win.title,
     icon: win.icon,
+    workspace: win.workspace,
     x: win.rect.x,
     y: win.rect.y,
     width: win.rect.width,
     height: win.rect.height,
     minimized: win.minimized,
     maximized: win.maximized,
+    shaded: win.shaded,
     focused: manager.active === win,
   });
   window.webxfce = {
     windows: () => manager.windows.map(describe),
     apps: () => apps.map((app) => ({ id: app.id, name: app.name, kind: app.kind ?? "web", icon: app.icon })),
+    workspaces: () => ({ current: manager.currentWorkspace, names: [...manager.workspaceNames] }),
+    switchWorkspace: (index) => manager.switchWorkspace(index),
     focus: (id) => {
       const win = find(id);
       if (!win) return false;
@@ -46,6 +50,12 @@ export const installDeskApi = ({ manager, launcher, apps }) => {
       manager.focus(win);
       return true;
     },
+    shade: (id) => {
+      const win = find(id);
+      if (!win) return false;
+      win.shade();
+      return true;
+    },
     move: (id, x, y) => {
       const win = find(id);
       if (!win || win.maximized) return false;
@@ -63,6 +73,12 @@ export const installDeskApi = ({ manager, launcher, apps }) => {
     launch: (appId) => {
       if (!apps.some((app) => app.id === appId)) return false;
       launcher.open(appId);
+      return true;
+    },
+    runExec: (exec) => (shell ? shell.runExec(exec) : null),
+    notify: (text) => {
+      if (!shell) return false;
+      shell.notify(text);
       return true;
     },
     read: (id) => {

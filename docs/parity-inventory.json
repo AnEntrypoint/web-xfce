@@ -2014,7 +2014,7 @@
       "setting": "commands/custom/<Alt>F1",
       "value": "xfce4-popup-applicationsmenu",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>F2",
@@ -2104,7 +2104,7 @@
       "setting": "commands/custom/<Primary><Alt>t",
       "value": "exo-open --launch TerminalEmulator",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Primary><Shift>Escape",
@@ -2257,7 +2257,7 @@
       "setting": "xfwm4/custom/<Alt>F10",
       "value": "maximize_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>F11",
@@ -2284,7 +2284,7 @@
       "setting": "xfwm4/custom/<Alt>F4",
       "value": "close_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>F6",
@@ -2320,7 +2320,7 @@
       "setting": "xfwm4/custom/<Alt>F9",
       "value": "hide_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>Insert",
@@ -2338,7 +2338,7 @@
       "setting": "xfwm4/custom/<Alt>space",
       "value": "popup_menu_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>Tab",
@@ -2347,7 +2347,7 @@
       "setting": "xfwm4/custom/<Alt>Tab",
       "value": "cycle_windows_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>d",
@@ -2356,7 +2356,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>d",
       "value": "show_desktop_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>Down",
@@ -2473,7 +2473,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>Left",
       "value": "left_workspace_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>Right",
@@ -2482,7 +2482,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>Right",
       "value": "right_workspace_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>Up",
@@ -2527,7 +2527,7 @@
       "setting": "xfwm4/custom/<Primary>F1",
       "value": "workspace_1_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F10",
@@ -2563,7 +2563,7 @@
       "setting": "xfwm4/custom/<Primary>F2",
       "value": "workspace_2_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F3",
@@ -2824,7 +2824,7 @@
       "setting": "panels/dark-mode",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-1/icon-size",
@@ -2842,7 +2842,7 @@
       "setting": "panels/panel-1/length",
       "value": "100",
       "type": "uint",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-1/plugin-ids",
@@ -2851,7 +2851,7 @@
       "setting": "panels/panel-1/plugin-ids",
       "value": "1, 2, 3, 4, 5, 6, 7, 8, 9, 10",
       "type": "array",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-1/position",
@@ -2860,7 +2860,7 @@
       "setting": "panels/panel-1/position",
       "value": "p=6;x=0;y=0",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-1/position-locked",
@@ -2878,7 +2878,7 @@
       "setting": "panels/panel-1/size",
       "value": "26",
       "type": "uint",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-2/autohide-behavior",
@@ -2887,7 +2887,7 @@
       "setting": "panels/panel-2/autohide-behavior",
       "value": "1",
       "type": "uint",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-2/length",
@@ -2905,7 +2905,7 @@
       "setting": "panels/panel-2/plugin-ids",
       "value": "11, 12, 13, 14, 15, 16, 17, 18",
       "type": "array",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-2/position",
@@ -2914,7 +2914,7 @@
       "setting": "panels/panel-2/position",
       "value": "p=10;x=0;y=0",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-2/position-locked",
@@ -2932,7 +2932,7 @@
       "setting": "panels/panel-2/size",
       "value": "48",
       "type": "uint",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-1",
@@ -2941,7 +2941,7 @@
       "setting": "plugins/plugin-1",
       "value": "applicationsmenu",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-10",
@@ -2950,7 +2950,7 @@
       "setting": "plugins/plugin-10",
       "value": "actions",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-11",
@@ -2959,7 +2959,7 @@
       "setting": "plugins/plugin-11",
       "value": "showdesktop",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-12",
@@ -2986,7 +2986,7 @@
       "setting": "plugins/plugin-13/items",
       "value": "17968880961.desktop",
       "type": "array",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-14",
@@ -3058,7 +3058,7 @@
       "setting": "plugins/plugin-18",
       "value": "directorymenu",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-18/base-directory",
@@ -3076,7 +3076,7 @@
       "setting": "plugins/plugin-2",
       "value": "tasklist",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-2/grouping",
@@ -3094,7 +3094,7 @@
       "setting": "plugins/plugin-3",
       "value": "separator",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-3/expand",
@@ -3121,7 +3121,7 @@
       "setting": "plugins/plugin-4",
       "value": "pager",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-5",
@@ -3130,7 +3130,7 @@
       "setting": "plugins/plugin-5",
       "value": "separator",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-5/style",
@@ -3148,7 +3148,7 @@
       "setting": "plugins/plugin-6",
       "value": "systray",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-6/known-items",
@@ -3157,7 +3157,7 @@
       "setting": "plugins/plugin-6/known-items",
       "value": "blueman, nm-applet",
       "type": "array",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-6/square-icons",
@@ -3175,7 +3175,7 @@
       "setting": "plugins/plugin-7",
       "value": "separator",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-7/style",
@@ -3193,7 +3193,7 @@
       "setting": "plugins/plugin-8",
       "value": "clock",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-9",
@@ -3202,7 +3202,7 @@
       "setting": "plugins/plugin-9",
       "value": "separator",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-9/style",
@@ -3328,7 +3328,7 @@
       "setting": "general/button_layout",
       "value": "O|SHMC",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/button_offset",
@@ -3355,7 +3355,7 @@
       "setting": "general/click_to_focus",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_apps_only",
@@ -3445,7 +3445,7 @@
       "setting": "general/double_click_action",
       "value": "maximize",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/double_click_distance",
@@ -3499,7 +3499,7 @@
       "setting": "general/focus_new",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/frame_border_top",
@@ -3580,7 +3580,7 @@
       "setting": "general/placement_mode",
       "value": "center",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/placement_ratio",
@@ -3625,7 +3625,7 @@
       "setting": "general/raise_on_click",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/raise_on_focus",
@@ -3769,7 +3769,7 @@
       "setting": "general/snap_to_border",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/snap_to_windows",
@@ -3787,7 +3787,7 @@
       "setting": "general/snap_width",
       "value": "10",
       "type": "int",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/theme",
@@ -3823,7 +3823,7 @@
       "setting": "general/title_font",
       "value": "Sans Bold 9",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/title_horizontal_offset",
@@ -3931,7 +3931,7 @@
       "setting": "general/workspace_count",
       "value": "4",
       "type": "int",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/workspace_names",
@@ -3940,7 +3940,7 @@
       "setting": "general/workspace_names",
       "value": "Workspace 1, Workspace 2, Workspace 3, Workspace 4",
       "type": "array",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/wrap_cycle",

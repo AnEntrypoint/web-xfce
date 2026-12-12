@@ -1,15 +1,24 @@
 import { AppWindow } from "./window.mjs";
 
 export class WindowManager extends EventTarget {
-  constructor(surface) {
+  constructor(surface, options = {}) {
     super();
     this.surface = surface;
     this.windows = [];
     this.active = null;
     this.topZ = 10;
-    this.cascade = 0;
     this.nextId = 0;
+    this.layout = options.layout ?? "O|SHMC";
+    this.snapWidth = options.snapWidth ?? 10;
+    this.workspaceNames = options.workspaceNames ?? ["Workspace 1", "Workspace 2", "Workspace 3", "Workspace 4"];
+    this.currentWorkspace = 0;
+    this.focusNew = options.focusNew ?? true;
+    this.centerPlacement = options.centerPlacement ?? true;
     window.addEventListener("resize", () => this.windows.forEach((win) => win.keepVisible()));
+  }
+
+  get workspaceCount() {
+    return this.workspaceNames.length;
   }
 
   area() {
@@ -18,39 +27,73 @@ export class WindowManager extends EventTarget {
 
   open(options) {
     const area = this.area();
-    const offset = (this.cascade++ % 8) * 28;
-    const win = new AppWindow(this, {
-      ...options,
-      width: Math.min(options.width ?? 800, area.width - 40),
-      height: Math.min(options.height ?? 560, area.height - 40),
-      x: 130 + offset,
-      y: 30 + offset,
-    });
+    const width = Math.min(options.width ?? 800, area.width - 40);
+    const height = Math.min(options.height ?? 560, area.height - 40);
+    const offset = (this.windows.filter((w) => w.workspace === this.currentWorkspace).length % 8) * 24;
+    const x = this.centerPlacement ? Math.max(0, Math.round((area.width - width) / 2)) + offset : 40 + offset;
+    const y = this.centerPlacement ? Math.max(0, Math.round((area.height - height) / 2)) + offset : 30 + offset;
+    const win = new AppWindow(this, { ...options, width, height, x, y, workspace: this.currentWorkspace });
     win.id = ++this.nextId;
     this.windows.push(win);
     this.surface.append(win.el);
-    win.focus();
+    if (this.focusNew) win.focus();
+    else this.changed();
     return win;
   }
 
   focus(win) {
-    if (win.minimized) {
-      win.minimized = false;
-      win.el.hidden = false;
-    }
+    if (win.workspace !== this.currentWorkspace) this.currentWorkspace = win.workspace;
+    if (win.minimized) win.minimized = false;
     this.windows.forEach((other) => other.el.classList.toggle("active", other === win));
     win.el.style.zIndex = String(++this.topZ);
     this.active = win;
     this.changed();
   }
 
+  switchWorkspace(index) {
+    if (index < 0 || index >= this.workspaceCount) return false;
+    this.currentWorkspace = index;
+    const top = this.visibleWindows().sort((a, b) => Number(b.el.style.zIndex) - Number(a.el.style.zIndex))[0] ?? null;
+    this.active = top;
+    this.changed();
+    return true;
+  }
+
+  visibleWindows() {
+    return this.windows.filter((win) => win.workspace === this.currentWorkspace && !win.minimized);
+  }
+
+  cycle(reverse = false) {
+    const list = this.visibleWindows().sort((a, b) => Number(a.el.style.zIndex) - Number(b.el.style.zIndex));
+    if (!list.length) return false;
+    const index = list.indexOf(this.active);
+    const next = reverse ? list[(index - 1 + list.length) % list.length] : list[(index + 1) % list.length];
+    this.focus(next);
+    return true;
+  }
+
+  showDesktop() {
+    for (const win of this.visibleWindows()) win.minimize();
+  }
+
   remove(win) {
     this.windows = this.windows.filter((other) => other !== win);
-    if (this.active === win) this.active = null;
+    if (this.active === win) {
+      this.active = null;
+      const next = this.visibleWindows().sort((a, b) => Number(a.el.style.zIndex) - Number(b.el.style.zIndex)).at(-1);
+      if (next) this.focus(next);
+    }
     this.changed();
   }
 
+  renderVisibility() {
+    for (const win of this.windows) {
+      win.el.hidden = win.minimized || win.workspace !== this.currentWorkspace;
+    }
+  }
+
   changed() {
+    this.renderVisibility();
     this.dispatchEvent(new Event("change"));
   }
 }
