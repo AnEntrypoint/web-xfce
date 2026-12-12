@@ -56,12 +56,16 @@ try {
   let gmFrame = null;
   for (let attempt = 0; attempt < 60 && !gmFrame; attempt++) {
     await sleep(1000);
-    gmFrame = page.frames().find((frame) => frame.url().startsWith(backendUrl)) ?? null;
+    gmFrame = page.frames().find((frame) => frame.url().includes("run=gm")) ?? null;
   }
   results.thebirdFrameLoaded = Boolean(gmFrame);
   if (gmFrame) {
-    await sleep(15000);
-    const text = await gmFrame.evaluate(() => document.body?.innerText ?? "").catch((error) => "frame error: " + error.message);
+    let text = "";
+    for (let attempt = 0; attempt < 60; attempt++) {
+      await sleep(1000);
+      text = await gmFrame.evaluate(() => document.body?.innerText ?? "").catch((error) => "frame error: " + error.message);
+      if (text.includes("gm exited") || text.includes("gm is not configured")) break;
+    }
     results.gmNoFilesystemError = !text.includes("filesystem operation");
     results.gmRanInTerminal = text.includes("thebird /workspace> gm") && /gm (exited|:)|gm is not configured|gm exited with status/.test(text);
     results.gmOutputSample = text.slice(0, 300);
