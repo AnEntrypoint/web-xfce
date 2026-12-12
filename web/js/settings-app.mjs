@@ -66,6 +66,7 @@ export const openSettingsManager = ({ manager, settings, app, pane = "Appearance
   search.addEventListener("input", paint);
 
   const win = manager.open({
+    appId: app.id,
     title: app.name,
     icon: app.icon,
     width,

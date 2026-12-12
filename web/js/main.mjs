@@ -8,6 +8,8 @@ import { loadConfig } from "./api.mjs";
 import { loadSettings, valueOf, bool } from "./settings.mjs";
 import { installDeskApi } from "./desk-api.mjs";
 import { installKeyboard } from "./keyboard.mjs";
+import { installAppearance, wmOptions } from "./appearance.mjs";
+import { installScreensaver } from "./screensaver.mjs";
 import { CraftLoader } from "./craft-loader.mjs";
 import { createBackend } from "./backend.mjs";
 import { Vfs } from "./vfs.mjs";
@@ -19,17 +21,7 @@ const settings = await loadSettings();
 const layout = valueOf(settings, "xfwm4", "general/button_layout", "O|SHMC");
 const workspaceCount = Number(valueOf(settings, "xfwm4", "general/workspace_count", 4));
 const workspaceNames = String(valueOf(settings, "xfwm4", "general/workspace_names", "Workspace 1, Workspace 2, Workspace 3, Workspace 4")).split(",").map((name) => name.trim()).slice(0, workspaceCount);
-const manager = new WindowManager(document.getElementById("surface"), {
-  layout,
-  snapWidth: bool(valueOf(settings, "xfwm4", "general/snap_to_border", "false")) ? Number(valueOf(settings, "xfwm4", "general/snap_width", 10)) : 0,
-  workspaceNames,
-  focusNew: bool(valueOf(settings, "xfwm4", "general/focus_new", "true")),
-  centerPlacement: valueOf(settings, "xfwm4", "general/placement_mode", "center") === "center",
-  easyClick: valueOf(settings, "xfwm4", "general/easy_click", "Alt") === "Alt",
-  showAppIcon: bool(valueOf(settings, "xfwm4", "general/show_app_icon", "false")),
-  titleAlignment: valueOf(settings, "xfwm4", "general/title_alignment", "left"),
-  wrapCycle: bool(valueOf(settings, "xfwm4", "general/wrap_cycle", "true")),
-});
+const manager = new WindowManager(document.getElementById("surface"), { ...wmOptions(settings), workspaceNames });
 const craft = new CraftLoader({ backend });
 const launcher = new Launcher({ manager, apps, live, backend, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
@@ -48,13 +40,19 @@ craft.addEventListener("change", (event) => {
 craft.refresh().then((ok) => {
   if (ok) craft.connect();
 });
-new Desktop({
+const desktop = new Desktop({
   root: document.getElementById("desktop"),
   iconsElement: document.getElementById("icons"),
   launcher,
   apps,
   layout: settings.desktopIcons ?? [],
+  manager,
+  settings,
 });
+launcher.desktopMenu = () => desktop.menuAt(220, 160);
+launcher.shell = shell;
 installDeskApi({ manager, launcher, apps, shell, craft, settings });
 installBackendBridge({ backend });
 installKeyboard({ settings, manager, shell });
+installAppearance({ settings, manager });
+installScreensaver({ settings, shell });

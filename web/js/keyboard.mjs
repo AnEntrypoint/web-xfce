@@ -26,6 +26,11 @@ const EVENT_KEYS = {
   Home: "Home",
   End: "End",
   PrintScreen: "Print",
+  ContextMenu: "Menu",
+  BrowserRefresh: "Reload",
+  BrowserHome: "HomePage",
+  LaunchWebBrowser: "XF86WWW",
+  Display: "XF86Display",
 };
 
 export const keyName = (event) => {
@@ -38,13 +43,14 @@ export const keyName = (event) => {
 const NUMPAD_ALIAS = { 1: "KP_End", 2: "KP_Down", 3: "KP_Next", 4: "KP_Left", 6: "KP_Right", 7: "KP_Home", 8: "KP_Up", 9: "KP_Page_Up" };
 
 export const keyNames = (event) => {
+  if (event.code === "NumpadEnter") return ["KP_Enter"];
   const digit = /^Numpad(\d)$/.exec(event.code ?? "");
   if (digit) return ["KP_" + digit[1], ...(NUMPAD_ALIAS[digit[1]] ? [NUMPAD_ALIAS[digit[1]]] : [])];
   const name = keyName(event);
   return name ? [name] : [];
 };
 
-const sameMods = (chord, event) => {
+export const sameMods = (chord, event) => {
   const pressed = new Set();
   if (event.ctrlKey) pressed.add("Primary");
   if (event.altKey) pressed.add("Alt");
@@ -55,11 +61,13 @@ const sameMods = (chord, event) => {
 
 export const bindingsFrom = (settings) => {
   const channel = settings.channels["xfce4-keyboard-shortcuts"] ?? {};
+  const providers = String(channel.providers ?? "xfwm4, commands").split(",").map((provider) => provider.trim());
   const out = [];
   for (const [path, value] of Object.entries(channel)) {
     const parts = path.split("/");
     if (parts.length !== 3) continue;
     const [group, kind, chord] = parts;
+    if (!providers.includes(group)) continue;
     if (!(group === "xfwm4" && kind === "custom") && !(group === "commands" && kind === "custom")) continue;
     if (value === "true" || value === "false") continue;
     if (!chord.includes("<") && chord.length > 1 && !/^F\d{1,2}$|^Page_|^Left$|^Right$|^Up$|^Down$|^Escape$|^Tab$|^Print$|^XF86|^HomePage$|^KP_|^Delete$|^Insert$|^Home$|^End$|^space$/.test(chord)) continue;
@@ -71,7 +79,32 @@ export const bindingsFrom = (settings) => {
 const WORKSPACE = /^workspace_(\d+)_key$/;
 
 export const installKeyboard = ({ settings, manager, shell }) => {
-  const bindings = bindingsFrom(settings);
+  let modal = null;
+  const endModal = (cancel) => {
+    if (!modal) return;
+    if (cancel) {
+      modal.win.rect = { ...modal.start };
+      modal.win.applyRect();
+    }
+    modal.win.el.classList.remove("moving", "resizing");
+    modal = null;
+  };
+  const beginModal = (type) => {
+    const win = manager.active;
+    if (!win || win.maximized) return;
+    modal = { type, win, start: { ...win.rect } };
+    win.el.classList.add(type === "move" ? "moving" : "resizing");
+  };
+  const step = (dx, dy) => {
+    if (!modal) return;
+    if (modal.type === "move") modal.win.moveTo(modal.win.rect.x + dx, modal.win.rect.y + dy);
+    else {
+      modal.win.rect.width = Math.max(260, modal.win.rect.width + dx);
+      modal.win.rect.height = Math.max(160, modal.win.rect.height + dy);
+      modal.win.applyRect();
+    }
+  };
+  const channelValue = (path) => (settings.channels["xfce4-keyboard-shortcuts"] ?? {})[path];
   const xfwmActions = {
     cycle_windows_key: () => manager.cycle(false),
     cycle_reverse_windows_key: () => manager.cycle(true),
@@ -79,8 +112,8 @@ export const installKeyboard = ({ settings, manager, shell }) => {
     maximize_window_key: () => manager.active?.toggleMaximize(),
     hide_window_key: () => manager.active?.minimize(),
     show_desktop_key: () => manager.showDesktop(),
-    left_workspace_key: () => manager.switchWorkspace(manager.currentWorkspace - 1),
-    right_workspace_key: () => manager.switchWorkspace(manager.currentWorkspace + 1),
+    left_workspace_key: () => manager.switchRelative(-1),
+    right_workspace_key: () => manager.switchRelative(1),
     popup_menu_key: () => manager.active?.openMenu(manager.active.head),
     add_workspace_key: () => manager.addWorkspace(),
     del_workspace_key: () => manager.removeWorkspace(),
@@ -92,7 +125,20 @@ export const installKeyboard = ({ settings, manager, shell }) => {
     move_window_next_workspace_key: () => manager.active?.moveToWorkspace(manager.active.workspace + 1),
     move_window_prev_workspace_key: () => manager.active?.moveToWorkspace(manager.active.workspace - 1),
     switch_window_key: () => manager.cycle(false),
+    move_window_key: () => beginModal("move"),
+    resize_window_key: () => beginModal("resize"),
+    left_key: () => step(-10, 0),
+    right_key: () => step(10, 0),
+    up_key: () => step(0, -10),
+    down_key: () => step(0, 10),
+    cancel_key: () => endModal(true),
+    up_workspace_key: () => false,
+    down_workspace_key: () => false,
+    move_window_left_key: () => manager.active?.moveToWorkspace(manager.active.workspace - 1),
+    move_window_right_key: () => manager.active?.moveToWorkspace(manager.active.workspace + 1),
+    move_window_up_key: () => false,
   };
+  const MODAL_KEYS = new Set(["left_key", "right_key", "up_key", "down_key", "cancel_key"]);
   const dynamicAction = (value) => {
     const moveTo = /^move_window_workspace_(\d+)_key$/.exec(value);
     if (moveTo) return () => manager.active?.moveToWorkspace(Number(moveTo[1]) - 1);
@@ -102,25 +148,36 @@ export const installKeyboard = ({ settings, manager, shell }) => {
   };
   const commandAction = (value) => {
     const command = String(value);
-    if (command === "xfce4-popup-applicationsmenu" || command === "exo-open --launch TerminalEmulator" || command === "xfce4-appfinder" || command === "xfce4-appfinder --collapsed" || command === "xfce4-appfinder -c" || command === "thunar" || command === "xflock4" || command === "xfce4-session-logout" || command === "xfce4-taskmanager" || command === "xfce4-screenshooter" || command === "xfce4-screenshooter -w" || command === "xfce4-screenshooter -r" || command === "xfce4-display-settings --minimal" || command === "xfce4-display-settings --minimal") {
+    if (command === "xfce4-popup-applicationsmenu" || command === "exo-open --launch TerminalEmulator" || command === "xfce4-appfinder" || command === "xfce4-appfinder --collapsed" || command === "xfce4-appfinder -c" || command === "thunar" || command === "xflock4" || command === "xfce4-session-logout" || command === "xfce4-taskmanager" || command === "xfce4-screenshooter" || command === "xfce4-screenshooter -w" || command === "xfce4-screenshooter -r" || command === "xfce4-display-settings --minimal" || command === "xkill" || command === "xfdesktop --menu" || command === "exo-open --launch WebBrowser") {
       return () => shell.runExec(command);
     }
     return null;
   };
   const handle = (event) => {
     if (event.target.closest?.(".window-body iframe")) return false;
+    if (modal && event.key === "Enter") {
+      event.preventDefault();
+      endModal(false);
+      return true;
+    }
+    const bindings = bindingsFrom(settings);
     const names = keyNames(event).map((candidate) => candidate.toLowerCase());
     if (!names.length) return false;
     for (const binding of bindings) {
       if (!names.includes(binding.parsed.key.toLowerCase())) continue;
       if (!sameMods(binding.parsed, event)) continue;
+      if (binding.group === "xfwm4" && MODAL_KEYS.has(binding.value) && !modal) continue;
       const workspace = WORKSPACE.exec(binding.value);
       let run = null;
       if (binding.group === "xfwm4") {
         if (workspace) run = () => manager.switchWorkspace(Number(workspace[1]) - 1);
         else run = xfwmActions[binding.value] ?? dynamicAction(binding.value);
       } else {
-        run = commandAction(binding.value);
+        const action = commandAction(binding.value);
+        run = action && (() => {
+          if (String(channelValue("commands/custom/" + binding.chord + "/startup-notify")) === "true") shell.startupNotice();
+          return action();
+        });
       }
       if (!run) return false;
       event.preventDefault();
@@ -130,5 +187,5 @@ export const installKeyboard = ({ settings, manager, shell }) => {
     return false;
   };
   window.addEventListener("keydown", (event) => { handle(event); }, true);
-  return { bindings, handle };
+  return { bindings: () => bindingsFrom(settings), handle };
 };

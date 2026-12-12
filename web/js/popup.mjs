@@ -51,6 +51,9 @@ export const openPopup = ({ items, anchor, x = 0, y = 0 }) => {
   document.body.append(menu);
   place(menu, { anchor, x, y });
   current = menu;
-  document.addEventListener("pointerdown", dismiss, true);
-  document.addEventListener("keydown", escape, true);
+  setTimeout(() => {
+    if (current !== menu) return;
+    document.addEventListener("pointerdown", dismiss, true);
+    document.addEventListener("keydown", escape, true);
+  }, 0);
 };

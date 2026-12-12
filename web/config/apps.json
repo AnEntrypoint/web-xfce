@@ -344,6 +344,16 @@
       "categories": [
         "Settings"
       ]
+    },
+    {
+      "id": "browser",
+      "name": "Web Browser",
+      "icon": "🌐",
+      "kind": "browser",
+      "hidden": true,
+      "categories": [
+        "Network"
+      ]
     }
   ]
 }

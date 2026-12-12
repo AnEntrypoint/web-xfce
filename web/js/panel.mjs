@@ -1,5 +1,7 @@
 import { el } from "./dom.mjs";
-import { plugins, valueOf } from "./settings.mjs";
+import { plugins, valueOf, bool } from "./settings.mjs";
+import { HOME } from "./vfs.mjs";
+import { launcherEntries } from "./launchers.mjs";
 
 const ICON_GLYPH = {
   "org.xfce.terminalemulator": "⌨",
@@ -20,17 +22,38 @@ export class Panels {
     this.settings = settings;
     this.manager = manager;
     this.shell = shell;
-    this.launchers = new Map((settings.launchers ?? []).map((entry) => [entry.id, entry]));
-    this.topPlugins = plugins(settings, "panel-1");
-    this.dockPlugins = plugins(settings, "panel-2");
-    this.autohide = Number(valueOf(settings, "xfce4-panel", "panels/panel-2/autohide-behavior", 0)) === 1;
-    this.dockSize = Number(valueOf(settings, "xfce4-panel", "panels/panel-2/size", 48));
-    this.topSize = Number(valueOf(settings, "xfce4-panel", "panels/panel-1/size", 26));
-    this.renderTop();
-    this.renderDock();
+    this.hoverBound = false;
+    this.rebuild();
     manager.addEventListener("change", () => this.refresh());
+    settings.onChange(() => this.rebuild());
     setInterval(() => this.tick(), 1000);
     this.tick();
+  }
+
+  value(path, fallback) {
+    return valueOf(this.settings, "xfce4-panel", path, fallback);
+  }
+
+  rebuild() {
+    const ids = String(this.value("panels", "1, 2")).split(",").map((id) => id.trim());
+    this.topPlugins = plugins(this.settings, "panel-1");
+    this.dockPlugins = plugins(this.settings, "panel-2");
+    this.autohide = Number(this.value("panels/panel-2/autohide-behavior", 0)) === 1;
+    this.dockSize = Number(this.value("panels/panel-2/size", 48));
+    this.topSize = Number(this.value("panels/panel-1/size", 26));
+    this.top.hidden = !ids.includes("1");
+    this.dock.hidden = !ids.includes("2");
+    this.top.dataset.locked = String(bool(this.value("panels/panel-1/position-locked", "false")));
+    this.dock.dataset.locked = String(bool(this.value("panels/panel-2/position-locked", "false")));
+    this.renderTop();
+    this.renderDock();
+  }
+
+  separator(plugin) {
+    const style = String(this.value("plugins/plugin-" + plugin.id + "/style", "1"));
+    const node = el("span", { class: "separator" + (style === "0" ? " separator-space" : "") });
+    if (bool(this.value("plugins/plugin-" + plugin.id + "/expand", "false"))) node.style.flex = "1";
+    return node;
   }
 
   renderTop() {
@@ -50,7 +73,10 @@ export class Panels {
       const ready = this.craft?.all().find((status) => status.updateReady);
       if (ready) this.craft.switch(ready.id).catch((error) => this.shell.notify(error.message));
     });
-    this.craft?.addEventListener("change", () => this.paintCraft());
+    if (!this.craftBound) {
+      this.craft?.addEventListener("change", () => this.paintCraft());
+      this.craftBound = true;
+    }
     this.paintCraft();
     return this.craftButton;
   }
@@ -72,11 +98,16 @@ export class Panels {
       this.shell.applicationsButton = button;
       return button;
     }
-    if (plugin.name === "tasklist") { this.taskList = el("div", { class: "tasks" }); return this.taskList; }
+    if (plugin.name === "tasklist") {
+      this.taskList = el("div", { class: "tasks" });
+      this.taskGrouping = String(this.value("plugins/plugin-" + plugin.id + "/grouping", "0")) === "1";
+      return this.taskList;
+    }
     if (plugin.name === "pager") { this.pager = el("div", { class: "pager" }); return this.pager; }
     if (plugin.name === "systray") {
-      const known = String(valueOf(this.settings, "xfce4-panel", "plugins/plugin-" + plugin.id + "/known-items", "")).split(",").map((item) => item.trim()).filter(Boolean);
-      return el("div", { class: "systray" }, ...known.map((name) => el("span", { class: "tray-item", title: name, text: TRAY_GLYPH[name] ?? "□" })));
+      const known = String(this.value("plugins/plugin-" + plugin.id + "/known-items", "")).split(",").map((item) => item.trim()).filter(Boolean);
+      const square = bool(this.value("plugins/plugin-" + plugin.id + "/square-icons", "false"));
+      return el("div", { class: "systray" + (square ? " systray-square" : "") }, ...known.map((name) => el("span", { class: "tray-item", title: name, text: TRAY_GLYPH[name] ?? "□" })));
     }
     if (plugin.name === "clock") { this.clock = el("time", { class: "clock" }); return this.clock; }
     if (plugin.name === "actions") {
@@ -84,7 +115,7 @@ export class Panels {
       button.addEventListener("click", () => this.shell.notify("Session actions arrive in stage 2"));
       return button;
     }
-    if (plugin.name === "separator") return el("span", { class: "separator" });
+    if (plugin.name === "separator") return this.separator(plugin);
     return null;
   }
 
@@ -97,7 +128,8 @@ export class Panels {
       return node;
     });
     this.dock.replaceChildren(...nodes.filter(Boolean));
-    if (this.autohide) {
+    if (this.autohide && !this.hoverBound) {
+      this.hoverBound = true;
       window.addEventListener("pointermove", (event) => {
         const near = window.innerHeight - event.clientY < 6;
         this.dock.classList.toggle("shown", near);
@@ -107,23 +139,29 @@ export class Panels {
     }
   }
 
+  launcherEntries() {
+    return launcherEntries(this.settings);
+  }
+
   dockNode(plugin) {
     if (plugin.name === "showdesktop") {
       const button = el("button", { class: "dock-button", title: "Show desktop", text: "▭" });
       button.addEventListener("click", () => this.manager.showDesktop());
       return button;
     }
-    if (plugin.name === "separator") return el("span", { class: "separator" });
+    if (plugin.name === "separator") return this.separator(plugin);
     if (plugin.name === "directorymenu") {
+      const base = String(this.value("plugins/plugin-" + plugin.id + "/base-directory", "~"));
       const button = el("button", { class: "dock-button", title: "Home", text: "\u{1F5C0}" });
-      button.addEventListener("click", () => this.shell.runExec("exo-open --launch FileManager"));
+      button.addEventListener("click", () => this.shell.launcher.open("filemanager", { path: base === "~" ? HOME : base }));
       return button;
     }
     if (plugin.name === "launcher") {
-      const entry = [...this.launchers.values()].find((candidate) => plugin.items.some((file) => candidate.file.endsWith("/" + file)));
+      const entry = this.launcherEntries().find((candidate) => plugin.items.some((file) => candidate.id.endsWith("/" + file.replace(/\.desktop$/, ""))));
       if (!entry) return null;
       const button = el("button", { class: "dock-button", title: entry.Name, text: ICON_GLYPH[entry.Icon] ?? "□" });
-      button.addEventListener("click", () => this.shell.runExec(entry.Exec));
+      if (entry.Comment) button.setAttribute("aria-description", entry.Comment);
+      button.addEventListener("click", () => this.shell.launchEntry(entry));
       return button;
     }
     return null;
@@ -131,12 +169,21 @@ export class Panels {
 
   refresh() {
     if (this.taskList) {
-      this.taskList.replaceChildren(...this.manager.windows.filter((win) => win.workspace === this.manager.currentWorkspace).map((win) => {
+      const here = this.manager.windows.filter((win) => win.workspace === this.manager.currentWorkspace);
+      const groups = new Map();
+      for (const win of here) {
+        const key = this.taskGrouping && win.appId ? "app:" + win.appId : "win:" + win.id;
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push(win);
+      }
+      this.taskList.replaceChildren(...[...groups.values()].map((group) => {
+        const lead = group.find((win) => win === this.manager.active) ?? group[0];
         const classes = ["task"];
-        if (win === this.manager.active && !win.minimized) classes.push("task-active");
-        if (win.minimized) classes.push("task-minimized");
-        const button = el("button", { class: classes.join(" "), title: win.title, text: (win.icon ? win.icon + " " : "") + win.title });
-        button.addEventListener("click", () => this.toggle(win));
+        if (group.includes(this.manager.active) && !lead.minimized) classes.push("task-active");
+        if (group.every((win) => win.minimized)) classes.push("task-minimized");
+        const label = (lead.icon ? lead.icon + " " : "") + lead.title + (group.length > 1 ? " (" + group.length + ")" : "");
+        const button = el("button", { class: classes.join(" "), title: lead.title, text: label });
+        button.addEventListener("click", () => this.toggle(group));
         return button;
       }));
     }
@@ -158,8 +205,15 @@ export class Panels {
     );
   }
 
-  toggle(win) {
-    if (win.minimized || this.manager.active !== win) win.restore();
-    else win.minimize();
+  toggle(group) {
+    const wins = Array.isArray(group) ? group : [group];
+    if (wins.length === 1) {
+      const win = wins[0];
+      if (win.minimized || this.manager.active !== win) win.restore();
+      else win.minimize();
+      return;
+    }
+    const index = wins.indexOf(this.manager.active);
+    wins[(index + 1) % wins.length].restore();
   }
 }

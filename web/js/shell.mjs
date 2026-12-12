@@ -1,4 +1,5 @@
 import { el } from "./dom.mjs";
+import { bool } from "./settings.mjs";
 
 const STAGE_NAMES = {
   "exo-open --launch FileManager": { stage: 3, name: "File Manager" },
@@ -48,6 +49,71 @@ export class Shell {
     return note;
   }
 
+  startupNotice() {
+    document.body.style.cursor = "progress";
+    clearTimeout(this.startupTimer);
+    this.startupTimer = setTimeout(() => { document.body.style.cursor = ""; }, 1200);
+  }
+
+  launchEntry(entry) {
+    if (bool(entry.StartupNotify ?? "false")) this.startupNotice();
+    if (bool(entry.Terminal ?? "false")) {
+      this.launcher.open("thebird", { run: entry.Exec });
+      return { ok: true, app: "thebird" };
+    }
+    return this.runExec(entry.Exec);
+  }
+
+  lock() {
+    if (document.getElementById("lock-screen")) return false;
+    const clock = el("div", { class: "lock-clock" });
+    const tick = () => { clock.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+    tick();
+    const timer = setInterval(tick, 1000);
+    const unlock = el("button", { class: "lock-unlock", text: "Unlock", on: { click: () => { clearInterval(timer); screen.remove(); } } });
+    const screen = el("div", { id: "lock-screen", class: "lock-screen" }, el("div", { class: "lock-title", text: "Screen locked" }), clock, unlock);
+    document.body.append(screen);
+    unlock.focus();
+    return true;
+  }
+
+  logout() {
+    if (document.getElementById("logout-dialog")) return false;
+    const dialog = el("div", { id: "logout-dialog", class: "logout-dialog" },
+      el("h3", { text: "Log Out" }),
+      el("p", { text: "Are you sure you want to log out? Open windows are closed and the desktop restarts." }),
+      el("button", { class: "logout-confirm", text: "Log Out", on: { click: () => { this.manager.windows.slice().forEach((win) => win.close()); dialog.remove(); this.notify("Logged out"); } } }),
+      el("button", { class: "logout-cancel", text: "Cancel", on: { click: () => dialog.remove() } }),
+    );
+    document.body.append(dialog);
+    return true;
+  }
+
+  xkill() {
+    this.notify("Click a window to close it, Escape to cancel");
+    const finish = () => {
+      document.body.style.cursor = "";
+      window.removeEventListener("pointerdown", pick, true);
+      window.removeEventListener("keydown", cancel, true);
+    };
+    const pick = (event) => {
+      const target = event.target.closest?.(".window");
+      finish();
+      if (!target) return;
+      event.preventDefault();
+      event.stopPropagation();
+      const win = this.manager.windows.find((candidate) => candidate.el === target);
+      win?.close();
+    };
+    const cancel = (event) => {
+      if (event.key === "Escape") finish();
+    };
+    document.body.style.cursor = "crosshair";
+    window.addEventListener("pointerdown", pick, true);
+    window.addEventListener("keydown", cancel, true);
+    return true;
+  }
+
   unavailable(name, stage) {
     this.notify(name + " arrives in stage " + stage + " of the complete desktop");
     return { ok: false, stage };
@@ -62,6 +128,26 @@ export class Shell {
     if (command === "xfce4-popup-applicationsmenu") {
       this.openApplicationsMenu(this.applicationsButton);
       return { ok: true, app: "menu" };
+    }
+    if (command === "xflock4") {
+      this.lock();
+      return { ok: true, app: "lock" };
+    }
+    if (command === "xfce4-session-logout") {
+      this.logout();
+      return { ok: true, app: "logout" };
+    }
+    if (command === "xkill") {
+      this.xkill();
+      return { ok: true, app: "xkill" };
+    }
+    if (command === "xfdesktop --menu") {
+      this.launcher.desktopMenu?.();
+      return { ok: true, app: "desktop-menu" };
+    }
+    if (command.startsWith("exo-open --launch WebBrowser")) {
+      this.launcher.open("browser");
+      return { ok: true, app: "browser" };
     }
     if (command === "thunar" || command.startsWith("exo-open --launch FileManager")) {
       this.launcher.open("filemanager");

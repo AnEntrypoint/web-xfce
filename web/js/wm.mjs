@@ -9,16 +9,43 @@ export class WindowManager extends EventTarget {
     this.topZ = 10;
     this.nextId = 0;
     this.layout = options.layout ?? "O|SHMC";
-    this.snapWidth = options.snapWidth ?? 10;
     this.workspaceNames = options.workspaceNames ?? ["Workspace 1", "Workspace 2", "Workspace 3", "Workspace 4"];
     this.currentWorkspace = 0;
-    this.focusNew = options.focusNew ?? true;
-    this.centerPlacement = options.centerPlacement ?? true;
-    this.easyClick = options.easyClick ?? false;
-    this.showAppIcon = options.showAppIcon ?? true;
-    this.titleAlignment = options.titleAlignment ?? "left";
-    this.wrapCycle = options.wrapCycle ?? true;
+    this.previousWorkspace = 0;
+    this.configure(options);
     window.addEventListener("resize", () => this.windows.forEach((win) => win.keepVisible()));
+  }
+
+  configure(options) {
+    const pick = (key, fallback) => (options[key] !== undefined ? options[key] : this[key] ?? fallback);
+    this.snapWidth = pick("snapWidth", 10);
+    this.focusNew = pick("focusNew", true);
+    this.centerPlacement = pick("centerPlacement", true);
+    this.easyClick = pick("easyClick", false);
+    this.showAppIcon = pick("showAppIcon", true);
+    this.titleAlignment = pick("titleAlignment", "left");
+    this.wrapCycle = pick("wrapCycle", true);
+    this.doubleClickTime = pick("doubleClickTime", 250);
+    this.doubleClickDistance = pick("doubleClickDistance", 5);
+    this.doubleClickAction = pick("doubleClickAction", "maximize");
+    this.mousewheelRollup = pick("mousewheelRollup", true);
+    this.scrollWorkspaces = pick("scrollWorkspaces", true);
+    this.toggleWorkspaces = pick("toggleWorkspaces", false);
+    this.wrapWorkspaces = pick("wrapWorkspaces", false);
+    this.snapToWindows = pick("snapToWindows", false);
+    this.tileOnMove = pick("tileOnMove", true);
+    this.clickToFocus = pick("clickToFocus", true);
+    this.focusDelay = pick("focusDelay", 250);
+    this.raiseDelay = pick("raiseDelay", 250);
+    this.raiseOnFocus = pick("raiseOnFocus", false);
+    this.raiseWithAnyButton = pick("raiseWithAnyButton", true);
+    this.cycleMinimized = pick("cycleMinimized", false);
+    this.cycleWorkspaces = pick("cycleWorkspaces", false);
+    this.maximizedOffset = pick("maximizedOffset", 0);
+    for (const win of this.windows ?? []) {
+      win.iconNode.hidden = !this.showAppIcon;
+      win.titleNode.style.textAlign = this.titleAlignment;
+    }
   }
 
   get workspaceCount() {
@@ -45,17 +72,29 @@ export class WindowManager extends EventTarget {
     return win;
   }
 
-  focus(win) {
-    if (win.workspace !== this.currentWorkspace) this.currentWorkspace = win.workspace;
+  focus(win, { raise = true } = {}) {
+    if (!win.sticky && win.workspace !== this.currentWorkspace) this.currentWorkspace = win.workspace;
     if (win.minimized) win.minimized = false;
     this.windows.forEach((other) => other.el.classList.toggle("active", other === win));
-    win.el.style.zIndex = String(++this.topZ + (win.above ? 1000000 : 0));
+    if (raise) win.el.style.zIndex = String(++this.topZ + (win.above ? 1000000 : 0));
     this.active = win;
     this.changed();
   }
 
+  switchRelative(delta) {
+    const count = this.workspaceCount;
+    const target = this.currentWorkspace + delta;
+    if (target < 0 || target >= count) {
+      if (!this.wrapWorkspaces) return false;
+      return this.switchWorkspace((target + count) % count);
+    }
+    return this.switchWorkspace(target);
+  }
+
   switchWorkspace(index) {
     if (index < 0 || index >= this.workspaceCount) return false;
+    if (index === this.currentWorkspace && this.toggleWorkspaces && this.previousWorkspace !== index) index = this.previousWorkspace;
+    this.previousWorkspace = this.currentWorkspace;
     this.currentWorkspace = index;
     const top = this.visibleWindows().sort((a, b) => Number(b.el.style.zIndex) - Number(a.el.style.zIndex))[0] ?? null;
     this.active = top;
@@ -68,7 +107,7 @@ export class WindowManager extends EventTarget {
   }
 
   cycle(reverse = false) {
-    const list = this.visibleWindows().sort((a, b) => Number(a.el.style.zIndex) - Number(b.el.style.zIndex));
+    const list = this.windows.filter((win) => (win.sticky || this.cycleWorkspaces || win.workspace === this.currentWorkspace) && (this.cycleMinimized || !win.minimized)).sort((a, b) => Number(a.el.style.zIndex) - Number(b.el.style.zIndex));
     if (!list.length) return false;
     const index = list.indexOf(this.active);
     const target = reverse ? index - 1 : index + 1;
@@ -102,6 +141,12 @@ export class WindowManager extends EventTarget {
     this.bottomZ = (this.bottomZ ?? 9) - 1;
     win.el.style.zIndex = String(this.bottomZ);
     this.changed();
+  }
+
+  blur() {
+    this.windows.forEach((win) => win.el.classList.remove("active"));
+    this.active = null;
+    this.dispatchEvent(new Event("change"));
   }
 
   showDesktop() {

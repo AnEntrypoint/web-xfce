@@ -6,33 +6,33 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Category | Rows | Implemented | Stored only | Missing |
 | --- | ---: | ---: | ---: | ---: |
-| shortcuts | 131 | 56 | 75 | 0 |
+| shortcuts | 131 | 94 | 37 | 0 |
 | desktop icons | 17 | 16 | 1 | 0 |
-| launchers | 52 | 0 | 52 | 0 |
+| launchers | 52 | 35 | 17 | 0 |
 | displays | 1 | 0 | 1 | 0 |
 | file manager | 2 | 0 | 2 | 0 |
-| desktop | 65 | 0 | 65 | 0 |
+| desktop | 65 | 16 | 49 | 0 |
 | notifications | 2 | 0 | 2 | 0 |
-| panel | 46 | 23 | 23 | 0 |
+| panel | 46 | 44 | 2 | 0 |
 | power | 4 | 0 | 4 | 0 |
-| screensaver | 4 | 0 | 4 | 0 |
+| screensaver | 4 | 4 | 0 | 0 |
 | xfce4-settings-manager | 2 | 0 | 2 | 0 |
-| window manager | 80 | 15 | 65 | 0 |
+| window manager | 80 | 56 | 24 | 0 |
 | theme and fonts | 1 | 0 | 1 | 0 |
-| **total** | 407 | 110 | 297 | 0 |
+| **total** | 407 | 265 | 142 | 0 |
 
 ## shortcuts
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
 | <Actions>/XfceDesktop/next-background |  | stored |
-| <Actions>/XfceDesktop/primary-menu | <Shift>F10 | stored |
-| <Actions>/XfceDesktop/primary-menu-2 | Menu | stored |
-| <Actions>/XfceDesktop/reload | <Primary>r | stored |
-| <Actions>/XfceDesktop/reload-1 | F5 | stored |
-| <Actions>/XfceDesktop/reload-2 | Reload | stored |
-| <Actions>/XfceDesktop/secondary-menu | <Primary><Shift>F10 | stored |
-| <Actions>/XfceDesktop/secondary-menu-2 | <Primary>Menu | stored |
+| <Actions>/XfceDesktop/primary-menu | <Shift>F10 | implemented |
+| <Actions>/XfceDesktop/primary-menu-2 | Menu | implemented |
+| <Actions>/XfceDesktop/reload | <Primary>r | implemented |
+| <Actions>/XfceDesktop/reload-1 | F5 | implemented |
+| <Actions>/XfceDesktop/reload-2 | Reload | implemented |
+| <Actions>/XfceDesktop/secondary-menu | <Primary><Shift>F10 | implemented |
+| <Actions>/XfceDesktop/secondary-menu-2 | <Primary>Menu | implemented |
 | <Actions>/XfdesktopFileIconManager/copy | <Primary>c | stored |
 | <Actions>/XfdesktopFileIconManager/copy-2 | <Primary>Insert | stored |
 | <Actions>/XfdesktopFileIconManager/create-document |  | stored |
@@ -43,9 +43,9 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | <Actions>/XfdesktopFileIconManager/delete-2 | <Shift>KP_Delete | stored |
 | <Actions>/XfdesktopFileIconManager/delete-3 |  | stored |
 | <Actions>/XfdesktopFileIconManager/empty-trash |  | stored |
-| <Actions>/XfdesktopFileIconManager/open | <Primary>o | stored |
+| <Actions>/XfdesktopFileIconManager/open | <Primary>o | implemented |
 | <Actions>/XfdesktopFileIconManager/open-filesystem |  | stored |
-| <Actions>/XfdesktopFileIconManager/open-home | <Alt>Home | stored |
+| <Actions>/XfdesktopFileIconManager/open-home | <Alt>Home | implemented |
 | <Actions>/XfdesktopFileIconManager/open-trash |  | stored |
 | <Actions>/XfdesktopFileIconManager/open-with-other |  | stored |
 | <Actions>/XfdesktopFileIconManager/paste | <Primary>v | stored |
@@ -59,42 +59,42 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | <Actions>/XfdesktopFileIconManager/trash | Delete | stored |
 | <Actions>/XfdesktopFileIconManager/trash-2 | KP_Delete | stored |
 | <Actions>/XfdesktopFileIconManager/trash-3 |  | stored |
-| <Actions>/XfdesktopIconView/activate | space | stored |
+| <Actions>/XfdesktopIconView/activate | space | implemented |
 | <Actions>/XfdesktopIconView/activate-2 | KP_Space | stored |
-| <Actions>/XfdesktopIconView/activate-3 | Return | stored |
+| <Actions>/XfdesktopIconView/activate-3 | Return | implemented |
 | <Actions>/XfdesktopIconView/activate-4 | ISO_Enter | stored |
-| <Actions>/XfdesktopIconView/activate-5 | KP_Enter | stored |
+| <Actions>/XfdesktopIconView/activate-5 | KP_Enter | implemented |
 | <Actions>/XfdesktopIconView/arrange-icons |  | stored |
-| <Actions>/XfdesktopIconView/select-all | <Primary>a | stored |
+| <Actions>/XfdesktopIconView/select-all | <Primary>a | implemented |
 | <Actions>/XfdesktopIconView/toggle-cursor | <Primary>space | stored |
 | <Actions>/XfdesktopIconView/toggle-cursor-2 | <Primary>KP_Space | stored |
-| <Actions>/XfdesktopIconView/unselect-all | Escape | stored |
+| <Actions>/XfdesktopIconView/unselect-all | Escape | implemented |
 | commands/custom/<Alt><Super>s | orca | stored |
 | commands/custom/<Alt>F1 | xfce4-popup-applicationsmenu | implemented |
 | commands/custom/<Alt>F2 | xfce4-appfinder --collapsed | implemented |
-| commands/custom/<Alt>F2/startup-notify | true | stored |
+| commands/custom/<Alt>F2/startup-notify | true | implemented |
 | commands/custom/<Alt>F3 | xfce4-appfinder | implemented |
-| commands/custom/<Alt>F3/startup-notify | true | stored |
+| commands/custom/<Alt>F3/startup-notify | true | implemented |
 | commands/custom/<Alt>Print | xfce4-screenshooter -w | stored |
-| commands/custom/<Primary><Alt>Delete | xfce4-session-logout | stored |
-| commands/custom/<Primary><Alt>Escape | xkill | stored |
+| commands/custom/<Primary><Alt>Delete | xfce4-session-logout | implemented |
+| commands/custom/<Primary><Alt>Escape | xkill | implemented |
 | commands/custom/<Primary><Alt>f | thunar | implemented |
-| commands/custom/<Primary><Alt>l | xflock4 | stored |
+| commands/custom/<Primary><Alt>l | xflock4 | implemented |
 | commands/custom/<Primary><Alt>t | exo-open --launch TerminalEmulator | implemented |
 | commands/custom/<Primary><Shift>Escape | xfce4-taskmanager | implemented |
-| commands/custom/<Primary>Escape | xfdesktop --menu | stored |
+| commands/custom/<Primary>Escape | xfdesktop --menu | implemented |
 | commands/custom/<Shift>Print | xfce4-screenshooter -r | stored |
 | commands/custom/<Super>e | thunar | implemented |
-| commands/custom/<Super>p | xfce4-display-settings --minimal | stored |
+| commands/custom/<Super>p | xfce4-display-settings --minimal | implemented |
 | commands/custom/<Super>r | xfce4-appfinder -c | implemented |
-| commands/custom/<Super>r/startup-notify | true | stored |
-| commands/custom/HomePage | exo-open --launch WebBrowser | stored |
+| commands/custom/<Super>r/startup-notify | true | implemented |
+| commands/custom/HomePage | exo-open --launch WebBrowser | implemented |
 | commands/custom/override | true | stored |
 | commands/custom/Print | xfce4-screenshooter | stored |
-| commands/custom/XF86Display | xfce4-display-settings --minimal | stored |
+| commands/custom/XF86Display | xfce4-display-settings --minimal | implemented |
 | commands/custom/XF86Mail | exo-open --launch MailReader | stored |
-| commands/custom/XF86WWW | exo-open --launch WebBrowser | stored |
-| providers | xfwm4, commands | stored |
+| commands/custom/XF86WWW | exo-open --launch WebBrowser | implemented |
+| providers | xfwm4, commands | implemented |
 | xfwm4/custom/<Alt><Shift>Tab | cycle_reverse_windows_key | implemented |
 | xfwm4/custom/<Alt>Delete | del_workspace_key | implemented |
 | xfwm4/custom/<Alt>F10 | maximize_window_key | implemented |
@@ -102,14 +102,14 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | xfwm4/custom/<Alt>F12 | above_key | implemented |
 | xfwm4/custom/<Alt>F4 | close_window_key | implemented |
 | xfwm4/custom/<Alt>F6 | stick_window_key | implemented |
-| xfwm4/custom/<Alt>F7 | move_window_key | stored |
-| xfwm4/custom/<Alt>F8 | resize_window_key | stored |
+| xfwm4/custom/<Alt>F7 | move_window_key | implemented |
+| xfwm4/custom/<Alt>F8 | resize_window_key | implemented |
 | xfwm4/custom/<Alt>F9 | hide_window_key | implemented |
 | xfwm4/custom/<Alt>Insert | add_workspace_key | implemented |
 | xfwm4/custom/<Alt>space | popup_menu_key | implemented |
 | xfwm4/custom/<Alt>Tab | cycle_windows_key | implemented |
 | xfwm4/custom/<Primary><Alt>d | show_desktop_key | implemented |
-| xfwm4/custom/<Primary><Alt>Down | down_workspace_key | stored |
+| xfwm4/custom/<Primary><Alt>Down | down_workspace_key | implemented |
 | xfwm4/custom/<Primary><Alt>End | move_window_next_workspace_key | implemented |
 | xfwm4/custom/<Primary><Alt>Home | move_window_prev_workspace_key | implemented |
 | xfwm4/custom/<Primary><Alt>KP_1 | move_window_workspace_1_key | implemented |
@@ -123,10 +123,10 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | xfwm4/custom/<Primary><Alt>KP_9 | move_window_workspace_9_key | implemented |
 | xfwm4/custom/<Primary><Alt>Left | left_workspace_key | implemented |
 | xfwm4/custom/<Primary><Alt>Right | right_workspace_key | implemented |
-| xfwm4/custom/<Primary><Alt>Up | up_workspace_key | stored |
-| xfwm4/custom/<Primary><Shift><Alt>Left | move_window_left_key | stored |
-| xfwm4/custom/<Primary><Shift><Alt>Right | move_window_right_key | stored |
-| xfwm4/custom/<Primary><Shift><Alt>Up | move_window_up_key | stored |
+| xfwm4/custom/<Primary><Alt>Up | up_workspace_key | implemented |
+| xfwm4/custom/<Primary><Shift><Alt>Left | move_window_left_key | implemented |
+| xfwm4/custom/<Primary><Shift><Alt>Right | move_window_right_key | implemented |
+| xfwm4/custom/<Primary><Shift><Alt>Up | move_window_up_key | implemented |
 | xfwm4/custom/<Primary>F1 | workspace_1_key | implemented |
 | xfwm4/custom/<Primary>F10 | workspace_10_key | implemented |
 | xfwm4/custom/<Primary>F11 | workspace_11_key | implemented |
@@ -150,12 +150,12 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | xfwm4/custom/<Super>KP_Right | tile_right_key | implemented |
 | xfwm4/custom/<Super>KP_Up | tile_up_key | implemented |
 | xfwm4/custom/<Super>Tab | switch_window_key | implemented |
-| xfwm4/custom/Down | down_key | stored |
-| xfwm4/custom/Escape | cancel_key | stored |
-| xfwm4/custom/Left | left_key | stored |
+| xfwm4/custom/Down | down_key | implemented |
+| xfwm4/custom/Escape | cancel_key | implemented |
+| xfwm4/custom/Left | left_key | implemented |
 | xfwm4/custom/override | true | stored |
-| xfwm4/custom/Right | right_key | stored |
-| xfwm4/custom/Up | up_key | stored |
+| xfwm4/custom/Right | right_key | implemented |
+| xfwm4/custom/Up | up_key | implemented |
 
 ## desktop icons
 
@@ -183,55 +183,55 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| Categories | Utility;X-XFCE;X-Xfce-Toplevel; | stored |
-| Comment | Use the command line | stored |
-| Exec | exo-open --launch TerminalEmulator | stored |
-| Icon | org.xfce.terminalemulator | stored |
-| Keywords | terminal;command line;shell;console;xfce; | stored |
-| Name | Terminal Emulator | stored |
-| OnlyShowIn | XFCE; | stored |
-| StartupNotify | true | stored |
-| Terminal | false | stored |
+| Categories | Utility;X-XFCE;X-Xfce-Toplevel; | implemented |
+| Comment | Use the command line | implemented |
+| Exec | exo-open --launch TerminalEmulator | implemented |
+| Icon | org.xfce.terminalemulator | implemented |
+| Keywords | terminal;command line;shell;console;xfce; | implemented |
+| Name | Terminal Emulator | implemented |
+| OnlyShowIn | XFCE; | implemented |
+| StartupNotify | true | implemented |
+| Terminal | false | implemented |
 | Type | Application | stored |
 | Version | 1.0 | stored |
 | X-AppStream-Ignore | True | stored |
 | X-XFCE-Source | file:///usr/share/applications/xfce4-terminal-emulator.desktop | stored |
-| Categories | Utility;X-XFCE;X-Xfce-Toplevel; | stored |
-| Comment | Browse the file system | stored |
-| Exec | exo-open --launch FileManager %u | stored |
-| Icon | org.xfce.filemanager | stored |
-| Keywords | file;manager;explorer;browse;filesystem;directory;folder;xfce; | stored |
-| Name | File Manager | stored |
-| OnlyShowIn | XFCE; | stored |
-| StartupNotify | true | stored |
-| Terminal | false | stored |
+| Categories | Utility;X-XFCE;X-Xfce-Toplevel; | implemented |
+| Comment | Browse the file system | implemented |
+| Exec | exo-open --launch FileManager %u | implemented |
+| Icon | org.xfce.filemanager | implemented |
+| Keywords | file;manager;explorer;browse;filesystem;directory;folder;xfce; | implemented |
+| Name | File Manager | implemented |
+| OnlyShowIn | XFCE; | implemented |
+| StartupNotify | true | implemented |
+| Terminal | false | implemented |
 | Type | Application | stored |
 | Version | 1.0 | stored |
 | X-AppStream-Ignore | True | stored |
 | X-XFCE-MimeType | inode/directory;x-scheme-handler/trash; | stored |
 | X-XFCE-Source | file:///usr/share/applications/xfce4-file-manager.desktop | stored |
-| Categories | Network;X-XFCE;X-Xfce-Toplevel; | stored |
-| Comment | Browse the web | stored |
-| Exec | exo-open --launch WebBrowser %u | stored |
-| Icon | org.xfce.webbrowser | stored |
-| Keywords | internet;web;browser;surf;explore;xfce; | stored |
-| Name | Web Browser | stored |
-| OnlyShowIn | XFCE; | stored |
-| StartupNotify | true | stored |
-| Terminal | false | stored |
+| Categories | Network;X-XFCE;X-Xfce-Toplevel; | implemented |
+| Comment | Browse the web | implemented |
+| Exec | exo-open --launch WebBrowser %u | implemented |
+| Icon | org.xfce.webbrowser | implemented |
+| Keywords | internet;web;browser;surf;explore;xfce; | implemented |
+| Name | Web Browser | implemented |
+| OnlyShowIn | XFCE; | implemented |
+| StartupNotify | true | implemented |
+| Terminal | false | implemented |
 | Type | Application | stored |
 | Version | 1.0 | stored |
 | X-AppStream-Ignore | True | stored |
 | X-XFCE-MimeType | x-scheme-handler/http;x-scheme-handler/https; | stored |
 | X-XFCE-Source | file:///usr/share/applications/xfce4-web-browser.desktop | stored |
-| Categories | Utility;X-XFCE; | stored |
-| Comment | Find and launch applications installed on your system | stored |
-| Exec | xfce4-appfinder | stored |
-| Icon | org.xfce.appfinder | stored |
-| Keywords | program;applications;bookmarks; | stored |
-| Name | Application Finder | stored |
-| StartupNotify | true | stored |
-| Terminal | false | stored |
+| Categories | Utility;X-XFCE; | implemented |
+| Comment | Find and launch applications installed on your system | implemented |
+| Exec | xfce4-appfinder | implemented |
+| Icon | org.xfce.appfinder | implemented |
+| Keywords | program;applications;bookmarks; | implemented |
+| Name | Application Finder | implemented |
+| StartupNotify | true | implemented |
+| Terminal | false | implemented |
 | Type | Application | stored |
 | Version | 1.0 | stored |
 | X-XFCE-Source | file:///usr/share/applications/xfce4-appfinder.desktop | stored |
@@ -269,22 +269,22 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | backdrop/screen0/monitor0/workspace3/image-style | 0 | stored |
 | backdrop/screen0/monitor0/workspace3/last-image |  | stored |
 | backdrop/screen0/monitor0/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitordefault/workspace0/color-style | 0 | stored |
-| backdrop/screen0/monitordefault/workspace0/image-style | 0 | stored |
-| backdrop/screen0/monitordefault/workspace0/last-image |  | stored |
-| backdrop/screen0/monitordefault/workspace0/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitordefault/workspace1/color-style | 0 | stored |
-| backdrop/screen0/monitordefault/workspace1/image-style | 0 | stored |
-| backdrop/screen0/monitordefault/workspace1/last-image |  | stored |
-| backdrop/screen0/monitordefault/workspace1/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitordefault/workspace2/color-style | 0 | stored |
-| backdrop/screen0/monitordefault/workspace2/image-style | 0 | stored |
-| backdrop/screen0/monitordefault/workspace2/last-image |  | stored |
-| backdrop/screen0/monitordefault/workspace2/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitordefault/workspace3/color-style | 0 | stored |
-| backdrop/screen0/monitordefault/workspace3/image-style | 0 | stored |
-| backdrop/screen0/monitordefault/workspace3/last-image |  | stored |
-| backdrop/screen0/monitordefault/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
+| backdrop/screen0/monitordefault/workspace0/color-style | 0 | implemented |
+| backdrop/screen0/monitordefault/workspace0/image-style | 0 | implemented |
+| backdrop/screen0/monitordefault/workspace0/last-image |  | implemented |
+| backdrop/screen0/monitordefault/workspace0/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitordefault/workspace1/color-style | 0 | implemented |
+| backdrop/screen0/monitordefault/workspace1/image-style | 0 | implemented |
+| backdrop/screen0/monitordefault/workspace1/last-image |  | implemented |
+| backdrop/screen0/monitordefault/workspace1/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitordefault/workspace2/color-style | 0 | implemented |
+| backdrop/screen0/monitordefault/workspace2/image-style | 0 | implemented |
+| backdrop/screen0/monitordefault/workspace2/last-image |  | implemented |
+| backdrop/screen0/monitordefault/workspace2/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitordefault/workspace3/color-style | 0 | implemented |
+| backdrop/screen0/monitordefault/workspace3/image-style | 0 | implemented |
+| backdrop/screen0/monitordefault/workspace3/last-image |  | implemented |
+| backdrop/screen0/monitordefault/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
 | backdrop/screen0/monitorscreen/workspace0/color-style | 0 | stored |
 | backdrop/screen0/monitorscreen/workspace0/image-style | 0 | stored |
 | backdrop/screen0/monitorscreen/workspace0/last-image |  | stored |
@@ -331,51 +331,51 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | Setting | Owner value | Status |
 | --- | --- | --- |
 | configver | 2 | stored |
-| panels | 1, 2 | stored |
+| panels | 1, 2 | implemented |
 | panels/dark-mode | true | implemented |
-| panels/panel-1/icon-size | 16 | stored |
+| panels/panel-1/icon-size | 16 | implemented |
 | panels/panel-1/length | 100 | implemented |
 | panels/panel-1/plugin-ids | 1, 2, 3, 4, 5, 6, 7, 8, 9, 10 | implemented |
 | panels/panel-1/position | p=6;x=0;y=0 | implemented |
-| panels/panel-1/position-locked | true | stored |
+| panels/panel-1/position-locked | true | implemented |
 | panels/panel-1/size | 26 | implemented |
 | panels/panel-2/autohide-behavior | 1 | implemented |
 | panels/panel-2/length | 1 | stored |
 | panels/panel-2/plugin-ids | 11, 12, 13, 14, 15, 16, 17, 18 | implemented |
 | panels/panel-2/position | p=10;x=0;y=0 | implemented |
-| panels/panel-2/position-locked | true | stored |
+| panels/panel-2/position-locked | true | implemented |
 | panels/panel-2/size | 48 | implemented |
 | plugins/plugin-1 | applicationsmenu | implemented |
 | plugins/plugin-10 | actions | implemented |
 | plugins/plugin-11 | showdesktop | implemented |
-| plugins/plugin-12 | separator | stored |
-| plugins/plugin-13 | launcher | stored |
+| plugins/plugin-12 | separator | implemented |
+| plugins/plugin-13 | launcher | implemented |
 | plugins/plugin-13/items | 17968880961.desktop | implemented |
-| plugins/plugin-14 | launcher | stored |
-| plugins/plugin-14/items | 17968880962.desktop | stored |
-| plugins/plugin-15 | launcher | stored |
-| plugins/plugin-15/items | 17968880963.desktop | stored |
-| plugins/plugin-16 | launcher | stored |
-| plugins/plugin-16/items | 17968880974.desktop | stored |
-| plugins/plugin-17 | separator | stored |
+| plugins/plugin-14 | launcher | implemented |
+| plugins/plugin-14/items | 17968880962.desktop | implemented |
+| plugins/plugin-15 | launcher | implemented |
+| plugins/plugin-15/items | 17968880963.desktop | implemented |
+| plugins/plugin-16 | launcher | implemented |
+| plugins/plugin-16/items | 17968880974.desktop | implemented |
+| plugins/plugin-17 | separator | implemented |
 | plugins/plugin-18 | directorymenu | implemented |
-| plugins/plugin-18/base-directory | ~ | stored |
+| plugins/plugin-18/base-directory | ~ | implemented |
 | plugins/plugin-2 | tasklist | implemented |
-| plugins/plugin-2/grouping | 1 | stored |
+| plugins/plugin-2/grouping | 1 | implemented |
 | plugins/plugin-3 | separator | implemented |
-| plugins/plugin-3/expand | true | stored |
-| plugins/plugin-3/style | 0 | stored |
+| plugins/plugin-3/expand | true | implemented |
+| plugins/plugin-3/style | 0 | implemented |
 | plugins/plugin-4 | pager | implemented |
 | plugins/plugin-5 | separator | implemented |
-| plugins/plugin-5/style | 0 | stored |
+| plugins/plugin-5/style | 0 | implemented |
 | plugins/plugin-6 | systray | implemented |
 | plugins/plugin-6/known-items | blueman, nm-applet | implemented |
-| plugins/plugin-6/square-icons | true | stored |
+| plugins/plugin-6/square-icons | true | implemented |
 | plugins/plugin-7 | separator | implemented |
-| plugins/plugin-7/style | 0 | stored |
+| plugins/plugin-7/style | 0 | implemented |
 | plugins/plugin-8 | clock | implemented |
 | plugins/plugin-9 | separator | implemented |
-| plugins/plugin-9/style | 0 | stored |
+| plugins/plugin-9/style | 0 | implemented |
 
 ## power
 
@@ -390,10 +390,10 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| lock/enabled | false | stored |
-| lock/saver-activation/enabled | false | stored |
-| saver/enabled | false | stored |
-| saver/idle-activation/enabled | false | stored |
+| lock/enabled | false | implemented |
+| lock/saver-activation/enabled | false | implemented |
+| saver/enabled | false | implemented |
+| saver/idle-activation/enabled | false | implemented |
 
 ## xfce4-settings-manager
 
@@ -407,75 +407,75 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | Setting | Owner value | Status |
 | --- | --- | --- |
 | general/activate_action | bring | stored |
-| general/borderless_maximize | true | stored |
+| general/borderless_maximize | true | implemented |
 | general/box_move | false | stored |
 | general/box_resize | false | stored |
 | general/button_layout | O\|SHMC | implemented |
-| general/button_offset | 0 | stored |
-| general/button_spacing | 0 | stored |
+| general/button_offset | 0 | implemented |
+| general/button_spacing | 0 | implemented |
 | general/click_to_focus | true | implemented |
 | general/cycle_apps_only | false | stored |
 | general/cycle_draw_frame | true | stored |
 | general/cycle_hidden | true | stored |
-| general/cycle_minimized | false | stored |
+| general/cycle_minimized | false | implemented |
 | general/cycle_minimum | true | stored |
 | general/cycle_preview | true | stored |
 | general/cycle_raise | false | stored |
 | general/cycle_tabwin_mode | 0 | stored |
-| general/cycle_workspaces | false | stored |
+| general/cycle_workspaces | false | implemented |
 | general/double_click_action | maximize | implemented |
-| general/double_click_distance | 5 | stored |
-| general/double_click_time | 250 | stored |
+| general/double_click_distance | 5 | implemented |
+| general/double_click_time | 250 | implemented |
 | general/easy_click | Alt | implemented |
-| general/focus_delay | 250 | stored |
+| general/focus_delay | 250 | implemented |
 | general/focus_hint | true | stored |
 | general/focus_new | true | implemented |
-| general/frame_border_top | 0 | stored |
-| general/frame_opacity | 100 | stored |
-| general/full_width_title | true | stored |
+| general/frame_border_top | 0 | implemented |
+| general/frame_opacity | 100 | implemented |
+| general/full_width_title | true | implemented |
 | general/horiz_scroll_opacity | false | stored |
-| general/inactive_opacity | 100 | stored |
-| general/maximized_offset | 0 | stored |
-| general/mousewheel_rollup | true | stored |
-| general/move_opacity | 100 | stored |
+| general/inactive_opacity | 100 | implemented |
+| general/maximized_offset | 0 | implemented |
+| general/mousewheel_rollup | true | implemented |
+| general/move_opacity | 100 | implemented |
 | general/placement_mode | center | implemented |
 | general/placement_ratio | 20 | stored |
-| general/popup_opacity | 100 | stored |
+| general/popup_opacity | 100 | implemented |
 | general/prevent_focus_stealing | false | stored |
-| general/raise_delay | 250 | stored |
+| general/raise_delay | 250 | implemented |
 | general/raise_on_click | true | implemented |
-| general/raise_on_focus | false | stored |
-| general/raise_with_any_button | true | stored |
+| general/raise_on_focus | false | implemented |
+| general/raise_with_any_button | true | implemented |
 | general/repeat_urgent_blink | false | stored |
-| general/resize_opacity | 100 | stored |
-| general/scroll_workspaces | true | stored |
-| general/shadow_delta_height | 0 | stored |
-| general/shadow_delta_width | 0 | stored |
-| general/shadow_delta_x | 0 | stored |
-| general/shadow_delta_y | -3 | stored |
-| general/shadow_opacity | 50 | stored |
+| general/resize_opacity | 100 | implemented |
+| general/scroll_workspaces | true | implemented |
+| general/shadow_delta_height | 0 | implemented |
+| general/shadow_delta_width | 0 | implemented |
+| general/shadow_delta_x | 0 | implemented |
+| general/shadow_delta_y | -3 | implemented |
+| general/shadow_opacity | 50 | implemented |
 | general/show_app_icon | false | implemented |
-| general/show_dock_shadow | true | stored |
-| general/show_frame_shadow | true | stored |
-| general/show_popup_shadow | false | stored |
+| general/show_dock_shadow | true | implemented |
+| general/show_frame_shadow | true | implemented |
+| general/show_popup_shadow | false | implemented |
 | general/snap_resist | false | stored |
 | general/snap_to_border | true | implemented |
-| general/snap_to_windows | false | stored |
+| general/snap_to_windows | false | implemented |
 | general/snap_width | 10 | implemented |
-| general/theme | Default | stored |
-| general/tile_on_move | true | stored |
+| general/theme | Default | implemented |
+| general/tile_on_move | true | implemented |
 | general/title_alignment | center | implemented |
 | general/title_font | Sans Bold 9 | implemented |
-| general/title_horizontal_offset | 0 | stored |
-| general/title_shadow_active | false | stored |
-| general/title_shadow_inactive | false | stored |
-| general/title_vertical_offset_active | 0 | stored |
-| general/title_vertical_offset_inactive | 0 | stored |
-| general/titleless_maximize | false | stored |
-| general/toggle_workspaces | false | stored |
+| general/title_horizontal_offset | 0 | implemented |
+| general/title_shadow_active | false | implemented |
+| general/title_shadow_inactive | false | implemented |
+| general/title_vertical_offset_active | 0 | implemented |
+| general/title_vertical_offset_inactive | 0 | implemented |
+| general/titleless_maximize | false | implemented |
+| general/toggle_workspaces | false | implemented |
 | general/unredirect_overlays | true | stored |
 | general/urgent_blink | false | stored |
-| general/use_compositing | false | stored |
+| general/use_compositing | false | implemented |
 | general/vblank_mode | auto | stored |
 | general/workspace_count | 4 | implemented |
 | general/workspace_names | Workspace 1, Workspace 2, Workspace 3, Workspace 4 | implemented |
@@ -483,7 +483,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/wrap_layout | true | stored |
 | general/wrap_resistance | 10 | stored |
 | general/wrap_windows | true | stored |
-| general/wrap_workspaces | false | stored |
+| general/wrap_workspaces | false | implemented |
 | general/zoom_desktop | true | stored |
 | general/zoom_pointer | true | stored |
 

@@ -181,3 +181,32 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .sm-row { display: grid; grid-template-columns: 1fr 180px; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid #eceef1; font-size: 12px; }
 .sm-path { overflow-wrap: anywhere; color: #444; }
 .sm-row input[type="text"], .sm-row input[type="number"] { width: 100%; padding: 2px 4px; font: inherit; }
+
+.window { box-shadow: var(--win-shadow, none); }
+.window:not(.active) { opacity: var(--inactive-opacity, 1); }
+.window.moving { opacity: var(--move-opacity, 1); }
+.window.resizing { opacity: var(--resize-opacity, 1); }
+.window-head { opacity: var(--frame-opacity, 1); text-shadow: var(--title-shadow-inactive, none); border-top: var(--frame-border-top, 0px) solid rgba(255, 255, 255, 0.6); padding-left: calc(10px + var(--button-offset, 0px)); padding-right: calc(6px + var(--button-offset, 0px)); }
+.window.active .window-head { text-shadow: var(--title-shadow-active, none); }
+.window-title { padding-left: var(--title-hoffset, 0px); transform: translateY(var(--title-voffset-inactive, 0px)); }
+.window.active .window-title { transform: translateY(var(--title-voffset-active, 0px)); }
+.window-buttons { gap: var(--button-spacing, 2px); }
+html.borderless-maximize .window.maximized { border: 0; }
+html.titleless-maximize .window.maximized .window-head { display: none; }
+html:not(.full-width-title) .window-title { flex: 0 1 auto; margin: 0 auto; }
+.popup { opacity: var(--popup-opacity, 1); box-shadow: var(--popup-shadow, none); }
+#panel-dock { box-shadow: var(--dock-shadow, none); }
+.systray .tray-item { font-size: var(--panel-icon-size, 16px); }
+
+.separator-space { background: transparent; width: 8px; }
+.systray-square .tray-item { display: inline-block; aspect-ratio: 1; width: 1.4em; text-align: center; line-height: 1.4em; }
+
+.lock-screen { position: fixed; inset: 0; z-index: 300000; background: #05080c; color: #e8eef6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.lock-title { font-size: 20px; }
+.lock-clock { font-size: 56px; font-variant-numeric: tabular-nums; }
+.lock-unlock { padding: 8px 22px; font: inherit; cursor: pointer; }
+.logout-dialog { position: fixed; z-index: 250000; left: 50%; top: 30%; transform: translateX(-50%); width: 360px; padding: 18px; background: #f4f4f4; border: 1px solid #9a9ea4; border-radius: 8px; box-shadow: 0 12px 36px rgba(0, 0, 0, 0.45); }
+.logout-dialog button { margin-right: 8px; padding: 5px 14px; font: inherit; cursor: pointer; }
+.browser-toolbar { display: flex; gap: 6px; padding: 6px; background: #f1f2f4; border-bottom: 1px solid #d0d3d8; }
+.browser-address { flex: 1; padding: 4px 8px; font: inherit; }
+.browser-frame { top: 40px; height: calc(100% - 40px); }

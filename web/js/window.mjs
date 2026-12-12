@@ -22,6 +22,7 @@ export class AppWindow {
   constructor(manager, options) {
     this.manager = manager;
     this.title = options.title;
+    this.appId = options.appId ?? null;
     this.icon = options.icon ?? "";
     this.onClose = options.onClose;
     this.workspace = options.workspace ?? manager.currentWorkspace;
@@ -41,13 +42,36 @@ export class AppWindow {
     this.grip = el("div", { class: "window-grip" });
     this.el = el("section", { class: "window" }, this.head, this.body, this.grip);
     this.buildButtons(manager.layout);
-    this.el.addEventListener("pointerdown", () => this.focus(), true);
+    this.el.addEventListener("pointerdown", (event) => {
+      if (event.button === 0 || manager.raiseWithAnyButton) this.focus();
+      else manager.focus(this, { raise: false });
+    }, true);
+    this.el.addEventListener("pointerenter", () => {
+      if (manager.clickToFocus) return;
+      clearTimeout(this.hoverTimer);
+      this.hoverTimer = setTimeout(() => {
+        manager.focus(this, { raise: false });
+        if (manager.raiseOnFocus) setTimeout(() => manager.raise(this), manager.raiseDelay);
+      }, manager.focusDelay);
+    });
+    this.el.addEventListener("pointerleave", () => clearTimeout(this.hoverTimer));
     this.el.addEventListener("pointerdown", (event) => {
       if (manager.easyClick && event.altKey && event.button === 0) this.startDrag(event, this.el);
     });
     this.head.addEventListener("pointerdown", (event) => this.startDrag(event));
-    this.head.addEventListener("dblclick", (event) => {
-      if (!event.target.closest(".window-buttons")) this.toggleMaximize();
+    this.head.addEventListener("pointerup", (event) => {
+      if (event.button !== 0 || event.target.closest(".window-buttons")) return;
+      const last = this.lastClick;
+      this.lastClick = { time: event.timeStamp, x: event.clientX, y: event.clientY };
+      if (last && event.timeStamp - last.time <= manager.doubleClickTime && Math.hypot(event.clientX - last.x, event.clientY - last.y) <= manager.doubleClickDistance) {
+        this.lastClick = null;
+        this.headDoubleClick();
+      }
+    });
+    this.head.addEventListener("wheel", (event) => {
+      if (!manager.mousewheelRollup || event.target.closest(".window-buttons")) return;
+      if (event.deltaY < 0 && !this.shaded) this.shade();
+      else if (event.deltaY > 0 && this.shaded) this.shade();
     });
     this.grip.addEventListener("pointerdown", (event) => this.startResize(event));
     this.applyRect();
@@ -84,6 +108,17 @@ export class AppWindow {
         { label: "Close", action: () => this.close() },
       ],
     });
+  }
+
+  tileFromEdge(event) {
+    const area = this.manager.surface.getBoundingClientRect();
+    if (event.clientY <= area.top + 2) {
+      if (!this.maximized) this.toggleMaximize();
+      return true;
+    }
+    if (event.clientX <= 2) return this.tile("left");
+    if (event.clientX >= window.innerWidth - 3) return this.tile("right");
+    return false;
   }
 
   moveToWorkspace(index) {
@@ -175,7 +210,8 @@ export class AppWindow {
       this.el.classList.remove("maximized");
     } else {
       this.restoreRect = { ...this.rect };
-      this.rect = { x: 0, y: 0, width: area.width, height: area.height };
+      const gap = this.manager.maximizedOffset;
+      this.rect = { x: gap, y: gap, width: area.width - 2 * gap, height: area.height - 2 * gap };
       this.maximized = true;
       this.el.classList.add("maximized");
     }
@@ -197,6 +233,15 @@ export class AppWindow {
     if (Math.abs(this.rect.x) < snap) this.rect.x = 0;
     if (Math.abs(this.rect.x + this.rect.width - area.width) < snap) this.rect.x = area.width - this.rect.width;
     if (Math.abs(this.rect.y) < snap) this.rect.y = 0;
+    if (this.manager.snapToWindows) {
+      for (const other of this.manager.visibleWindows()) {
+        if (other === this) continue;
+        if (Math.abs(this.rect.x - (other.rect.x + other.rect.width)) < snap) this.rect.x = other.rect.x + other.rect.width;
+        else if (Math.abs(this.rect.x + this.rect.width - other.rect.x) < snap) this.rect.x = other.rect.x - this.rect.width;
+        if (Math.abs(this.rect.y - (other.rect.y + other.rect.height)) < snap) this.rect.y = other.rect.y + other.rect.height;
+        else if (Math.abs(this.rect.y + this.rect.height - other.rect.y) < snap) this.rect.y = other.rect.y - this.rect.height;
+      }
+    }
     this.applyRect();
   }
 
@@ -208,14 +253,30 @@ export class AppWindow {
     this.moveTo(this.rect.x, this.rect.y);
   }
 
+  headDoubleClick() {
+    const action = this.manager.doubleClickAction;
+    if (action === "maximize") this.toggleMaximize();
+    else if (action === "shade") this.shade();
+    else if (action === "hide") this.minimize();
+    else if (action === "fill") this.tile("up");
+  }
+
   startDrag(event, surface = this.head) {
     if (event.button !== 0 || this.maximized || event.target.closest(".window-buttons")) return;
     event.preventDefault();
     const offsetX = event.clientX - this.rect.x;
     const offsetY = event.clientY - this.rect.y;
     surface.setPointerCapture(event.pointerId);
+    this.el.classList.add("moving");
     const move = (moveEvent) => this.moveTo(moveEvent.clientX - offsetX, moveEvent.clientY - offsetY);
-    const stop = () => {
+    const stop = (upEvent) => {
+      this.el.classList.remove("moving");
+      if (this.manager.tileOnMove && upEvent?.clientX !== undefined && this.tileFromEdge(upEvent)) {
+        surface.removeEventListener("pointermove", move);
+        surface.removeEventListener("pointerup", stop);
+        surface.removeEventListener("pointercancel", stop);
+        return;
+      }
       this.snapToEdges();
       surface.removeEventListener("pointermove", move);
       surface.removeEventListener("pointerup", stop);
@@ -239,7 +300,9 @@ export class AppWindow {
       this.rect.height = Math.max(MIN_HEIGHT, startHeight + moveEvent.clientY - startY);
       this.applyRect();
     };
+    this.el.classList.add("resizing");
     const stop = () => {
+      this.el.classList.remove("resizing");
       this.grip.removeEventListener("pointermove", move);
       this.grip.removeEventListener("pointerup", stop);
       this.grip.removeEventListener("pointercancel", stop);

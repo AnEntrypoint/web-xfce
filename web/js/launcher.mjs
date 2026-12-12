@@ -4,6 +4,7 @@ import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
 import { HOME, TRASH, joinPath, parentOf } from "./vfs.mjs";
 import { openSettingsManager } from "./settings-app.mjs";
+import { ICON_GLYPH, launcherEntries, showsInXfce } from "./launchers.mjs";
 
 export class Launcher {
   constructor({ manager, apps, live, backend, craft = null }) {
@@ -35,10 +36,19 @@ export class Launcher {
     const input = el("input", { class: "finder-search", type: "search", placeholder: "Search applications", "aria-label": "Search applications" });
     const list = el("div", { class: "finder-list" });
     const launchable = () => this.apps.filter((candidate) => candidate.kind !== "finder" && !candidate.hidden);
+    const entries = () => (this.settings ? launcherEntries(this.settings).filter(showsInXfce) : []);
     const paint = () => {
       const query = input.value.trim().toLowerCase();
       const matches = launchable().filter((candidate) => query === "" || candidate.name.toLowerCase().includes(query) || (candidate.categories ?? []).some((category) => category.toLowerCase().includes(query)));
+      const matchedEntries = entries().filter((entry) => query === "" || [entry.Name, entry.Comment, entry.Categories, entry.Keywords].some((field) => String(field ?? "").toLowerCase().includes(query)));
       list.replaceChildren(
+        ...matchedEntries.map((entry) =>
+          el("button", {
+            class: "finder-item finder-entry",
+            "data-entry": entry.id,
+            on: { click: () => { this.shell?.launchEntry(entry); finder.close(); } },
+          }, el("span", { class: "finder-glyph", text: ICON_GLYPH[entry.Icon] ?? "□" }), el("span", { class: "finder-name", text: entry.Name }), el("span", { class: "finder-cats", text: String(entry.Categories ?? "").replace(/;$/, "").split(";").join(", ") })),
+        ),
         ...matches.map((candidate) =>
           el("button", {
             class: "finder-item",
@@ -58,6 +68,7 @@ export class Launcher {
       if (event.key === "Enter") list.querySelector(".finder-item")?.click();
     });
     const finder = this.manager.open({
+      appId: app.id,
       title: app.name,
       icon: app.icon,
       width: app.width,
@@ -70,6 +81,7 @@ export class Launcher {
 
   openEditor(app, { file = "", content = "", path = null } = {}) {
     this.manager.open({
+      appId: app.id,
       title: file || app.name,
       icon: app.icon,
       width: app.width,
@@ -93,6 +105,35 @@ export class Launcher {
     });
   }
 
+  openBrowser(app) {
+    const address = el("input", { class: "browser-address", type: "text", "aria-label": "Address", placeholder: "Enter a web address" });
+    const frame = el("iframe", { class: "web-frame browser-frame", title: "Page", allow: "clipboard-read; clipboard-write; fullscreen" });
+    const history = [];
+    let index = -1;
+    const load = (text, record = true) => {
+      const url = /^[a-z]+:\/\//i.test(text) || text.startsWith("about:") ? text : "https://" + text;
+      address.value = url;
+      frame.src = url;
+      if (record) {
+        history.splice(index + 1);
+        history.push(url);
+        index = history.length - 1;
+      }
+    };
+    const toolbar = el("div", { class: "browser-toolbar" },
+      el("button", { class: "browser-back", title: "Back", text: "←", on: { click: () => { if (index > 0) { index -= 1; load(history[index], false); } } } }),
+      el("button", { class: "browser-forward", title: "Forward", text: "→", on: { click: () => { if (index < history.length - 1) { index += 1; load(history[index], false); } } } }),
+      el("button", { class: "browser-reload", title: "Reload", text: "⟳", on: { click: () => { if (frame.src) frame.src = frame.src; } } }),
+      address,
+      el("button", { class: "browser-go", title: "Go", text: "Go", on: { click: () => address.value.trim() && load(address.value.trim()) } }),
+    );
+    address.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && address.value.trim()) load(address.value.trim());
+    });
+    this.manager.open({ appId: app.id, title: app.name, icon: app.icon, width: 900, height: 600, render: (body) => body.append(toolbar, frame) });
+    address.focus();
+  }
+
   openTaskManager(app) {
     const table = el("div", { class: "taskman-list" });
     let shown = "";
@@ -113,7 +154,7 @@ export class Launcher {
           ),
       );
     };
-    const win = this.manager.open({ title: app.name, icon: app.icon, width: 560, height: 340, render: (body) => body.append(table) });
+    const win = this.manager.open({ appId: app.id, title: app.name, icon: app.icon, width: 560, height: 340, render: (body) => body.append(table) });
     const listener = () => {
       if (!table.isConnected) {
         this.manager.removeEventListener("change", listener);
@@ -125,9 +166,9 @@ export class Launcher {
     paint();
   }
 
-  openFileManager(app) {
+  openFileManager(app, options = {}) {
     const vfs = this.vfs;
-    let cwd = app.path ?? HOME;
+    let cwd = options.path ?? app.path ?? HOME;
     let selected = null;
     const pathBar = el("div", { class: "fm-path", "aria-label": "Location" });
     const list = el("div", { class: "fm-list" });
@@ -192,6 +233,7 @@ export class Launcher {
       status.textContent = entries.length + " items";
     };
     this.manager.open({
+      appId: app.id,
       title: "File Manager",
       icon: app.icon ?? "📁",
       width: 720,
@@ -236,6 +278,7 @@ export class Launcher {
       );
     };
     this.manager.open({
+      appId: app.id,
       title: app.name,
       icon: app.icon,
       width: app.width,
@@ -278,14 +321,16 @@ export class Launcher {
     else if (app.kind === "editor") this.openEditor(app, options);
     else if (app.kind === "finder") this.openFinder(app);
     else if (app.kind === "taskmanager") this.openTaskManager(app);
+    else if (app.kind === "browser") this.openBrowser(app);
     else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane });
-    else if (app.kind === "filemanager") this.openFileManager(app);
+    else if (app.kind === "filemanager") this.openFileManager(app, options);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
-    else this.openWeb(app);
+    else this.openWeb(app, options);
   }
 
-  openWeb(app) {
+  openWeb(app, options = {}) {
     this.manager.open({
+      appId: app.id,
       title: app.name,
       icon: app.icon,
       width: app.width,
@@ -294,7 +339,7 @@ export class Launcher {
         body.append(
           el("iframe", {
             class: "web-frame",
-            src: this.backend.appUrl(app),
+            src: options.run ? this.backend.terminalUrl(options.run) : this.backend.appUrl(app),
             title: app.name,
             allow: "clipboard-read; clipboard-write; fullscreen",
           }),
