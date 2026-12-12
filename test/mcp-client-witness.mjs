@@ -9,16 +9,17 @@ import { ResourceUpdatedNotificationSchema } from "@modelcontextprotocol/sdk/typ
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const port = Number(process.env.PORT ?? 8860);
-const desktopUrl = "http://127.0.0.1:" + port + "/";
+const hostedUrl = process.env.DESKTOP_URL ?? null;
+const desktopUrl = hostedUrl ?? "http://127.0.0.1:" + port + "/";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const require = createRequire(import.meta.url);
 
-const server = spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
+const server = hostedUrl ? { kill() {} } : spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
 const report = { checks: {}, notes: [] };
 const check = (name, value) => { report.checks[name] = value === true; };
 let client = null;
 try {
-  for (let i = 0; i < 50; i++) { if (await fetch(desktopUrl + "api/config").then((r) => r.ok, () => false)) break; await sleep(200); }
+  for (let i = 0; i < 50 && !hostedUrl; i++) { if (await fetch(desktopUrl + "api/config").then((r) => r.ok, () => false)) break; await sleep(200); }
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [path.join(root, "mcp", "desktop-mcp.mjs")],
@@ -76,7 +77,7 @@ try {
   await client.callTool({ name: "desktop_launch", arguments: { app: "trash" } });
   await sleep(900);
   const noticeList = JSON.parse((await client.callTool({ name: "desktop_list_apps", arguments: {} })).content[0].text);
-  check("appsListed", noticeList.length >= 20);
+  check("appsListed", ["cadcraft", "wordcraft", "thebird", "editor"].every((id) => noticeList.some((app) => app.id === id)));
   const notifications = await client.readResource({ uri: "desktop://notifications" });
   const noticeText = JSON.parse(notifications.contents[0].text).map((entry) => entry.text);
   check("notificationResourceUpdated", noticeText.some((text) => text.includes("Trash")) && updates.includes("desktop://notifications"));
@@ -87,7 +88,7 @@ try {
   }
   await sleep(500);
   check("closedEverything", JSON.parse((await client.callTool({ name: "desktop_list_windows", arguments: {} })).content[0].text).length === 0);
-  report.notes.push("terminal typing needs thebird's terminal (stage 4); the X terminal is launched but not typed into");
+  report.notes.push("terminal typing needs a terminal hook from thebird-almostnode (stage 4); not witnessed here");
 } catch (error) {
   report.error = String(error.message ?? error).slice(0, 400);
 } finally {

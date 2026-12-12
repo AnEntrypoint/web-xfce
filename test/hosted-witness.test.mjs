@@ -63,6 +63,7 @@ try {
     await sleep(15000);
     const text = await gmFrame.evaluate(() => document.body?.innerText ?? "").catch((error) => "frame error: " + error.message);
     results.gmNoFilesystemError = !text.includes("filesystem operation");
+    results.gmRanInTerminal = text.includes("thebird /workspace> gm") && /gm (exited|:)|gm is not configured|gm exited with status/.test(text);
     results.gmOutputSample = text.slice(0, 300);
   }
   results.noPageErrors = pageErrors.length === 0;
