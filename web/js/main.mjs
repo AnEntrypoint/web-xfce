@@ -25,6 +25,7 @@ const manager = new WindowManager(document.getElementById("surface"), {
 const craft = new CraftLoader({ thebirdUrl, templates: craftConfig ?? {} });
 const launcher = new Launcher({ manager, apps, live, thebirdUrl, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
+launcher.notify = (text) => shell.notify(text);
 new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft });
 craft.addEventListener("change", (event) => {
   const { type, app, status } = event.detail;

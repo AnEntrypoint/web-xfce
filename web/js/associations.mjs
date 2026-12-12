@@ -1,7 +1,7 @@
 export const extensionMap = (apps) => {
   const map = new Map();
   for (const app of apps) {
-    if (app.kind !== "craft") continue;
+    if (app.kind !== "craft" && app.kind !== "editor") continue;
     for (const extension of app.extensions ?? []) {
       if (!map.has(extension)) map.set(extension, app.id);
     }

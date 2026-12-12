@@ -1,11 +1,12 @@
 {
   "thebirdUrl": "https://anentrypoint.github.io/thebird",
   "craft": {
-    "status": "{thebird}/__thebird/craft/web",
-    "events": "{thebird}/__thebird/craft/web/events",
-    "switch": "{thebird}/__thebird/craft/web/{id}/switch",
+    "status": "{thebird}/__thebird/craft-web/manifest.json",
+    "events": "{thebird}/__thebird/events",
+    "switch": "{thebird}/__thebird/craft-web/{id}/switch",
     "releases": "https://api.github.com/repos/storytold/{id}/releases?per_page=30",
-    "asset": "{id}-web-{version}.zip"
+    "asset": "{thebird}/__thebird/craft-web/{id}/{file}",
+    "pagesStatus": "{thebird}/craft/manifest.json"
   },
   "apps": [
     {
@@ -222,6 +223,26 @@
       ],
       "width": 240,
       "height": 240
+    },
+    {
+      "id": "editor",
+      "name": "Text Editor",
+      "icon": "📝",
+      "kind": "editor",
+      "width": 640,
+      "height": 440,
+      "extensions": [
+        ".js",
+        ".mjs",
+        ".json",
+        ".css",
+        ".html",
+        ".sh",
+        ".log",
+        ".yaml",
+        ".yml",
+        ".ts"
+      ]
     }
   ]
 }

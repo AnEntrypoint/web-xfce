@@ -24,13 +24,13 @@ try {
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
 
-  await page.route(thebird + "/__thebird/craft/web", (route) => route.fulfill({ status: 200, headers: JSON_HEADERS, body: JSON.stringify({ version: 1, apps: [{ id: "wordcraft", version: "0.21.0", state: "ready", source: "cache", verified: true }] }) }));
-  await page.route(thebird + "/__thebird/craft/web/events", (route) => route.fulfill({
+  await page.route(thebird + "/__thebird/craft-web/manifest.json", (route) => route.fulfill({ status: 200, headers: JSON_HEADERS, body: JSON.stringify({ version: 1, apps: { wordcraft: { title: "WordCraft", version: "0.21.0", file: "wordcraft-web-0.21.0.zip" } } }) }));
+  await page.route(thebird + "/__thebird/events", (route) => route.fulfill({
     status: 200,
     headers: { "content-type": "text/event-stream", "access-control-allow-origin": "*" },
-    body: 'data: {"type":"progress","app":"wordcraft","version":"0.22.0","received":500,"total":1000,"speed":2048}\n\ndata: {"type":"update-ready","app":"wordcraft","version":"0.22.0"}\n\n',
+    body: 'data: {"type":"loaded","app":"wordcraft","version":"0.21.0","source":"cache"}\n\ndata: {"type":"progress","app":"wordcraft","version":"0.22.0","received":500,"total":1000,"speed":2048}\n\ndata: {"type":"update-ready","app":"wordcraft","version":"0.22.0"}\n\n',
   }));
-  await page.route(thebird + "/__thebird/craft/web/wordcraft/switch", async (route) => {
+  await page.route(thebird + "/__thebird/craft-web/wordcraft/switch", async (route) => {
     posts.push(route.request().method());
     await route.fulfill({ status: 200, headers: JSON_HEADERS, body: JSON.stringify({ version: "0.22.0" }) });
   });

@@ -45,11 +45,11 @@ const TOOLS = [
   { name: "desktop_restore", description: "Restore a maximized window and focus it.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
   { name: "desktop_move", description: "Move a window to x, y (desktop coordinates).", inputSchema: { type: "object", properties: { ...windowProp, x: { type: "integer" }, y: { type: "integer" } }, required: ["id", "x", "y"] } },
   { name: "desktop_resize", description: "Resize a window.", inputSchema: { type: "object", properties: { ...windowProp, width: { type: "integer" }, height: { type: "integer" } }, required: ["id", "width", "height"] } },
-  { name: "desktop_read_window", description: "Read a window's text (DOM windows) or report its frame source.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_click", description: "Click at desktop coordinates.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" } }, required: ["x", "y"] } },
-  { name: "desktop_type", description: "Type text into the focused element.", inputSchema: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } },
-  { name: "desktop_key", description: "Press a key or chord, e.g. Enter, Control+Alt+t.", inputSchema: { type: "object", properties: { key: { type: "string" } }, required: ["key"] } },
-  { name: "desktop_open_file", description: "Open a file in the desktop app for its type (craft apps today; the file manager arrives in stage 3).", inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } },
+  { name: "desktop_read_window", description: "A window's UI tree: roles, names, text, text field values and frame sources.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
+  { name: "desktop_click", description: "Click at desktop coordinates, or at coordinates inside a window when window is given.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, window: { type: "integer" } }, required: ["x", "y"] } },
+  { name: "desktop_type", description: "Type text into the focused element, or into a window when window is given (the window is focused first).", inputSchema: { type: "object", properties: { text: { type: "string" }, window: { type: "integer" } }, required: ["text"] } },
+  { name: "desktop_key", description: "Press a key or chord, e.g. Enter, Control+Alt+t; sent to a window when window is given.", inputSchema: { type: "object", properties: { key: { type: "string" }, window: { type: "integer" } }, required: ["key"] } },
+  { name: "desktop_open_file", description: "Open a file in the desktop app for its type: craft apps for their document types, the text editor for source and text files. content, when given, is the file's text (the workspace file system arrives with thebird in stage 4).", inputSchema: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path"] } },
 ];
 
 const RESOURCES = [
@@ -85,6 +85,11 @@ const watch = (uri) => {
   subscriptions.set(uri, timer);
 };
 
+const windowOrigin = async (id) => {
+  const box = await api("box", id);
+  return box ? { x: box.x, y: box.y } : null;
+};
+
 const callTool = async (name, args) => {
   if (name === "desktop_open") { await ensureSession(); return textContent("desktop open at " + DESKTOP_URL); }
   if (name === "desktop_screenshot") {
@@ -109,12 +114,31 @@ const callTool = async (name, args) => {
   if (name === "desktop_restore") return textContent({ ok: await api("restore", args.id) });
   if (name === "desktop_move") return textContent({ ok: await api("move", args.id, args.x, args.y) });
   if (name === "desktop_resize") return textContent({ ok: await api("resize", args.id, args.width, args.height) });
-  if (name === "desktop_read_window") return textContent(await api("read", args.id));
-  if (name === "desktop_click") { const { page } = await ensureSession(); await page.mouse.click(args.x, args.y); return textContent({ ok: true }); }
-  if (name === "desktop_type") { const { page } = await ensureSession(); await page.keyboard.type(args.text); return textContent({ ok: true }); }
-  if (name === "desktop_key") { const { page } = await ensureSession(); await page.keyboard.press(args.key); return textContent({ ok: true }); }
+  if (name === "desktop_read_window") {
+    const tree = await api("tree", args.id);
+    return tree ? textContent(tree) : failureContent("no window " + args.id);
+  }
+  if (name === "desktop_click") {
+    const { page } = await ensureSession();
+    const origin = args.window === undefined ? { x: 0, y: 0 } : await windowOrigin(args.window);
+    if (!origin) return failureContent("no window " + args.window);
+    await page.mouse.click(origin.x + args.x, origin.y + args.y);
+    return textContent({ ok: true, at: [origin.x + args.x, origin.y + args.y] });
+  }
+  if (name === "desktop_type") {
+    const { page } = await ensureSession();
+    if (args.window !== undefined) await api("focus", args.window);
+    await page.keyboard.type(args.text);
+    return textContent({ ok: true, typed: args.text.length });
+  }
+  if (name === "desktop_key") {
+    const { page } = await ensureSession();
+    if (args.window !== undefined) await api("focus", args.window);
+    await page.keyboard.press(args.key);
+    return textContent({ ok: true });
+  }
   if (name === "desktop_open_file") {
-    const app = await api("openFile", args.path);
+    const app = await api("openFile", args.path, args.content ?? "");
     return app ? textContent({ opened: args.path, app }) : failureContent("no desktop application opens " + args.path);
   }
   return failureContent("unknown tool " + name);

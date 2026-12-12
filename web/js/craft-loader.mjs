@@ -87,8 +87,11 @@ export class CraftLoader extends EventTarget {
       const body = await response.json();
       this.reachable = true;
       this.error = null;
-      for (const entry of body.apps ?? []) {
-        this.statuses.set(entry.id, { ...emptyStatus(entry.id), ...entry, state: entry.state ?? (entry.version ? "ready" : "idle") });
+      const entries = Array.isArray(body.apps) ? body.apps : Object.entries(body.apps ?? {}).map(([id, app]) => ({ id, available: app.version, title: app.title, file: app.file, size: app.size }));
+      for (const entry of entries) {
+        const current = this.status(entry.id);
+        const available = entry.available ?? entry.version ?? null;
+        this.statuses.set(entry.id, { ...current, ...entry, id: entry.id, available: current.version && available !== current.version ? available : current.available ?? available, state: current.state === "idle" && current.version ? "ready" : current.state });
       }
       this.emit("refresh");
       return true;
@@ -103,15 +106,17 @@ export class CraftLoader extends EventTarget {
   connect() {
     if (!this.EventSourceImpl || this.stream) return;
     this.stream = new this.EventSourceImpl(this.url(this.templates.events));
-    this.stream.onmessage = (message) => {
+    const handle = (message) => {
       let event;
       try {
         event = JSON.parse(message.data);
       } catch {
         return;
       }
-      this.apply(event);
+      if (event.type && event.app) this.apply(event);
     };
+    this.stream.onmessage = handle;
+    for (const type of ["progress", "verified", "loaded", "available", "update-ready", "switched", "error"]) this.stream.addEventListener(type, handle);
     this.stream.onerror = () => this.emit("unreachable", { message: "craft event stream closed" });
   }
 

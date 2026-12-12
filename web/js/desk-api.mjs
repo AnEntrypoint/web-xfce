@@ -1,3 +1,31 @@
+const ROLE_BY_TAG = { button: "button", textarea: "textbox", select: "combobox", a: "link", img: "image", iframe: "frame", h1: "heading", h2: "heading", h3: "heading", h4: "heading", h5: "heading", h6: "heading" };
+
+const roleOf = (node) => {
+  if (node.tagName === "INPUT") return node.type === "checkbox" ? "checkbox" : node.type === "button" ? "button" : "textbox";
+  return ROLE_BY_TAG[node.tagName.toLowerCase()] ?? (node.children.length ? "group" : "text");
+};
+
+const uiNodes = (node) => {
+  if (node.nodeType === Node.TEXT_NODE) {
+    const text = node.textContent.trim();
+    return text ? [{ role: "text", name: text }] : [];
+  }
+  if (node.nodeType !== Node.ELEMENT_NODE || node.hidden || node.tagName === "SCRIPT" || node.tagName === "STYLE") return [];
+  const role = roleOf(node);
+  const entry = { role };
+  const name = node.getAttribute("aria-label") ?? node.getAttribute("title") ?? "";
+  if (name) entry.name = name;
+  if (node.tagName === "TEXTAREA" || node.tagName === "INPUT") entry.value = node.value;
+  if (node.tagName === "IFRAME") entry.src = node.getAttribute("src") ?? "";
+  if (node.tagName === "IMG") entry.name = node.getAttribute("alt") ?? "";
+  const children = [...node.childNodes].flatMap((child) => uiNodes(child));
+  if (children.length && role !== "textbox") entry.children = children;
+  if (!children.length && role === "text" && !entry.name) return [];
+  if (role === "button" || role === "link" || role === "heading") entry.name = entry.name || node.textContent.trim().slice(0, 120);
+  if (role === "text") entry.name = node.textContent.trim().slice(0, 240);
+  return [entry];
+};
+
 export const installDeskApi = ({ manager, launcher, apps, shell, craft = null }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
@@ -75,8 +103,8 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null })
       launcher.open(appId);
       return true;
     },
-    openFile: (name) => {
-      const app = launcher.openFile(name);
+    openFile: (name, content = "") => {
+      const app = launcher.openFile(name, content);
       return app ? app.id : null;
     },
     craft: () => (craft ? craft.all() : []),
@@ -94,6 +122,22 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null })
       const frame = win.body.querySelector("iframe");
       if (frame) return { kind: "frame", src: frame.getAttribute("src") ?? "", text: null };
       return { kind: "dom", src: null, text: win.body.innerText };
+    },
+    tree: (id) => {
+      const win = find(id);
+      if (!win) return null;
+      return { id, title: win.title, role: "window", children: [...win.el.children].flatMap((child) => uiNodes(child)) };
+    },
+    box: (id) => {
+      const win = find(id);
+      if (!win) return null;
+      const rect = win.el.getBoundingClientRect();
+      return { x: rect.x, y: rect.y, width: rect.width, height: rect.height };
+    },
+    editorText: (id) => {
+      const win = find(id);
+      const area = win?.body.querySelector("textarea");
+      return area ? area.value : null;
     },
   };
   return window.webxfce;

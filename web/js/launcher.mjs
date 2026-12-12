@@ -14,11 +14,26 @@ export class Launcher {
     this.craft = craft;
   }
 
-  openFile(name) {
+  openFile(name, content = "") {
     const app = appForFile(name, this.apps);
     if (!app) return null;
-    this.open(app.id, { file: name });
+    this.open(app.id, { file: name, content });
     return app;
+  }
+
+  openEditor(app, { file = "", content = "" } = {}) {
+    this.manager.open({
+      title: file || app.name,
+      icon: app.icon,
+      width: app.width,
+      height: app.height,
+      render: (body) => {
+        const area = el("textarea", { class: "editor", "aria-label": "Editor", spellcheck: "false" });
+        area.value = content;
+        body.append(area);
+        area.focus();
+      },
+    });
   }
 
   openCraft(app, { file } = {}) {
@@ -51,6 +66,10 @@ export class Launcher {
   }
 
   announce(text) {
+    if (this.notify) {
+      this.notify(text);
+      return;
+    }
     const toasts = document.getElementById("toasts");
     if (!toasts) return;
     const toast = el("div", { class: "toast", text });
@@ -66,6 +85,7 @@ export class Launcher {
     const app = this.find(id);
     if (!app) return;
     if (app.kind === "craft") this.openCraft(app, options);
+    else if (app.kind === "editor") this.openEditor(app, options);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else if (app.kind === "x") this.openX(app);
     else if (app.kind === "edge") this.openEdge(app);
