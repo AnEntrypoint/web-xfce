@@ -10,6 +10,7 @@ import { installDeskApi } from "./desk-api.mjs";
 import { installKeyboard } from "./keyboard.mjs";
 import { CraftLoader } from "./craft-loader.mjs";
 import { createBackend } from "./backend.mjs";
+import { Vfs } from "./vfs.mjs";
 import { installBackendBridge } from "./backend-bridge.mjs";
 
 const { apps, live, backend: backendConfig } = await loadConfig();
@@ -33,6 +34,7 @@ const craft = new CraftLoader({ backend });
 const launcher = new Launcher({ manager, apps, live, backend, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
 launcher.notify = (text) => shell.notify(text);
+launcher.vfs = new Vfs();
 new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft });
 craft.addEventListener("change", (event) => {
   const { type, app, status } = event.detail;

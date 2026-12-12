@@ -63,6 +63,14 @@ export class Shell {
       this.openApplicationsMenu(this.applicationsButton);
       return { ok: true, app: "menu" };
     }
+    if (command === "thunar" || command.startsWith("exo-open --launch FileManager")) {
+      this.launcher.open("filemanager");
+      return { ok: true, app: "filemanager" };
+    }
+    if (command === "xfce4-taskmanager") {
+      this.launcher.open("taskmanager");
+      return { ok: true, app: "taskmanager" };
+    }
     if (command.startsWith("xfce4-appfinder")) {
       this.launcher.open("appfinder");
       return { ok: true, app: "appfinder" };

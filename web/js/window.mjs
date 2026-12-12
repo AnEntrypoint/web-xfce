@@ -87,8 +87,50 @@ export class AppWindow {
   }
 
   moveToWorkspace(index) {
+    if (index < 0 || index >= this.manager.workspaceCount) return false;
     this.workspace = index;
     this.manager.changed();
+    return true;
+  }
+
+  toggleFullscreen() {
+    const area = this.manager.area();
+    if (this.fullscreenActive) {
+      this.rect = this.beforeFullscreen;
+      this.fullscreenActive = false;
+      this.el.classList.remove("fullscreen");
+    } else {
+      this.beforeFullscreen = { ...this.rect };
+      this.rect = { x: 0, y: 0, width: area.width, height: area.height };
+      this.fullscreenActive = true;
+      this.el.classList.add("fullscreen");
+    }
+    this.applyRect();
+    this.manager.changed();
+  }
+
+  toggleAbove() {
+    this.above = !this.above;
+    this.manager.focus(this);
+  }
+
+  toggleSticky() {
+    this.sticky = !this.sticky;
+    this.manager.changed();
+  }
+
+  tile(position) {
+    const { width, height } = this.manager.area();
+    const halfW = width / 2;
+    const halfH = height / 2;
+    const targets = { left: [0, 0, halfW, height], right: [halfW, 0, halfW, height], up: [0, 0, width, halfH], down: [0, halfH, width, halfH], up_left: [0, 0, halfW, halfH], up_right: [halfW, 0, halfW, halfH], down_left: [0, halfH, halfW, halfH], down_right: [halfW, halfH, halfW, halfH] };
+    const target = targets[position];
+    if (!target) return false;
+    if (this.maximized) this.toggleMaximize();
+    this.rect = { x: Math.round(target[0]), y: Math.round(target[1]), width: Math.round(target[2]), height: Math.round(target[3]) };
+    this.applyRect();
+    this.manager.changed();
+    return true;
   }
 
   applyRect() {

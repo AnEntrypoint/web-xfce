@@ -35,6 +35,15 @@ export const keyName = (event) => {
   return null;
 };
 
+const NUMPAD_ALIAS = { 1: "KP_End", 2: "KP_Down", 3: "KP_Next", 4: "KP_Left", 6: "KP_Right", 7: "KP_Home", 8: "KP_Up", 9: "KP_Page_Up" };
+
+export const keyNames = (event) => {
+  const digit = /^Numpad(\d)$/.exec(event.code ?? "");
+  if (digit) return ["KP_" + digit[1], ...(NUMPAD_ALIAS[digit[1]] ? [NUMPAD_ALIAS[digit[1]]] : [])];
+  const name = keyName(event);
+  return name ? [name] : [];
+};
+
 const sameMods = (chord, event) => {
   const pressed = new Set();
   if (event.ctrlKey) pressed.add("Primary");
@@ -73,6 +82,23 @@ export const installKeyboard = ({ settings, manager, shell }) => {
     left_workspace_key: () => manager.switchWorkspace(manager.currentWorkspace - 1),
     right_workspace_key: () => manager.switchWorkspace(manager.currentWorkspace + 1),
     popup_menu_key: () => manager.active?.openMenu(manager.active.head),
+    add_workspace_key: () => manager.addWorkspace(),
+    del_workspace_key: () => manager.removeWorkspace(),
+    fullscreen_key: () => manager.active?.toggleFullscreen(),
+    above_key: () => manager.active?.toggleAbove(),
+    stick_window_key: () => manager.active?.toggleSticky(),
+    raise_window_key: () => manager.active && manager.raise(manager.active),
+    lower_window_key: () => manager.active && manager.lower(manager.active),
+    move_window_next_workspace_key: () => manager.active?.moveToWorkspace(manager.active.workspace + 1),
+    move_window_prev_workspace_key: () => manager.active?.moveToWorkspace(manager.active.workspace - 1),
+    switch_window_key: () => manager.cycle(false),
+  };
+  const dynamicAction = (value) => {
+    const moveTo = /^move_window_workspace_(\d+)_key$/.exec(value);
+    if (moveTo) return () => manager.active?.moveToWorkspace(Number(moveTo[1]) - 1);
+    const tile = /^tile_(.+)_key$/.exec(value);
+    if (tile) return () => manager.active?.tile(tile[1]);
+    return null;
   };
   const commandAction = (value) => {
     const command = String(value);
@@ -83,16 +109,16 @@ export const installKeyboard = ({ settings, manager, shell }) => {
   };
   const handle = (event) => {
     if (event.target.closest?.(".window-body iframe")) return false;
-    const name = keyName(event);
-    if (!name) return false;
+    const names = keyNames(event).map((candidate) => candidate.toLowerCase());
+    if (!names.length) return false;
     for (const binding of bindings) {
-      if (binding.parsed.key.toLowerCase() !== name.toLowerCase()) continue;
+      if (!names.includes(binding.parsed.key.toLowerCase())) continue;
       if (!sameMods(binding.parsed, event)) continue;
       const workspace = WORKSPACE.exec(binding.value);
       let run = null;
       if (binding.group === "xfwm4") {
         if (workspace) run = () => manager.switchWorkspace(Number(workspace[1]) - 1);
-        else run = xfwmActions[binding.value] ?? null;
+        else run = xfwmActions[binding.value] ?? dynamicAction(binding.value);
       } else {
         run = commandAction(binding.value);
       }

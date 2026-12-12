@@ -47,6 +47,56 @@ try {
   await sleep(300);
   results.clickLaunchesFromFinder = (await page.evaluate(() => document.querySelectorAll(".editor").length)) === 1;
 
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
+  await sleep(200);
+
+  await page.evaluate(() => window.webxfce.launch("editor"));
+  await sleep(200);
+  await page.evaluate(() => { document.activeElement?.blur?.(); });
+  await page.keyboard.press("Control+Shift+Escape");
+  await sleep(300);
+  const rowsBefore = await page.evaluate(() => [...document.querySelectorAll(".taskman-row .taskman-title")].map((node) => node.textContent));
+  results.taskManagerListsWindows = rowsBefore.includes("Text Editor");
+  await page.locator(".taskman-row", { hasText: "Text Editor" }).locator(".taskman-end").click();
+  await sleep(300);
+  results.endTaskClosesWindow = !(await titles()).includes("Text Editor") && (await titles()).includes("Task Manager");
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
+  await sleep(200);
+
+  await page.locator('.desk-icon[data-app="home"]').dblclick();
+  await sleep(300);
+  results.homeIconOpensFileManager = (await titles()).includes("File Manager");
+  await page.locator(".fm-place", { hasText: "Documents" }).click();
+  await page.locator(".fm-new-file").click();
+  await page.keyboard.press("Control+a");
+  await page.keyboard.type("notes.js");
+  await page.keyboard.press("Enter");
+  await sleep(200);
+  results.newFileAppears = (await page.locator('.fm-item[data-name="notes.js"]').count()) === 1;
+  await page.locator('.fm-item[data-name="notes.js"]').dblclick();
+  await sleep(300);
+  results.fileOpensInEditor = (await titles()).includes("notes.js");
+  await page.locator(".editor").click();
+  await page.keyboard.type("const answer = 42;");
+  await page.keyboard.press("Control+s");
+  await sleep(200);
+  await page.evaluate(() => window.webxfce.windows().filter((w) => w.title === "notes.js").forEach((w) => window.webxfce.close(w.id)));
+  await page.locator('.fm-item[data-name="notes.js"]').dblclick();
+  await sleep(300);
+  results.savedContentPersists = (await page.locator(".editor").inputValue()) === "const answer = 42;";
+  await page.evaluate(() => window.webxfce.windows().filter((w) => w.title === "notes.js").forEach((w) => window.webxfce.close(w.id)));
+  await sleep(150);
+  await page.locator(".fm-new-folder").click();
+  await page.keyboard.press("Enter");
+  await sleep(200);
+  results.newFolderCreated = (await page.locator('.fm-dir[data-name="New Folder"]').count()) === 1;
+  await page.locator('.fm-item[data-name="notes.js"]').click();
+  await page.locator(".fm-delete").click();
+  await sleep(150);
+  results.trashRemovesFromFolder = (await page.locator('.fm-item[data-name="notes.js"]').count()) === 0;
+  await page.locator(".fm-place", { hasText: "Trash" }).click();
+  results.trashHoldsDeletedFile = (await page.locator('.fm-item[data-name="notes.js"]').count()) === 1;
+
   results.noPageErrors = pageErrors.length === 0;
 } catch (error) {
   results.error = String(error.message ?? error).slice(0, 300);

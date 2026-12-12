@@ -150,3 +150,23 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .finder-item:hover, .finder-item:focus { background: var(--accent); color: #fff; }
 .finder-cats { color: #777; font-size: 11px; }
 .finder-item:hover .finder-cats, .finder-item:focus .finder-cats { color: #e6eefa; }
+
+.window.fullscreen .window-head { display: none; }
+.window.fullscreen { border-radius: 0; }
+.taskman-list { overflow: auto; height: 100%; }
+.taskman-row { display: grid; grid-template-columns: 1fr 120px 90px 90px; gap: 8px; align-items: center; padding: 6px 12px; border-bottom: 1px solid #e0e2e6; }
+.taskman-end { padding: 2px 8px; font: inherit; cursor: pointer; }
+.fm-toolbar { display: flex; gap: 6px; align-items: center; padding: 6px 8px; border-bottom: 1px solid #d0d3d8; background: #f1f2f4; }
+.fm-toolbar button { padding: 3px 8px; font: inherit; cursor: pointer; }
+.fm-path { flex: 1; padding: 3px 8px; border: 1px solid #c4c8ce; background: #fff; border-radius: 3px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fm-main { display: flex; height: calc(100% - 66px); }
+.fm-sidebar { width: 150px; padding: 6px; border-right: 1px solid #d0d3d8; background: #f6f7f8; overflow: auto; }
+.fm-place { display: block; width: 100%; padding: 5px 8px; border: 0; border-radius: 4px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.fm-place:hover { background: #dfe6f0; }
+.fm-list { flex: 1; overflow: auto; padding: 6px; display: grid; grid-template-columns: repeat(auto-fill, 96px); grid-auto-rows: 84px; gap: 6px; align-content: start; }
+.fm-item { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px; border: 1px solid transparent; border-radius: 4px; background: none; font: inherit; cursor: default; }
+.fm-item.selected { background: rgba(79, 143, 214, 0.35); border-color: #7fb0e6; }
+.fm-glyph { font-size: 28px; }
+.fm-name { font-size: 12px; overflow-wrap: anywhere; text-align: center; }
+.fm-new { grid-column: 1 / -1; padding: 4px 8px; font: inherit; }
+.fm-status { height: 24px; padding: 3px 10px; font-size: 12px; border-top: 1px solid #d0d3d8; background: #f1f2f4; }

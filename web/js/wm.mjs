@@ -49,7 +49,7 @@ export class WindowManager extends EventTarget {
     if (win.workspace !== this.currentWorkspace) this.currentWorkspace = win.workspace;
     if (win.minimized) win.minimized = false;
     this.windows.forEach((other) => other.el.classList.toggle("active", other === win));
-    win.el.style.zIndex = String(++this.topZ);
+    win.el.style.zIndex = String(++this.topZ + (win.above ? 1000000 : 0));
     this.active = win;
     this.changed();
   }
@@ -64,7 +64,7 @@ export class WindowManager extends EventTarget {
   }
 
   visibleWindows() {
-    return this.windows.filter((win) => win.workspace === this.currentWorkspace && !win.minimized);
+    return this.windows.filter((win) => (win.sticky || win.workspace === this.currentWorkspace) && !win.minimized);
   }
 
   cycle(reverse = false) {
@@ -75,6 +75,33 @@ export class WindowManager extends EventTarget {
     if (!this.wrapCycle && (target < 0 || target >= list.length)) return false;
     this.focus(list[(target + list.length) % list.length]);
     return true;
+  }
+
+  addWorkspace() {
+    this.workspaceNames.push("Workspace " + (this.workspaceNames.length + 1));
+    this.changed();
+    return true;
+  }
+
+  removeWorkspace() {
+    if (this.workspaceNames.length <= 1) return false;
+    const last = this.workspaceNames.length - 1;
+    for (const win of this.windows) if (win.workspace === last) win.workspace = last - 1;
+    this.workspaceNames.pop();
+    if (this.currentWorkspace > last - 1) this.currentWorkspace = last - 1;
+    this.changed();
+    return true;
+  }
+
+  raise(win) {
+    win.el.style.zIndex = String(++this.topZ + (win.above ? 1000000 : 0));
+    this.changed();
+  }
+
+  lower(win) {
+    this.bottomZ = (this.bottomZ ?? 9) - 1;
+    win.el.style.zIndex = String(this.bottomZ);
+    this.changed();
   }
 
   showDesktop() {
@@ -93,7 +120,7 @@ export class WindowManager extends EventTarget {
 
   renderVisibility() {
     for (const win of this.windows) {
-      win.el.hidden = win.minimized || win.workspace !== this.currentWorkspace;
+      win.el.hidden = win.minimized || !(win.sticky || win.workspace === this.currentWorkspace);
     }
   }
 

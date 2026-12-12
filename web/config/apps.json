@@ -250,22 +250,25 @@
       "id": "home",
       "name": "Home",
       "icon": "🏠",
-      "kind": "unavailable",
-      "desktop": "~"
+      "kind": "filemanager",
+      "desktop": "~",
+      "path": "/home/user"
     },
     {
       "id": "filesystem",
       "name": "File System",
       "icon": "🖴",
-      "kind": "unavailable",
-      "desktop": "/"
+      "kind": "filemanager",
+      "desktop": "/",
+      "path": "/"
     },
     {
       "id": "trash",
       "name": "Trash",
       "icon": "🗑",
-      "kind": "unavailable",
-      "desktop": "trash:///"
+      "kind": "filemanager",
+      "desktop": "trash:///",
+      "path": "/.trash"
     },
     {
       "id": "thebird",
@@ -307,6 +310,27 @@
       "hidden": true,
       "width": 580,
       "height": 422,
+      "categories": [
+        "System"
+      ]
+    },
+    {
+      "id": "filemanager",
+      "name": "File Manager",
+      "icon": "📁",
+      "kind": "filemanager",
+      "hidden": true,
+      "path": "/home/user",
+      "categories": [
+        "System"
+      ]
+    },
+    {
+      "id": "taskmanager",
+      "name": "Task Manager",
+      "icon": "📊",
+      "kind": "taskmanager",
+      "hidden": true,
       "categories": [
         "System"
       ]

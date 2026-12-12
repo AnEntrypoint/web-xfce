@@ -2,6 +2,7 @@ import { el } from "./dom.mjs";
 import { openPopup } from "./popup.mjs";
 import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
+import { HOME, TRASH, joinPath, parentOf } from "./vfs.mjs";
 
 export class Launcher {
   constructor({ manager, apps, live, backend, craft = null }) {
@@ -12,10 +13,10 @@ export class Launcher {
     this.craft = craft;
   }
 
-  openFile(name, content = "") {
+  openFile(name, content = "", path = null) {
     const app = appForFile(name, this.apps);
     if (!app) return null;
-    this.open(app.id, { file: name, content });
+    this.open(app.id, { file: name, content, path });
     return app;
   }
 
@@ -66,7 +67,7 @@ export class Launcher {
     input.focus();
   }
 
-  openEditor(app, { file = "", content = "" } = {}) {
+  openEditor(app, { file = "", content = "", path = null } = {}) {
     this.manager.open({
       title: file || app.name,
       icon: app.icon,
@@ -75,10 +76,128 @@ export class Launcher {
       render: (body) => {
         const area = el("textarea", { class: "editor", "aria-label": "Editor", spellcheck: "false" });
         area.value = content;
+        area.addEventListener("keydown", (event) => {
+          if (!(event.ctrlKey && event.key.toLowerCase() === "s")) return;
+          event.preventDefault();
+          if (path && this.vfs) {
+            this.vfs.write(path, area.value);
+            this.announce("Saved " + path);
+          } else {
+            this.announce("This document has no file to save to");
+          }
+        });
         body.append(area);
         area.focus();
       },
     });
+  }
+
+  openTaskManager(app) {
+    const table = el("div", { class: "taskman-list" });
+    let shown = "";
+    const paint = () => {
+      const current = this.manager.windows.filter((candidate) => candidate !== win);
+      const signature = JSON.stringify(current.map((candidate) => [candidate.id, candidate.title, candidate.workspace, candidate.minimized]));
+      if (signature === shown) return;
+      shown = signature;
+      table.replaceChildren(
+        ...current
+          .map((candidate) =>
+            el("div", { class: "taskman-row", "data-window": String(candidate.id) },
+              el("span", { class: "taskman-title", text: candidate.title }),
+              el("span", { class: "taskman-workspace", text: this.manager.workspaceNames[candidate.workspace] ?? "" }),
+              el("span", { class: "taskman-state", text: candidate.minimized ? "minimized" : "running" }),
+              el("button", { class: "taskman-end", text: "End Task", on: { click: () => candidate.close() } }),
+            ),
+          ),
+      );
+    };
+    const win = this.manager.open({ title: app.name, icon: app.icon, width: 560, height: 340, render: (body) => body.append(table) });
+    const listener = () => {
+      if (!table.isConnected) {
+        this.manager.removeEventListener("change", listener);
+        return;
+      }
+      paint();
+    };
+    this.manager.addEventListener("change", listener);
+    paint();
+  }
+
+  openFileManager(app) {
+    const vfs = this.vfs;
+    let cwd = app.path ?? HOME;
+    let selected = null;
+    const pathBar = el("div", { class: "fm-path", "aria-label": "Location" });
+    const list = el("div", { class: "fm-list" });
+    const sidebar = el("div", { class: "fm-sidebar" });
+    const status = el("div", { class: "fm-status" });
+    const go = (path) => {
+      cwd = path;
+      selected = null;
+      paint();
+    };
+    const openEntry = (entry) => {
+      if (entry.type === "dir") return go(entry.path);
+      const content = vfs.read(entry.path) ?? "";
+      if (!this.openFile(entry.name, content, entry.path)) {
+        const editor = this.apps.find((candidate) => candidate.kind === "editor");
+        if (editor) this.openEditor(editor, { file: entry.name, content, path: entry.path });
+      }
+    };
+    const create = (kind) => {
+      const input = el("input", { class: "fm-new", type: "text", "aria-label": kind === "dir" ? "New folder name" : "New file name", value: kind === "dir" ? vfs.uniqueName(cwd, "New Folder") : vfs.uniqueName(cwd, "New File.json") });
+      const commit = () => {
+        const name = input.value.trim();
+        if (!name) return paint();
+        try {
+          if (kind === "dir") vfs.mkdir(joinPath(cwd, name));
+          else vfs.write(joinPath(cwd, name), "");
+        } catch (error) {
+          this.announce(error.message);
+        }
+        paint();
+      };
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Enter") commit();
+        if (event.key === "Escape") paint();
+      });
+      list.prepend(input);
+      input.focus();
+      input.select();
+    };
+    const toolbar = el("div", { class: "fm-toolbar" },
+      el("button", { class: "fm-up", title: "Open Parent", text: "↑", on: { click: () => go(parentOf(cwd)) } }),
+      el("button", { class: "fm-home", title: "Home", text: "⌂", on: { click: () => go(HOME) } }),
+      el("button", { class: "fm-new-folder", title: "New Folder", text: "New Folder", on: { click: () => create("dir") } }),
+      el("button", { class: "fm-new-file", title: "New File", text: "New File", on: { click: () => create("file") } }),
+      el("button", { class: "fm-delete", title: "Move to Trash", text: "Move to Trash", on: { click: () => { if (selected && vfs.trash(selected)) { selected = null; paint(); } } } }),
+      pathBar,
+    );
+    const places = [["Home", HOME], ["Documents", HOME + "/Documents"], ["Music", HOME + "/Music"], ["Pictures", HOME + "/Pictures"], ["Videos", HOME + "/Videos"], ["Downloads", HOME + "/Downloads"], ["Trash", TRASH], ["File System", "/"]];
+    sidebar.append(...places.map(([label, target]) => el("button", { class: "fm-place", "data-path": target, text: label, on: { click: () => go(target) } })));
+    const paint = () => {
+      pathBar.textContent = cwd;
+      const entries = vfs.list(cwd);
+      list.replaceChildren(
+        ...entries.map((entry) =>
+          el("button", {
+            class: "fm-item" + (entry.type === "dir" ? " fm-dir" : "") + (entry.path === selected ? " selected" : ""),
+            "data-name": entry.name,
+            on: { click: () => { selected = entry.path; list.querySelectorAll(".fm-item").forEach((node) => node.classList.toggle("selected", node.dataset.name === entry.name)); }, dblclick: () => openEntry(entry) },
+          }, el("span", { class: "fm-glyph", text: entry.type === "dir" ? "📁" : "📄" }), el("span", { class: "fm-name", text: entry.name })),
+        ),
+      );
+      status.textContent = entries.length + " items";
+    };
+    this.manager.open({
+      title: "File Manager",
+      icon: app.icon ?? "📁",
+      width: 720,
+      height: 460,
+      render: (body) => body.append(toolbar, el("div", { class: "fm-main" }, sidebar, list), status),
+    });
+    paint();
   }
 
   openCraft(app, { file } = {}) {
@@ -157,6 +276,8 @@ export class Launcher {
     if (app.kind === "craft") this.openCraft(app, options);
     else if (app.kind === "editor") this.openEditor(app, options);
     else if (app.kind === "finder") this.openFinder(app);
+    else if (app.kind === "taskmanager") this.openTaskManager(app);
+    else if (app.kind === "filemanager") this.openFileManager(app);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else this.openWeb(app);
   }
