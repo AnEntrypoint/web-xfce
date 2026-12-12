@@ -22,9 +22,12 @@ export class Shell {
     this.launcher = launcher;
     this.toasts = toasts;
     this.applicationsButton = null;
+    this.log = [];
   }
 
   notify(text, action = null, timeout = 4000) {
+    this.log.push({ text, action: action?.label ?? null, at: new Date().toISOString() });
+    if (this.log.length > 50) this.log.shift();
     const note = el("div", { class: "toast", text });
     if (action) {
       note.append(

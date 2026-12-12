@@ -49,17 +49,21 @@ const TOOLS = [
   { name: "desktop_click", description: "Click at desktop coordinates.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" } }, required: ["x", "y"] } },
   { name: "desktop_type", description: "Type text into the focused element.", inputSchema: { type: "object", properties: { text: { type: "string" } }, required: ["text"] } },
   { name: "desktop_key", description: "Press a key or chord, e.g. Enter, Control+Alt+t.", inputSchema: { type: "object", properties: { key: { type: "string" } }, required: ["key"] } },
-  { name: "desktop_open_file", description: "Open a file in a desktop window (needs the file manager, stage 3).", inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } },
+  { name: "desktop_open_file", description: "Open a file in the desktop app for its type (craft apps today; the file manager arrives in stage 3).", inputSchema: { type: "object", properties: { path: { type: "string" } }, required: ["path"] } },
 ];
 
 const RESOURCES = [
   { uri: "desktop://windows", name: "windows", description: "Open windows", mimeType: "application/json" },
   { uri: "desktop://apps", name: "apps", description: "Launcher registry", mimeType: "application/json" },
+  { uri: "desktop://notifications", name: "notifications", description: "Notifications shown on the desktop, including craft loader events", mimeType: "application/json" },
+  { uri: "desktop://craft", name: "craft", description: "Artcraft apps: version in use, version offered, download state", mimeType: "application/json" },
 ];
 
 const readResource = async (uri) => {
   if (uri === "desktop://windows") return api("windows");
   if (uri === "desktop://apps") return api("apps");
+  if (uri === "desktop://notifications") return api("notifications");
+  if (uri === "desktop://craft") return api("craft");
   throw new Error("unknown resource " + uri);
 };
 
@@ -109,7 +113,10 @@ const callTool = async (name, args) => {
   if (name === "desktop_click") { const { page } = await ensureSession(); await page.mouse.click(args.x, args.y); return textContent({ ok: true }); }
   if (name === "desktop_type") { const { page } = await ensureSession(); await page.keyboard.type(args.text); return textContent({ ok: true }); }
   if (name === "desktop_key") { const { page } = await ensureSession(); await page.keyboard.press(args.key); return textContent({ ok: true }); }
-  if (name === "desktop_open_file") return failureContent("desktop_open_file needs the file manager (stage 3); not available yet");
+  if (name === "desktop_open_file") {
+    const app = await api("openFile", args.path);
+    return app ? textContent({ opened: args.path, app }) : failureContent("no desktop application opens " + args.path);
+  }
   return failureContent("unknown tool " + name);
 };
 

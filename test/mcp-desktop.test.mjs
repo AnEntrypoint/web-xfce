@@ -88,15 +88,23 @@ try {
   checks.resourceUpdateSeen = notes.some((n) => n.method === "notifications/resources/updated" && n.params.uri === "desktop://windows");
   const read = textOf(await tool("desktop_read_window", { id: clockId }));
   checks.readKind = read.kind;
-  const file = await tool("desktop_open_file", { path: "/workspace/notes.txt" });
+  const file = await tool("desktop_open_file", { path: "/workspace/photo.jpg" });
   checks.openFileIsError = file.isError === true;
+  const doc = await tool("desktop_open_file", { path: "/workspace/report.docx" });
+  checks.openFileOpensWordcraft = doc.isError !== true && String(doc.content?.[0]?.text ?? "").includes("wordcraft");
+  const notices = await rpc("resources/read", { uri: "desktop://notifications" });
+  checks.notificationsReadable = Array.isArray(JSON.parse(notices.result?.contents?.[0]?.text ?? "null"));
+  const craftRes = await rpc("resources/read", { uri: "desktop://craft" });
+  checks.craftResourceReadable = Array.isArray(JSON.parse(craftRes.result?.contents?.[0]?.text ?? "null"));
   for (const win of [clockId, launched2.windows[0]?.id]) if (win !== undefined) await tool("desktop_close", { id: win });
+  const listedNow = textOf(await tool("desktop_list_windows"));
+  for (const open of typeof listedNow === "string" ? JSON.parse(listedNow) : listedNow) await tool("desktop_close", { id: open.id });
   await sleep(1000);
   checks.windowsAfterClose = textOf(await tool("desktop_list_windows")).length;
 } catch (error) {
   checks.error = String(error.message ?? error).slice(0, 300);
 }
-const ok = checks.serverName === "web-xfce-desktop" && checks.toolCount >= 16 && checks.hasCore && checks.screenshotType === "image/png" && checks.screenshotBytes > 5000 && checks.appCount >= 4 && checks.subscribed && checks.launchedTitle === "Clock (X)" && JSON.stringify(checks.movedTo) === "[200,150]" && JSON.stringify(checks.resizedTo) === "[420,300]" && checks.resourceUpdateSeen && checks.openFileIsError && checks.windowsAfterClose === 0 && !checks.error;
+const ok = checks.serverName === "web-xfce-desktop" && checks.toolCount >= 16 && checks.hasCore && checks.screenshotType === "image/png" && checks.screenshotBytes > 5000 && checks.appCount >= 4 && checks.subscribed && checks.launchedTitle === "Clock (X)" && JSON.stringify(checks.movedTo) === "[200,150]" && JSON.stringify(checks.resizedTo) === "[420,300]" && checks.resourceUpdateSeen && checks.openFileIsError && checks.openFileOpensWordcraft && checks.notificationsReadable && checks.craftResourceReadable && checks.windowsAfterClose === 0 && !checks.error;
 console.log(JSON.stringify({ ...checks, ok }, null, 2));
 mcp.kill("SIGTERM");
 web.kill("SIGTERM");
