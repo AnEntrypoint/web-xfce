@@ -22,12 +22,16 @@ export class Desktop {
     });
   }
 
+  visible() {
+    return this.apps.filter((app) => !app.hidden);
+  }
+
   cells() {
     const placed = new Map();
     for (const entry of this.layout) placed.set(entry.id, { row: entry.row, col: entry.col });
     const taken = new Set([...placed.values()].map((cell) => cell.row + "," + cell.col));
     let next = 0;
-    for (const app of this.apps) {
+    for (const app of this.visible()) {
       if (app.desktop && placed.has(app.desktop)) continue;
       while (taken.has(Math.floor(next / 8) + "," + (next % 8))) next += 1;
       placed.set(app.id, { row: Math.floor(next / 8), col: next % 8 });
@@ -40,7 +44,7 @@ export class Desktop {
   renderIcons() {
     const cells = this.cells();
     this.iconsElement.replaceChildren(
-      ...this.apps.map((app) => {
+      ...this.visible().map((app) => {
         const cell = cells.get(app.desktop ? app.desktop : app.id) ?? cells.get(app.id);
         return el(
           "button",

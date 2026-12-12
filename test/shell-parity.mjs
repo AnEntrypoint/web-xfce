@@ -76,7 +76,7 @@ try {
   const firstId = wins[0].id;
   await page.evaluate((id) => window.webxfce.focus(id), firstId);
   const z0 = await page.evaluate((id) => Number(window.webxfce.windows().find((w) => w.id === id) ? document.querySelectorAll(".window")[0].style.zIndex : 0), firstId);
-  await page.locator(".window").nth(1).locator(".window-head .window-icon").click();
+  await page.locator(".window").nth(1).locator(".window-head .window-title").click();
   await sleep(150);
   const focusedAfter = await page.evaluate(() => window.webxfce.windows().filter((w) => w.focused).map((w) => w.id));
   check([W + "general/click_to_focus"], "click to focus", focusedAfter.length === 1 && focusedAfter[0] === wins[1].id);

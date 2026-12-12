@@ -35,7 +35,12 @@
         ".dxf",
         ".dwg"
       ],
-      "desktop": "~/Desktop/ai.storyteller.cadcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.cadcraft.desktop",
+      "categories": [
+        "Graphics",
+        "Engineering",
+        "VectorGraphics"
+      ]
     },
     {
       "id": "deckcraft",
@@ -48,7 +53,11 @@
         ".pptx",
         ".odp"
       ],
-      "desktop": "~/Desktop/ai.storyteller.deckcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.deckcraft.desktop",
+      "categories": [
+        "Office",
+        "Presentation"
+      ]
     },
     {
       "id": "designcraft",
@@ -57,7 +66,11 @@
       "kind": "craft",
       "url": "{backend}/sites/designcraft/",
       "extensions": [],
-      "desktop": "~/Desktop/ai.storyteller.designcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.designcraft.desktop",
+      "categories": [
+        "Graphics",
+        "Publishing"
+      ]
     },
     {
       "id": "effectcraft",
@@ -66,7 +79,13 @@
       "kind": "craft",
       "url": "{backend}/sites/effectcraft/",
       "extensions": [],
-      "desktop": "~/Desktop/ai.storyteller.effectcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.effectcraft.desktop",
+      "categories": [
+        "AudioVideo",
+        "Video",
+        "Graphics",
+        "2DGraphics"
+      ]
     },
     {
       "id": "figcraft",
@@ -75,7 +94,13 @@
       "kind": "craft",
       "url": "{backend}/sites/figcraft/",
       "extensions": [],
-      "desktop": "~/Desktop/ai.storyteller.figcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.figcraft.desktop",
+      "categories": [
+        "Graphics",
+        "2DGraphics",
+        "VectorGraphics",
+        "X-Design"
+      ]
     },
     {
       "id": "filmcraft",
@@ -88,7 +113,12 @@
         ".mov",
         ".mkv"
       ],
-      "desktop": "~/Desktop/ai.storyteller.filmcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.filmcraft.desktop",
+      "categories": [
+        "AudioVideo",
+        "Video",
+        "AudioVideoEditing"
+      ]
     },
     {
       "id": "gridcraft",
@@ -104,7 +134,11 @@
         ".tsv",
         ".ods"
       ],
-      "desktop": "~/Desktop/ai.storyteller.gridcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.gridcraft.desktop",
+      "categories": [
+        "Office",
+        "Spreadsheet"
+      ]
     },
     {
       "id": "lightcraft",
@@ -113,7 +147,13 @@
       "kind": "craft",
       "url": "{backend}/sites/lightcraft/",
       "extensions": [],
-      "desktop": "~/Desktop/ai.storyteller.lightcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.lightcraft.desktop",
+      "categories": [
+        "Graphics",
+        "2DGraphics",
+        "RasterGraphics",
+        "Photography"
+      ]
     },
     {
       "id": "pdfcraft",
@@ -124,7 +164,11 @@
       "extensions": [
         ".pdf"
       ],
-      "desktop": "~/Desktop/ai.storyteller.pdfcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.pdfcraft.desktop",
+      "categories": [
+        "Office",
+        "Viewer"
+      ]
     },
     {
       "id": "photocraft",
@@ -135,7 +179,13 @@
       "extensions": [
         ".pcraft"
       ],
-      "desktop": "~/Desktop/ai.storyteller.photocraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.photocraft.desktop",
+      "categories": [
+        "Graphics",
+        "2DGraphics",
+        "RasterGraphics",
+        "Photography"
+      ]
     },
     {
       "id": "soundcraft",
@@ -148,7 +198,15 @@
         ".mp3",
         ".flac"
       ],
-      "desktop": "~/Desktop/ai.storyteller.soundcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.soundcraft.desktop",
+      "categories": [
+        "AudioVideo",
+        "Audio",
+        "Midi",
+        "Mixer",
+        "Sequencer",
+        "Recorder"
+      ]
     },
     {
       "id": "vectorcraft",
@@ -161,7 +219,12 @@
         ".ai",
         ".eps"
       ],
-      "desktop": "~/Desktop/ai.storyteller.vectorcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.vectorcraft.desktop",
+      "categories": [
+        "Graphics",
+        "2DGraphics",
+        "VectorGraphics"
+      ]
     },
     {
       "id": "wordcraft",
@@ -177,7 +240,11 @@
         ".md",
         ".txt"
       ],
-      "desktop": "~/Desktop/ai.storyteller.wordcraft.desktop"
+      "desktop": "~/Desktop/ai.storyteller.wordcraft.desktop",
+      "categories": [
+        "Office",
+        "WordProcessor"
+      ]
     },
     {
       "id": "home",
@@ -227,6 +294,21 @@
         ".yaml",
         ".yml",
         ".ts"
+      ],
+      "categories": [
+        "Development"
+      ]
+    },
+    {
+      "id": "appfinder",
+      "name": "Application Finder",
+      "icon": "🔍",
+      "kind": "finder",
+      "hidden": true,
+      "width": 580,
+      "height": 422,
+      "categories": [
+        "System"
       ]
     }
   ]

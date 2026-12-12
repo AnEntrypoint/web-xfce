@@ -34,11 +34,17 @@ export class AppWindow {
     this.body = el("div", { class: "window-body" });
     this.leftButtons = el("div", { class: "window-buttons window-buttons-left" });
     this.rightButtons = el("div", { class: "window-buttons window-buttons-right" });
-    this.head = el("header", { class: "window-head" }, this.leftButtons, el("span", { class: "window-icon", text: this.icon }), this.titleNode, this.rightButtons);
+    this.iconNode = el("span", { class: "window-icon", text: this.icon });
+    this.iconNode.hidden = !manager.showAppIcon;
+    this.titleNode.style.textAlign = manager.titleAlignment ?? "left";
+    this.head = el("header", { class: "window-head" }, this.leftButtons, this.iconNode, this.titleNode, this.rightButtons);
     this.grip = el("div", { class: "window-grip" });
     this.el = el("section", { class: "window" }, this.head, this.body, this.grip);
     this.buildButtons(manager.layout);
     this.el.addEventListener("pointerdown", () => this.focus(), true);
+    this.el.addEventListener("pointerdown", (event) => {
+      if (manager.easyClick && event.altKey && event.button === 0) this.startDrag(event, this.el);
+    });
     this.head.addEventListener("pointerdown", (event) => this.startDrag(event));
     this.head.addEventListener("dblclick", (event) => {
       if (!event.target.closest(".window-buttons")) this.toggleMaximize();
@@ -160,22 +166,22 @@ export class AppWindow {
     this.moveTo(this.rect.x, this.rect.y);
   }
 
-  startDrag(event) {
+  startDrag(event, surface = this.head) {
     if (event.button !== 0 || this.maximized || event.target.closest(".window-buttons")) return;
     event.preventDefault();
     const offsetX = event.clientX - this.rect.x;
     const offsetY = event.clientY - this.rect.y;
-    this.head.setPointerCapture(event.pointerId);
+    surface.setPointerCapture(event.pointerId);
     const move = (moveEvent) => this.moveTo(moveEvent.clientX - offsetX, moveEvent.clientY - offsetY);
     const stop = () => {
       this.snapToEdges();
-      this.head.removeEventListener("pointermove", move);
-      this.head.removeEventListener("pointerup", stop);
-      this.head.removeEventListener("pointercancel", stop);
+      surface.removeEventListener("pointermove", move);
+      surface.removeEventListener("pointerup", stop);
+      surface.removeEventListener("pointercancel", stop);
     };
-    this.head.addEventListener("pointermove", move);
-    this.head.addEventListener("pointerup", stop);
-    this.head.addEventListener("pointercancel", stop);
+    surface.addEventListener("pointermove", move);
+    surface.addEventListener("pointerup", stop);
+    surface.addEventListener("pointercancel", stop);
   }
 
   startResize(event) {

@@ -14,6 +14,10 @@ export class WindowManager extends EventTarget {
     this.currentWorkspace = 0;
     this.focusNew = options.focusNew ?? true;
     this.centerPlacement = options.centerPlacement ?? true;
+    this.easyClick = options.easyClick ?? false;
+    this.showAppIcon = options.showAppIcon ?? true;
+    this.titleAlignment = options.titleAlignment ?? "left";
+    this.wrapCycle = options.wrapCycle ?? true;
     window.addEventListener("resize", () => this.windows.forEach((win) => win.keepVisible()));
   }
 
@@ -67,8 +71,9 @@ export class WindowManager extends EventTarget {
     const list = this.visibleWindows().sort((a, b) => Number(a.el.style.zIndex) - Number(b.el.style.zIndex));
     if (!list.length) return false;
     const index = list.indexOf(this.active);
-    const next = reverse ? list[(index - 1 + list.length) % list.length] : list[(index + 1) % list.length];
-    this.focus(next);
+    const target = reverse ? index - 1 : index + 1;
+    if (!this.wrapCycle && (target < 0 || target >= list.length)) return false;
+    this.focus(list[(target + list.length) % list.length]);
     return true;
   }
 

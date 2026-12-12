@@ -143,3 +143,10 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .craft-progress { text-align: center; padding-top: 18vh; }
 .craft-bar { width: 70%; height: 14px; margin: 16px auto; border: 1px solid #9aa0a8; border-radius: 7px; background: #e8eaee; overflow: hidden; }
 .craft-bar-fill { height: 100%; background: linear-gradient(#7fb0e6, #4f8fd6); transition: width 300ms ease; }
+
+.finder-search { display: block; width: calc(100% - 16px); margin: 8px; padding: 6px 8px; font: inherit; border: 1px solid #9aa0a8; border-radius: 4px; }
+.finder-list { overflow-y: auto; height: calc(100% - 52px); }
+.finder-item { display: grid; grid-template-columns: 28px 1fr auto; align-items: center; gap: 8px; width: calc(100% - 16px); margin: 0 8px; padding: 6px 8px; border: 0; border-radius: 4px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.finder-item:hover, .finder-item:focus { background: var(--accent); color: #fff; }
+.finder-cats { color: #777; font-size: 11px; }
+.finder-item:hover .finder-cats, .finder-item:focus .finder-cats { color: #e6eefa; }

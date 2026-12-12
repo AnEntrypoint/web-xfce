@@ -29,6 +29,43 @@ export class Launcher {
     });
   }
 
+  openFinder(app) {
+    const input = el("input", { class: "finder-search", type: "search", placeholder: "Search applications", "aria-label": "Search applications" });
+    const list = el("div", { class: "finder-list" });
+    const launchable = () => this.apps.filter((candidate) => candidate.kind !== "finder" && !candidate.hidden);
+    const paint = () => {
+      const query = input.value.trim().toLowerCase();
+      const matches = launchable().filter((candidate) => query === "" || candidate.name.toLowerCase().includes(query) || (candidate.categories ?? []).some((category) => category.toLowerCase().includes(query)));
+      list.replaceChildren(
+        ...matches.map((candidate) =>
+          el("button", {
+            class: "finder-item",
+            "data-app": candidate.id,
+            on: {
+              click: () => {
+                this.open(candidate.id);
+                finder.close();
+              },
+            },
+          }, el("span", { class: "finder-glyph", text: candidate.icon }), el("span", { class: "finder-name", text: candidate.name }), el("span", { class: "finder-cats", text: (candidate.categories ?? []).join(", ") })),
+        ),
+      );
+    };
+    input.addEventListener("input", paint);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Enter") list.querySelector(".finder-item")?.click();
+    });
+    const finder = this.manager.open({
+      title: app.name,
+      icon: app.icon,
+      width: app.width,
+      height: app.height,
+      render: (body) => body.append(input, list),
+    });
+    paint();
+    input.focus();
+  }
+
   openEditor(app, { file = "", content = "" } = {}) {
     this.manager.open({
       title: file || app.name,
@@ -119,6 +156,7 @@ export class Launcher {
     if (!app) return;
     if (app.kind === "craft") this.openCraft(app, options);
     else if (app.kind === "editor") this.openEditor(app, options);
+    else if (app.kind === "finder") this.openFinder(app);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else this.openWeb(app);
   }
@@ -151,6 +189,9 @@ export class Launcher {
         { separator: true },
         { header: "Artcraft" },
         ...group("craft"),
+        { separator: true },
+        { header: "System" },
+        ...group("finder"),
       ],
     });
   }

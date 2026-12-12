@@ -24,6 +24,10 @@ const manager = new WindowManager(document.getElementById("surface"), {
   workspaceNames,
   focusNew: bool(valueOf(settings, "xfwm4", "general/focus_new", "true")),
   centerPlacement: valueOf(settings, "xfwm4", "general/placement_mode", "center") === "center",
+  easyClick: valueOf(settings, "xfwm4", "general/easy_click", "Alt") === "Alt",
+  showAppIcon: bool(valueOf(settings, "xfwm4", "general/show_app_icon", "false")),
+  titleAlignment: valueOf(settings, "xfwm4", "general/title_alignment", "left"),
+  wrapCycle: bool(valueOf(settings, "xfwm4", "general/wrap_cycle", "true")),
 });
 const craft = new CraftLoader({ backend });
 const launcher = new Launcher({ manager, apps, live, backend, craft });

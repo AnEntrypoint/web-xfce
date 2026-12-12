@@ -63,6 +63,10 @@ export class Shell {
       this.openApplicationsMenu(this.applicationsButton);
       return { ok: true, app: "menu" };
     }
+    if (command.startsWith("xfce4-appfinder")) {
+      this.launcher.open("appfinder");
+      return { ok: true, app: "appfinder" };
+    }
     const known = STAGE_NAMES[command] ?? Object.entries(STAGE_NAMES).find(([key]) => command.startsWith(key))?.[1];
     if (known) return this.unavailable(known.name, known.stage);
     return this.unavailable(command, "later");
