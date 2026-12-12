@@ -35,6 +35,7 @@ const launcher = new Launcher({ manager, apps, live, backend, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
 launcher.notify = (text) => shell.notify(text);
 launcher.vfs = new Vfs();
+launcher.settings = settings;
 new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft });
 craft.addEventListener("change", (event) => {
   const { type, app, status } = event.detail;
@@ -54,6 +55,6 @@ new Desktop({
   apps,
   layout: settings.desktopIcons ?? [],
 });
-installDeskApi({ manager, launcher, apps, shell, craft });
+installDeskApi({ manager, launcher, apps, shell, craft, settings });
 installBackendBridge({ backend });
 installKeyboard({ settings, manager, shell });

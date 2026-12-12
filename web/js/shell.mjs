@@ -67,6 +67,10 @@ export class Shell {
       this.launcher.open("filemanager");
       return { ok: true, app: "filemanager" };
     }
+    if (command.startsWith("xfce4-settings-manager") || command.startsWith("xfce4-display-settings")) {
+      this.launcher.open("settings", command.startsWith("xfce4-display-settings") ? { pane: "Display" } : {});
+      return { ok: true, app: "settings" };
+    }
     if (command === "xfce4-taskmanager") {
       this.launcher.open("taskmanager");
       return { ok: true, app: "taskmanager" };

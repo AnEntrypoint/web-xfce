@@ -10,5 +10,5 @@ const table = fs.readFileSync(path.join(root, "docs", "parity-inventory.md"), "u
 const missingFromTable = generated.filter((row) => !table.includes("| " + row.setting.replace(/\|/g, "\\|") + " |")).length;
 const missing = generated.filter((row) => row.status === "missing").length;
 const complete = missingFromTable === 0 && generated.length > 0;
-console.log(JSON.stringify({ rows: generated.length, notInTable: missingFromTable, unimplemented: missing, complete }));
+console.log(JSON.stringify({ rows: generated.length, notInTable: missingFromTable, implemented: generated.filter((row) => row.status === "implemented").length, storedOnly: generated.filter((row) => row.status === "stored").length, missing, complete }));
 process.exit(complete ? 0 : 1);

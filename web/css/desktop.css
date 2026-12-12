@@ -170,3 +170,14 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .fm-name { font-size: 12px; overflow-wrap: anywhere; text-align: center; }
 .fm-new { grid-column: 1 / -1; padding: 4px 8px; font: inherit; }
 .fm-status { height: 24px; padding: 3px 10px; font-size: 12px; border-top: 1px solid #d0d3d8; background: #f1f2f4; }
+
+.sm-layout { display: flex; height: 100%; }
+.sm-nav { width: 150px; flex: none; padding: 6px; border-right: 1px solid #d0d3d8; background: #f6f7f8; overflow: auto; }
+.sm-pane { display: block; width: 100%; padding: 5px 8px; border: 0; border-radius: 4px; background: none; font: inherit; text-align: left; cursor: pointer; }
+.sm-pane.selected { background: var(--accent); color: #fff; }
+.sm-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sm-search { margin: 8px; padding: 5px 8px; font: inherit; border: 1px solid #9aa0a8; border-radius: 4px; }
+.sm-rows { flex: 1; overflow: auto; padding: 0 8px 8px; }
+.sm-row { display: grid; grid-template-columns: 1fr 180px; gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid #eceef1; font-size: 12px; }
+.sm-path { overflow-wrap: anywhere; color: #444; }
+.sm-row input[type="text"], .sm-row input[type="number"] { width: 100%; padding: 2px 4px; font: inherit; }

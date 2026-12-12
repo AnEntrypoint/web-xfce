@@ -3,6 +3,7 @@ import { openPopup } from "./popup.mjs";
 import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
 import { HOME, TRASH, joinPath, parentOf } from "./vfs.mjs";
+import { openSettingsManager } from "./settings-app.mjs";
 
 export class Launcher {
   constructor({ manager, apps, live, backend, craft = null }) {
@@ -277,6 +278,7 @@ export class Launcher {
     else if (app.kind === "editor") this.openEditor(app, options);
     else if (app.kind === "finder") this.openFinder(app);
     else if (app.kind === "taskmanager") this.openTaskManager(app);
+    else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane });
     else if (app.kind === "filemanager") this.openFileManager(app);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else this.openWeb(app);

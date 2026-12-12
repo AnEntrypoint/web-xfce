@@ -7,7 +7,7 @@
       "setting": "<Actions>/XfceDesktop/next-background",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfceDesktop/primary-menu",
@@ -16,7 +16,7 @@
       "setting": "<Actions>/XfceDesktop/primary-menu",
       "value": "<Shift>F10",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfceDesktop/primary-menu-2",
@@ -25,7 +25,7 @@
       "setting": "<Actions>/XfceDesktop/primary-menu-2",
       "value": "Menu",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfceDesktop/reload",
@@ -34,7 +34,7 @@
       "setting": "<Actions>/XfceDesktop/reload",
       "value": "<Primary>r",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfceDesktop/reload-1",
@@ -43,7 +43,7 @@
       "setting": "<Actions>/XfceDesktop/reload-1",
       "value": "F5",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfceDesktop/reload-2",
@@ -52,7 +52,7 @@
       "setting": "<Actions>/XfceDesktop/reload-2",
       "value": "Reload",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfceDesktop/secondary-menu",
@@ -61,7 +61,7 @@
       "setting": "<Actions>/XfceDesktop/secondary-menu",
       "value": "<Primary><Shift>F10",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfceDesktop/secondary-menu-2",
@@ -70,7 +70,7 @@
       "setting": "<Actions>/XfceDesktop/secondary-menu-2",
       "value": "<Primary>Menu",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/copy",
@@ -79,7 +79,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/copy",
       "value": "<Primary>c",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/copy-2",
@@ -88,7 +88,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/copy-2",
       "value": "<Primary>Insert",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/create-document",
@@ -97,7 +97,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/create-document",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/create-folder",
@@ -106,7 +106,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/create-folder",
       "value": "<Primary><Shift>n",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/cut",
@@ -115,7 +115,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/cut",
       "value": "<Primary>x",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/cut-2",
@@ -124,7 +124,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/cut-2",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/delete",
@@ -133,7 +133,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/delete",
       "value": "<Shift>Delete",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/delete-2",
@@ -142,7 +142,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/delete-2",
       "value": "<Shift>KP_Delete",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/delete-3",
@@ -151,7 +151,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/delete-3",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/empty-trash",
@@ -160,7 +160,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/empty-trash",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/open",
@@ -169,7 +169,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/open",
       "value": "<Primary>o",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/open-filesystem",
@@ -178,7 +178,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/open-filesystem",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/open-home",
@@ -187,7 +187,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/open-home",
       "value": "<Alt>Home",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/open-trash",
@@ -196,7 +196,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/open-trash",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/open-with-other",
@@ -205,7 +205,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/open-with-other",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/paste",
@@ -214,7 +214,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/paste",
       "value": "<Primary>v",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/paste-2",
@@ -223,7 +223,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/paste-2",
       "value": "<Shift>Insert",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/paste-into-folder",
@@ -232,7 +232,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/paste-into-folder",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/properties",
@@ -241,7 +241,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/properties",
       "value": "<Alt>Return",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/properties-2",
@@ -250,7 +250,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/properties-2",
       "value": "<Alt>ISO_Enter",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/properties-3",
@@ -259,7 +259,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/properties-3",
       "value": "<Alt>KP_Enter",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/rename",
@@ -268,7 +268,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/rename",
       "value": "F2",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/toggle-show-hidden",
@@ -277,7 +277,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/toggle-show-hidden",
       "value": "<Primary>h",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/trash",
@@ -286,7 +286,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/trash",
       "value": "Delete",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/trash-2",
@@ -295,7 +295,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/trash-2",
       "value": "KP_Delete",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/trash-3",
@@ -304,7 +304,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/trash-3",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/activate",
@@ -313,7 +313,7 @@
       "setting": "<Actions>/XfdesktopIconView/activate",
       "value": "space",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/activate-2",
@@ -322,7 +322,7 @@
       "setting": "<Actions>/XfdesktopIconView/activate-2",
       "value": "KP_Space",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/activate-3",
@@ -331,7 +331,7 @@
       "setting": "<Actions>/XfdesktopIconView/activate-3",
       "value": "Return",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/activate-4",
@@ -340,7 +340,7 @@
       "setting": "<Actions>/XfdesktopIconView/activate-4",
       "value": "ISO_Enter",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/activate-5",
@@ -349,7 +349,7 @@
       "setting": "<Actions>/XfdesktopIconView/activate-5",
       "value": "KP_Enter",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/arrange-icons",
@@ -358,7 +358,7 @@
       "setting": "<Actions>/XfdesktopIconView/arrange-icons",
       "value": "",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/select-all",
@@ -367,7 +367,7 @@
       "setting": "<Actions>/XfdesktopIconView/select-all",
       "value": "<Primary>a",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/toggle-cursor",
@@ -376,7 +376,7 @@
       "setting": "<Actions>/XfdesktopIconView/toggle-cursor",
       "value": "<Primary>space",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/toggle-cursor-2",
@@ -385,7 +385,7 @@
       "setting": "<Actions>/XfdesktopIconView/toggle-cursor-2",
       "value": "<Primary>KP_Space",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/unselect-all",
@@ -394,7 +394,7 @@
       "setting": "<Actions>/XfdesktopIconView/unselect-all",
       "value": "Escape",
       "type": "gtk-accel",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "desktop/icons.screen0.yaml:icon /",
@@ -547,7 +547,7 @@
       "setting": "monitor geometry",
       "value": "1440x900",
       "type": "yaml",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Categories",
@@ -556,7 +556,7 @@
       "setting": "Categories",
       "value": "Utility;X-XFCE;X-Xfce-Toplevel;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Comment",
@@ -565,7 +565,7 @@
       "setting": "Comment",
       "value": "Use the command line",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Exec",
@@ -574,7 +574,7 @@
       "setting": "Exec",
       "value": "exo-open --launch TerminalEmulator",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Icon",
@@ -583,7 +583,7 @@
       "setting": "Icon",
       "value": "org.xfce.terminalemulator",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Keywords",
@@ -592,7 +592,7 @@
       "setting": "Keywords",
       "value": "terminal;command line;shell;console;xfce;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Name",
@@ -601,7 +601,7 @@
       "setting": "Name",
       "value": "Terminal Emulator",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:OnlyShowIn",
@@ -610,7 +610,7 @@
       "setting": "OnlyShowIn",
       "value": "XFCE;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:StartupNotify",
@@ -619,7 +619,7 @@
       "setting": "StartupNotify",
       "value": "true",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Terminal",
@@ -628,7 +628,7 @@
       "setting": "Terminal",
       "value": "false",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Type",
@@ -637,7 +637,7 @@
       "setting": "Type",
       "value": "Application",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:Version",
@@ -646,7 +646,7 @@
       "setting": "Version",
       "value": "1.0",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:X-AppStream-Ignore",
@@ -655,7 +655,7 @@
       "setting": "X-AppStream-Ignore",
       "value": "True",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-13/17968880961:X-XFCE-Source",
@@ -664,7 +664,7 @@
       "setting": "X-XFCE-Source",
       "value": "file:///usr/share/applications/xfce4-terminal-emulator.desktop",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Categories",
@@ -673,7 +673,7 @@
       "setting": "Categories",
       "value": "Utility;X-XFCE;X-Xfce-Toplevel;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Comment",
@@ -682,7 +682,7 @@
       "setting": "Comment",
       "value": "Browse the file system",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Exec",
@@ -691,7 +691,7 @@
       "setting": "Exec",
       "value": "exo-open --launch FileManager %u",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Icon",
@@ -700,7 +700,7 @@
       "setting": "Icon",
       "value": "org.xfce.filemanager",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Keywords",
@@ -709,7 +709,7 @@
       "setting": "Keywords",
       "value": "file;manager;explorer;browse;filesystem;directory;folder;xfce;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Name",
@@ -718,7 +718,7 @@
       "setting": "Name",
       "value": "File Manager",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:OnlyShowIn",
@@ -727,7 +727,7 @@
       "setting": "OnlyShowIn",
       "value": "XFCE;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:StartupNotify",
@@ -736,7 +736,7 @@
       "setting": "StartupNotify",
       "value": "true",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Terminal",
@@ -745,7 +745,7 @@
       "setting": "Terminal",
       "value": "false",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Type",
@@ -754,7 +754,7 @@
       "setting": "Type",
       "value": "Application",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:Version",
@@ -763,7 +763,7 @@
       "setting": "Version",
       "value": "1.0",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:X-AppStream-Ignore",
@@ -772,7 +772,7 @@
       "setting": "X-AppStream-Ignore",
       "value": "True",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:X-XFCE-MimeType",
@@ -781,7 +781,7 @@
       "setting": "X-XFCE-MimeType",
       "value": "inode/directory;x-scheme-handler/trash;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-14/17968880962:X-XFCE-Source",
@@ -790,7 +790,7 @@
       "setting": "X-XFCE-Source",
       "value": "file:///usr/share/applications/xfce4-file-manager.desktop",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Categories",
@@ -799,7 +799,7 @@
       "setting": "Categories",
       "value": "Network;X-XFCE;X-Xfce-Toplevel;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Comment",
@@ -808,7 +808,7 @@
       "setting": "Comment",
       "value": "Browse the web",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Exec",
@@ -817,7 +817,7 @@
       "setting": "Exec",
       "value": "exo-open --launch WebBrowser %u",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Icon",
@@ -826,7 +826,7 @@
       "setting": "Icon",
       "value": "org.xfce.webbrowser",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Keywords",
@@ -835,7 +835,7 @@
       "setting": "Keywords",
       "value": "internet;web;browser;surf;explore;xfce;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Name",
@@ -844,7 +844,7 @@
       "setting": "Name",
       "value": "Web Browser",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:OnlyShowIn",
@@ -853,7 +853,7 @@
       "setting": "OnlyShowIn",
       "value": "XFCE;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:StartupNotify",
@@ -862,7 +862,7 @@
       "setting": "StartupNotify",
       "value": "true",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Terminal",
@@ -871,7 +871,7 @@
       "setting": "Terminal",
       "value": "false",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Type",
@@ -880,7 +880,7 @@
       "setting": "Type",
       "value": "Application",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:Version",
@@ -889,7 +889,7 @@
       "setting": "Version",
       "value": "1.0",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:X-AppStream-Ignore",
@@ -898,7 +898,7 @@
       "setting": "X-AppStream-Ignore",
       "value": "True",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:X-XFCE-MimeType",
@@ -907,7 +907,7 @@
       "setting": "X-XFCE-MimeType",
       "value": "x-scheme-handler/http;x-scheme-handler/https;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-15/17968880963:X-XFCE-Source",
@@ -916,7 +916,7 @@
       "setting": "X-XFCE-Source",
       "value": "file:///usr/share/applications/xfce4-web-browser.desktop",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Categories",
@@ -925,7 +925,7 @@
       "setting": "Categories",
       "value": "Utility;X-XFCE;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Comment",
@@ -934,7 +934,7 @@
       "setting": "Comment",
       "value": "Find and launch applications installed on your system",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Exec",
@@ -943,7 +943,7 @@
       "setting": "Exec",
       "value": "xfce4-appfinder",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Icon",
@@ -952,7 +952,7 @@
       "setting": "Icon",
       "value": "org.xfce.appfinder",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Keywords",
@@ -961,7 +961,7 @@
       "setting": "Keywords",
       "value": "program;applications;bookmarks;",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Name",
@@ -970,7 +970,7 @@
       "setting": "Name",
       "value": "Application Finder",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:StartupNotify",
@@ -979,7 +979,7 @@
       "setting": "StartupNotify",
       "value": "true",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Terminal",
@@ -988,7 +988,7 @@
       "setting": "Terminal",
       "value": "false",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Type",
@@ -997,7 +997,7 @@
       "setting": "Type",
       "value": "Application",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:Version",
@@ -1006,7 +1006,7 @@
       "setting": "Version",
       "value": "1.0",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "panel/launcher-16/17968880974:X-XFCE-Source",
@@ -1015,7 +1015,7 @@
       "setting": "X-XFCE-Source",
       "value": "file:///usr/share/applications/xfce4-appfinder.desktop",
       "type": "desktop-entry",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/displays:ActiveProfile",
@@ -1024,7 +1024,7 @@
       "setting": "ActiveProfile",
       "value": "Default",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/thunar:last-icon-view-zoom-level",
@@ -1033,7 +1033,7 @@
       "setting": "last-icon-view-zoom-level",
       "value": "THUNAR_ZOOM_LEVEL_100_PERCENT",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/thunar:last-view",
@@ -1042,7 +1042,7 @@
       "setting": "last-view",
       "value": "ThunarIconView",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace0/color-style",
@@ -1051,7 +1051,7 @@
       "setting": "backdrop/screen0/monitor0/workspace0/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace0/image-style",
@@ -1060,7 +1060,7 @@
       "setting": "backdrop/screen0/monitor0/workspace0/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace0/last-image",
@@ -1069,7 +1069,7 @@
       "setting": "backdrop/screen0/monitor0/workspace0/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace0/rgba1",
@@ -1078,7 +1078,7 @@
       "setting": "backdrop/screen0/monitor0/workspace0/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace1/color-style",
@@ -1087,7 +1087,7 @@
       "setting": "backdrop/screen0/monitor0/workspace1/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace1/image-style",
@@ -1096,7 +1096,7 @@
       "setting": "backdrop/screen0/monitor0/workspace1/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace1/last-image",
@@ -1105,7 +1105,7 @@
       "setting": "backdrop/screen0/monitor0/workspace1/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace1/rgba1",
@@ -1114,7 +1114,7 @@
       "setting": "backdrop/screen0/monitor0/workspace1/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace2/color-style",
@@ -1123,7 +1123,7 @@
       "setting": "backdrop/screen0/monitor0/workspace2/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace2/image-style",
@@ -1132,7 +1132,7 @@
       "setting": "backdrop/screen0/monitor0/workspace2/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace2/last-image",
@@ -1141,7 +1141,7 @@
       "setting": "backdrop/screen0/monitor0/workspace2/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace2/rgba1",
@@ -1150,7 +1150,7 @@
       "setting": "backdrop/screen0/monitor0/workspace2/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace3/color-style",
@@ -1159,7 +1159,7 @@
       "setting": "backdrop/screen0/monitor0/workspace3/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace3/image-style",
@@ -1168,7 +1168,7 @@
       "setting": "backdrop/screen0/monitor0/workspace3/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace3/last-image",
@@ -1177,7 +1177,7 @@
       "setting": "backdrop/screen0/monitor0/workspace3/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace3/rgba1",
@@ -1186,7 +1186,7 @@
       "setting": "backdrop/screen0/monitor0/workspace3/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace0/color-style",
@@ -1195,7 +1195,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace0/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace0/image-style",
@@ -1204,7 +1204,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace0/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace0/last-image",
@@ -1213,7 +1213,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace0/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace0/rgba1",
@@ -1222,7 +1222,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace0/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace1/color-style",
@@ -1231,7 +1231,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace1/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace1/image-style",
@@ -1240,7 +1240,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace1/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace1/last-image",
@@ -1249,7 +1249,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace1/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace1/rgba1",
@@ -1258,7 +1258,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace1/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace2/color-style",
@@ -1267,7 +1267,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace2/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace2/image-style",
@@ -1276,7 +1276,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace2/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace2/last-image",
@@ -1285,7 +1285,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace2/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace2/rgba1",
@@ -1294,7 +1294,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace2/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace3/color-style",
@@ -1303,7 +1303,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace3/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace3/image-style",
@@ -1312,7 +1312,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace3/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace3/last-image",
@@ -1321,7 +1321,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace3/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace3/rgba1",
@@ -1330,7 +1330,7 @@
       "setting": "backdrop/screen0/monitordefault/workspace3/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace0/color-style",
@@ -1339,7 +1339,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace0/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace0/image-style",
@@ -1348,7 +1348,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace0/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace0/last-image",
@@ -1357,7 +1357,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace0/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace0/rgba1",
@@ -1366,7 +1366,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace0/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace1/color-style",
@@ -1375,7 +1375,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace1/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace1/image-style",
@@ -1384,7 +1384,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace1/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace1/last-image",
@@ -1393,7 +1393,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace1/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace1/rgba1",
@@ -1402,7 +1402,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace1/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace2/color-style",
@@ -1411,7 +1411,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace2/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace2/image-style",
@@ -1420,7 +1420,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace2/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace2/last-image",
@@ -1429,7 +1429,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace2/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace2/rgba1",
@@ -1438,7 +1438,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace2/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace3/color-style",
@@ -1447,7 +1447,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace3/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace3/image-style",
@@ -1456,7 +1456,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace3/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace3/last-image",
@@ -1465,7 +1465,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace3/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace3/rgba1",
@@ -1474,7 +1474,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace3/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace0/color-style",
@@ -1483,7 +1483,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace0/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace0/image-style",
@@ -1492,7 +1492,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace0/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace0/last-image",
@@ -1501,7 +1501,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace0/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace0/rgba1",
@@ -1510,7 +1510,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace0/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace1/color-style",
@@ -1519,7 +1519,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace1/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace1/image-style",
@@ -1528,7 +1528,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace1/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace1/last-image",
@@ -1537,7 +1537,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace1/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace1/rgba1",
@@ -1546,7 +1546,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace1/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace2/color-style",
@@ -1555,7 +1555,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace2/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace2/image-style",
@@ -1564,7 +1564,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace2/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace2/last-image",
@@ -1573,7 +1573,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace2/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace2/rgba1",
@@ -1582,7 +1582,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace2/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace3/color-style",
@@ -1591,7 +1591,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace3/color-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace3/image-style",
@@ -1600,7 +1600,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace3/image-style",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace3/last-image",
@@ -1609,7 +1609,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace3/last-image",
       "value": "",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace3/rgba1",
@@ -1618,7 +1618,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace3/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-desktop:last-settings-migration-version",
@@ -1627,7 +1627,7 @@
       "setting": "last-settings-migration-version",
       "value": "1",
       "type": "uint",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt><Super>s",
@@ -1636,7 +1636,7 @@
       "setting": "commands/custom/<Alt><Super>s",
       "value": "orca",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>F1",
@@ -1663,7 +1663,7 @@
       "setting": "commands/custom/<Alt>F2/startup-notify",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>F3",
@@ -1681,7 +1681,7 @@
       "setting": "commands/custom/<Alt>F3/startup-notify",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>Print",
@@ -1690,7 +1690,7 @@
       "setting": "commands/custom/<Alt>Print",
       "value": "xfce4-screenshooter -w",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Primary><Alt>Delete",
@@ -1699,7 +1699,7 @@
       "setting": "commands/custom/<Primary><Alt>Delete",
       "value": "xfce4-session-logout",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Primary><Alt>Escape",
@@ -1708,7 +1708,7 @@
       "setting": "commands/custom/<Primary><Alt>Escape",
       "value": "xkill",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Primary><Alt>f",
@@ -1726,7 +1726,7 @@
       "setting": "commands/custom/<Primary><Alt>l",
       "value": "xflock4",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Primary><Alt>t",
@@ -1753,7 +1753,7 @@
       "setting": "commands/custom/<Primary>Escape",
       "value": "xfdesktop --menu",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Shift>Print",
@@ -1762,7 +1762,7 @@
       "setting": "commands/custom/<Shift>Print",
       "value": "xfce4-screenshooter -r",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Super>e",
@@ -1780,7 +1780,7 @@
       "setting": "commands/custom/<Super>p",
       "value": "xfce4-display-settings --minimal",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Super>r",
@@ -1798,7 +1798,7 @@
       "setting": "commands/custom/<Super>r/startup-notify",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/HomePage",
@@ -1807,7 +1807,7 @@
       "setting": "commands/custom/HomePage",
       "value": "exo-open --launch WebBrowser",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/override",
@@ -1816,7 +1816,7 @@
       "setting": "commands/custom/override",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/Print",
@@ -1825,7 +1825,7 @@
       "setting": "commands/custom/Print",
       "value": "xfce4-screenshooter",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/XF86Display",
@@ -1834,7 +1834,7 @@
       "setting": "commands/custom/XF86Display",
       "value": "xfce4-display-settings --minimal",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/XF86Mail",
@@ -1843,7 +1843,7 @@
       "setting": "commands/custom/XF86Mail",
       "value": "exo-open --launch MailReader",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/XF86WWW",
@@ -1852,7 +1852,7 @@
       "setting": "commands/custom/XF86WWW",
       "value": "exo-open --launch WebBrowser",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:providers",
@@ -1861,7 +1861,7 @@
       "setting": "providers",
       "value": "xfwm4, commands",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt><Shift>Tab",
@@ -1933,7 +1933,7 @@
       "setting": "xfwm4/custom/<Alt>F7",
       "value": "move_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>F8",
@@ -1942,7 +1942,7 @@
       "setting": "xfwm4/custom/<Alt>F8",
       "value": "resize_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>F9",
@@ -1996,7 +1996,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>Down",
       "value": "down_workspace_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>End",
@@ -2122,7 +2122,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>Up",
       "value": "up_workspace_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Shift><Alt>Left",
@@ -2131,7 +2131,7 @@
       "setting": "xfwm4/custom/<Primary><Shift><Alt>Left",
       "value": "move_window_left_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Shift><Alt>Right",
@@ -2140,7 +2140,7 @@
       "setting": "xfwm4/custom/<Primary><Shift><Alt>Right",
       "value": "move_window_right_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Shift><Alt>Up",
@@ -2149,7 +2149,7 @@
       "setting": "xfwm4/custom/<Primary><Shift><Alt>Up",
       "value": "move_window_up_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F1",
@@ -2365,7 +2365,7 @@
       "setting": "xfwm4/custom/Down",
       "value": "down_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/Escape",
@@ -2374,7 +2374,7 @@
       "setting": "xfwm4/custom/Escape",
       "value": "cancel_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/Left",
@@ -2383,7 +2383,7 @@
       "setting": "xfwm4/custom/Left",
       "value": "left_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/override",
@@ -2392,7 +2392,7 @@
       "setting": "xfwm4/custom/override",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/Right",
@@ -2401,7 +2401,7 @@
       "setting": "xfwm4/custom/Right",
       "value": "right_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/Up",
@@ -2410,7 +2410,7 @@
       "setting": "xfwm4/custom/Up",
       "value": "up_key",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-notifyd:applications/known_applications",
@@ -2419,7 +2419,7 @@
       "setting": "applications/known_applications",
       "value": "org.freedesktop.network-manager-applet, xfce4-power-manager",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-notifyd:log-max-size-enabled",
@@ -2428,7 +2428,7 @@
       "setting": "log-max-size-enabled",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:configver",
@@ -2437,7 +2437,7 @@
       "setting": "configver",
       "value": "2",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:panels",
@@ -2446,7 +2446,7 @@
       "setting": "panels",
       "value": "1, 2",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:panels/dark-mode",
@@ -2464,7 +2464,7 @@
       "setting": "panels/panel-1/icon-size",
       "value": "16",
       "type": "uint",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-1/length",
@@ -2500,7 +2500,7 @@
       "setting": "panels/panel-1/position-locked",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-1/size",
@@ -2527,7 +2527,7 @@
       "setting": "panels/panel-2/length",
       "value": "1",
       "type": "uint",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-2/plugin-ids",
@@ -2554,7 +2554,7 @@
       "setting": "panels/panel-2/position-locked",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-2/size",
@@ -2599,7 +2599,7 @@
       "setting": "plugins/plugin-12",
       "value": "separator",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-13",
@@ -2608,7 +2608,7 @@
       "setting": "plugins/plugin-13",
       "value": "launcher",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-13/items",
@@ -2626,7 +2626,7 @@
       "setting": "plugins/plugin-14",
       "value": "launcher",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-14/items",
@@ -2635,7 +2635,7 @@
       "setting": "plugins/plugin-14/items",
       "value": "17968880962.desktop",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-15",
@@ -2644,7 +2644,7 @@
       "setting": "plugins/plugin-15",
       "value": "launcher",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-15/items",
@@ -2653,7 +2653,7 @@
       "setting": "plugins/plugin-15/items",
       "value": "17968880963.desktop",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-16",
@@ -2662,7 +2662,7 @@
       "setting": "plugins/plugin-16",
       "value": "launcher",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-16/items",
@@ -2671,7 +2671,7 @@
       "setting": "plugins/plugin-16/items",
       "value": "17968880974.desktop",
       "type": "array",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-17",
@@ -2680,7 +2680,7 @@
       "setting": "plugins/plugin-17",
       "value": "separator",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-18",
@@ -2698,7 +2698,7 @@
       "setting": "plugins/plugin-18/base-directory",
       "value": "~",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-2",
@@ -2716,7 +2716,7 @@
       "setting": "plugins/plugin-2/grouping",
       "value": "1",
       "type": "uint",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-3",
@@ -2734,7 +2734,7 @@
       "setting": "plugins/plugin-3/expand",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-3/style",
@@ -2743,7 +2743,7 @@
       "setting": "plugins/plugin-3/style",
       "value": "0",
       "type": "uint",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-4",
@@ -2770,7 +2770,7 @@
       "setting": "plugins/plugin-5/style",
       "value": "0",
       "type": "uint",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-6",
@@ -2797,7 +2797,7 @@
       "setting": "plugins/plugin-6/square-icons",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-7",
@@ -2815,7 +2815,7 @@
       "setting": "plugins/plugin-7/style",
       "value": "0",
       "type": "uint",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-panel:plugins/plugin-8",
@@ -2842,7 +2842,7 @@
       "setting": "plugins/plugin-9/style",
       "value": "0",
       "type": "uint",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-power-manager:xfce4-power-manager/brightness-switch",
@@ -2851,7 +2851,7 @@
       "setting": "xfce4-power-manager/brightness-switch",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-power-manager:xfce4-power-manager/brightness-switch-restore-on-exit",
@@ -2860,7 +2860,7 @@
       "setting": "xfce4-power-manager/brightness-switch-restore-on-exit",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-power-manager:xfce4-power-manager/lock-screen-sleep",
@@ -2869,7 +2869,7 @@
       "setting": "xfce4-power-manager/lock-screen-sleep",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-power-manager:xfce4-power-manager/lock-screen-suspend-hibernate",
@@ -2878,7 +2878,7 @@
       "setting": "xfce4-power-manager/lock-screen-suspend-hibernate",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-screensaver:lock/enabled",
@@ -2887,7 +2887,7 @@
       "setting": "lock/enabled",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-screensaver:lock/saver-activation/enabled",
@@ -2896,7 +2896,7 @@
       "setting": "lock/saver-activation/enabled",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-screensaver:saver/enabled",
@@ -2905,7 +2905,7 @@
       "setting": "saver/enabled",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-screensaver:saver/idle-activation/enabled",
@@ -2914,7 +2914,7 @@
       "setting": "saver/idle-activation/enabled",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-settings-manager:last/window-height",
@@ -2923,7 +2923,7 @@
       "setting": "last/window-height",
       "value": "500",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfce4-settings-manager:last/window-width",
@@ -2932,7 +2932,7 @@
       "setting": "last/window-width",
       "value": "640",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/activate_action",
@@ -2941,7 +2941,7 @@
       "setting": "general/activate_action",
       "value": "bring",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/borderless_maximize",
@@ -2950,7 +2950,7 @@
       "setting": "general/borderless_maximize",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/box_move",
@@ -2959,7 +2959,7 @@
       "setting": "general/box_move",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/box_resize",
@@ -2968,7 +2968,7 @@
       "setting": "general/box_resize",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/button_layout",
@@ -2986,7 +2986,7 @@
       "setting": "general/button_offset",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/button_spacing",
@@ -2995,7 +2995,7 @@
       "setting": "general/button_spacing",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/click_to_focus",
@@ -3013,7 +3013,7 @@
       "setting": "general/cycle_apps_only",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_draw_frame",
@@ -3022,7 +3022,7 @@
       "setting": "general/cycle_draw_frame",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_hidden",
@@ -3031,7 +3031,7 @@
       "setting": "general/cycle_hidden",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_minimized",
@@ -3040,7 +3040,7 @@
       "setting": "general/cycle_minimized",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_minimum",
@@ -3049,7 +3049,7 @@
       "setting": "general/cycle_minimum",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_preview",
@@ -3058,7 +3058,7 @@
       "setting": "general/cycle_preview",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_raise",
@@ -3067,7 +3067,7 @@
       "setting": "general/cycle_raise",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_tabwin_mode",
@@ -3076,7 +3076,7 @@
       "setting": "general/cycle_tabwin_mode",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_workspaces",
@@ -3085,7 +3085,7 @@
       "setting": "general/cycle_workspaces",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/double_click_action",
@@ -3103,7 +3103,7 @@
       "setting": "general/double_click_distance",
       "value": "5",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/double_click_time",
@@ -3112,7 +3112,7 @@
       "setting": "general/double_click_time",
       "value": "250",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/easy_click",
@@ -3130,7 +3130,7 @@
       "setting": "general/focus_delay",
       "value": "250",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/focus_hint",
@@ -3139,7 +3139,7 @@
       "setting": "general/focus_hint",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/focus_new",
@@ -3157,7 +3157,7 @@
       "setting": "general/frame_border_top",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/frame_opacity",
@@ -3166,7 +3166,7 @@
       "setting": "general/frame_opacity",
       "value": "100",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/full_width_title",
@@ -3175,7 +3175,7 @@
       "setting": "general/full_width_title",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/horiz_scroll_opacity",
@@ -3184,7 +3184,7 @@
       "setting": "general/horiz_scroll_opacity",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/inactive_opacity",
@@ -3193,7 +3193,7 @@
       "setting": "general/inactive_opacity",
       "value": "100",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/maximized_offset",
@@ -3202,7 +3202,7 @@
       "setting": "general/maximized_offset",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/mousewheel_rollup",
@@ -3211,7 +3211,7 @@
       "setting": "general/mousewheel_rollup",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/move_opacity",
@@ -3220,7 +3220,7 @@
       "setting": "general/move_opacity",
       "value": "100",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/placement_mode",
@@ -3238,7 +3238,7 @@
       "setting": "general/placement_ratio",
       "value": "20",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/popup_opacity",
@@ -3247,7 +3247,7 @@
       "setting": "general/popup_opacity",
       "value": "100",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/prevent_focus_stealing",
@@ -3256,7 +3256,7 @@
       "setting": "general/prevent_focus_stealing",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/raise_delay",
@@ -3265,7 +3265,7 @@
       "setting": "general/raise_delay",
       "value": "250",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/raise_on_click",
@@ -3283,7 +3283,7 @@
       "setting": "general/raise_on_focus",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/raise_with_any_button",
@@ -3292,7 +3292,7 @@
       "setting": "general/raise_with_any_button",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/repeat_urgent_blink",
@@ -3301,7 +3301,7 @@
       "setting": "general/repeat_urgent_blink",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/resize_opacity",
@@ -3310,7 +3310,7 @@
       "setting": "general/resize_opacity",
       "value": "100",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/scroll_workspaces",
@@ -3319,7 +3319,7 @@
       "setting": "general/scroll_workspaces",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/shadow_delta_height",
@@ -3328,7 +3328,7 @@
       "setting": "general/shadow_delta_height",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/shadow_delta_width",
@@ -3337,7 +3337,7 @@
       "setting": "general/shadow_delta_width",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/shadow_delta_x",
@@ -3346,7 +3346,7 @@
       "setting": "general/shadow_delta_x",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/shadow_delta_y",
@@ -3355,7 +3355,7 @@
       "setting": "general/shadow_delta_y",
       "value": "-3",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/shadow_opacity",
@@ -3364,7 +3364,7 @@
       "setting": "general/shadow_opacity",
       "value": "50",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/show_app_icon",
@@ -3382,7 +3382,7 @@
       "setting": "general/show_dock_shadow",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/show_frame_shadow",
@@ -3391,7 +3391,7 @@
       "setting": "general/show_frame_shadow",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/show_popup_shadow",
@@ -3400,7 +3400,7 @@
       "setting": "general/show_popup_shadow",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/snap_resist",
@@ -3409,7 +3409,7 @@
       "setting": "general/snap_resist",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/snap_to_border",
@@ -3427,7 +3427,7 @@
       "setting": "general/snap_to_windows",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/snap_width",
@@ -3445,7 +3445,7 @@
       "setting": "general/theme",
       "value": "Default",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/tile_on_move",
@@ -3454,7 +3454,7 @@
       "setting": "general/tile_on_move",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/title_alignment",
@@ -3481,7 +3481,7 @@
       "setting": "general/title_horizontal_offset",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/title_shadow_active",
@@ -3490,7 +3490,7 @@
       "setting": "general/title_shadow_active",
       "value": "false",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/title_shadow_inactive",
@@ -3499,7 +3499,7 @@
       "setting": "general/title_shadow_inactive",
       "value": "false",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/title_vertical_offset_active",
@@ -3508,7 +3508,7 @@
       "setting": "general/title_vertical_offset_active",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/title_vertical_offset_inactive",
@@ -3517,7 +3517,7 @@
       "setting": "general/title_vertical_offset_inactive",
       "value": "0",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/titleless_maximize",
@@ -3526,7 +3526,7 @@
       "setting": "general/titleless_maximize",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/toggle_workspaces",
@@ -3535,7 +3535,7 @@
       "setting": "general/toggle_workspaces",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/unredirect_overlays",
@@ -3544,7 +3544,7 @@
       "setting": "general/unredirect_overlays",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/urgent_blink",
@@ -3553,7 +3553,7 @@
       "setting": "general/urgent_blink",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/use_compositing",
@@ -3562,7 +3562,7 @@
       "setting": "general/use_compositing",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/vblank_mode",
@@ -3571,7 +3571,7 @@
       "setting": "general/vblank_mode",
       "value": "auto",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/workspace_count",
@@ -3607,7 +3607,7 @@
       "setting": "general/wrap_layout",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/wrap_resistance",
@@ -3616,7 +3616,7 @@
       "setting": "general/wrap_resistance",
       "value": "10",
       "type": "int",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/wrap_windows",
@@ -3625,7 +3625,7 @@
       "setting": "general/wrap_windows",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/wrap_workspaces",
@@ -3634,7 +3634,7 @@
       "setting": "general/wrap_workspaces",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/zoom_desktop",
@@ -3643,7 +3643,7 @@
       "setting": "general/zoom_desktop",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xfwm4:general/zoom_pointer",
@@ -3652,7 +3652,7 @@
       "setting": "general/zoom_pointer",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "stored"
     },
     {
       "id": "xfconf/xsettings:Gtk/DecorationLayout",
@@ -3661,7 +3661,7 @@
       "setting": "Gtk/DecorationLayout",
       "value": "icon,menu:minimize,maximize,close",
       "type": "string",
-      "status": "missing"
+      "status": "stored"
     }
   ]
 }

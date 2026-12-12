@@ -1,12 +1,57 @@
 const DATA = "config/xfconf.json";
+const KEY = "web-xfce:settings:v1";
+const SEP = "\t";
 
 let cache = null;
+
+const readOverrides = () => {
+  try {
+    const stored = JSON.parse(globalThis.localStorage?.getItem(KEY) ?? "{}");
+    return stored && typeof stored === "object" ? stored : {};
+  } catch {
+    return {};
+  }
+};
 
 export const loadSettings = async () => {
   if (cache) return cache;
   const response = await fetch(DATA);
   if (!response.ok) throw new Error("settings not available: " + response.status);
-  cache = await response.json();
+  const settings = await response.json();
+  const defaults = structuredClone(settings.channels);
+  let overrides = readOverrides();
+  const listeners = new Set();
+  for (const [key, value] of Object.entries(overrides)) {
+    const [channel, path] = key.split(SEP);
+    if (channel in settings.channels) settings.channels[channel][path] = value;
+  }
+  const persist = () => globalThis.localStorage?.setItem(KEY, JSON.stringify(overrides));
+  const emit = (detail) => listeners.forEach((listener) => listener(detail));
+  settings.defaults = defaults;
+  settings.set = (channel, path, value) => {
+    settings.channels[channel] ??= {};
+    settings.channels[channel][path] = String(value);
+    overrides[channel + SEP + path] = String(value);
+    persist();
+    emit({ channel, path, value: String(value) });
+  };
+  settings.get = (channel, path) => settings.channels[channel]?.[path];
+  settings.isOverridden = (channel, path) => channel + SEP + path in overrides;
+  settings.reset = () => {
+    for (const key of Object.keys(overrides)) {
+      const [channel, path] = key.split(SEP);
+      if (path in (defaults[channel] ?? {})) settings.channels[channel][path] = defaults[channel][path];
+      else delete settings.channels[channel][path];
+    }
+    overrides = {};
+    persist();
+    emit({ reset: true });
+  };
+  settings.onChange = (listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+  cache = settings;
   return cache;
 };
 

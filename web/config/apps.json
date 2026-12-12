@@ -334,6 +334,16 @@
       "categories": [
         "System"
       ]
+    },
+    {
+      "id": "settings",
+      "name": "Settings",
+      "icon": "⚙",
+      "kind": "settings",
+      "hidden": true,
+      "categories": [
+        "Settings"
+      ]
     }
   ]
 }

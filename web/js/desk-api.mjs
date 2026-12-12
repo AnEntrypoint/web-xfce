@@ -26,7 +26,7 @@ const uiNodes = (node) => {
   return [entry];
 };
 
-export const installDeskApi = ({ manager, launcher, apps, shell, craft = null }) => {
+export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
     id: win.id,
@@ -108,6 +108,13 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null })
       return app ? app.id : null;
     },
     craft: () => (craft ? craft.all() : []),
+    settings: {
+      get: (channel, path) => settings?.get(channel, path),
+      set: (channel, path, value) => settings?.set(channel, path, value),
+      reset: () => settings?.reset(),
+      channels: () => (settings ? Object.keys(settings.channels) : []),
+      rows: (channel) => (settings ? { ...settings.channels[channel] } : {}),
+    },
     notifications: () => (shell ? shell.log.slice() : []),
     openUrl: (spec) => launcher.openUrl(spec).id,
     craftSwitch: (id) => (craft ? craft.switch(id).then(() => true) : Promise.resolve(false)),
