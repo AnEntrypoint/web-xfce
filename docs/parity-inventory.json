@@ -397,533 +397,155 @@
       "status": "missing"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 10 x",
+      "id": "desktop/icons.screen0.yaml:icon /",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 10 x",
-      "value": "0",
+      "setting": "icon /",
+      "value": "row 1 col 0",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 11 y",
+      "id": "desktop/icons.screen0.yaml:icon ~",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 11 y",
-      "value": "0",
+      "setting": "icon ~",
+      "value": "row 0 col 0",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 12 width",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.cadcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 12 width",
-      "value": "1440",
+      "setting": "icon ~/Desktop/ai.storyteller.cadcraft.desktop",
+      "value": "row 5 col 1",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 13 height",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.deckcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 13 height",
-      "value": "900",
+      "setting": "icon ~/Desktop/ai.storyteller.deckcraft.desktop",
+      "value": "row 4 col 0",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 14 icons",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.designcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 14 icons",
-      "value": "",
+      "setting": "icon ~/Desktop/ai.storyteller.designcraft.desktop",
+      "value": "row 5 col 0",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 15 ~/Desktop/ai.storyteller.wordcraft.desktop",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.effectcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 15 ~/Desktop/ai.storyteller.wordcraft.desktop",
-      "value": "",
+      "setting": "icon ~/Desktop/ai.storyteller.effectcraft.desktop",
+      "value": "row 6 col 0",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 16 row",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.figcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 16 row",
-      "value": "6",
+      "setting": "icon ~/Desktop/ai.storyteller.figcraft.desktop",
+      "value": "row 3 col 0",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 17 col",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.filmcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 17 col",
-      "value": "1",
+      "setting": "icon ~/Desktop/ai.storyteller.filmcraft.desktop",
+      "value": "row 0 col 1",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 18 ~/Desktop/ai.storyteller.filmcraft.desktop",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.gridcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 18 ~/Desktop/ai.storyteller.filmcraft.desktop",
-      "value": "",
+      "setting": "icon ~/Desktop/ai.storyteller.gridcraft.desktop",
+      "value": "row 1 col 1",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 19 row",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.lightcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 19 row",
-      "value": "0",
+      "setting": "icon ~/Desktop/ai.storyteller.lightcraft.desktop",
+      "value": "row 2 col 1",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 20 col",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.pdfcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 20 col",
-      "value": "1",
+      "setting": "icon ~/Desktop/ai.storyteller.pdfcraft.desktop",
+      "value": "row 3 col 1",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 21 ~/Desktop/ai.storyteller.pdfcraft.desktop",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.photocraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 21 ~/Desktop/ai.storyteller.pdfcraft.desktop",
-      "value": "",
+      "setting": "icon ~/Desktop/ai.storyteller.photocraft.desktop",
+      "value": "row 4 col 1",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 22 row",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.soundcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 22 row",
-      "value": "3",
+      "setting": "icon ~/Desktop/ai.storyteller.soundcraft.desktop",
+      "value": "row 1 col 2",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 23 col",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.vectorcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 23 col",
-      "value": "1",
+      "setting": "icon ~/Desktop/ai.storyteller.vectorcraft.desktop",
+      "value": "row 0 col 2",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 24 trash",
+      "id": "desktop/icons.screen0.yaml:icon ~/Desktop/ai.storyteller.wordcraft.desktop",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 24 trash",
-      "value": "///:",
+      "setting": "icon ~/Desktop/ai.storyteller.wordcraft.desktop",
+      "value": "row 6 col 1",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 25 row",
+      "id": "desktop/icons.screen0.yaml:icon trash:///",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 25 row",
-      "value": "2",
+      "setting": "icon trash:///",
+      "value": "row 2 col 0",
       "type": "yaml",
-      "status": "missing"
+      "status": "implemented"
     },
     {
-      "id": "desktop/icons.screen0.yaml:line 26 col",
+      "id": "desktop/icons.screen0.yaml:monitor geometry",
       "source": "desktop/icons.screen0.yaml",
       "category": "desktop icons",
-      "setting": "line 26 col",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 27 ~/Desktop/ai.storyteller.vectorcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 27 ~/Desktop/ai.storyteller.vectorcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 28 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 28 row",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 29 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 29 col",
-      "value": "2",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 30 ~/Desktop/ai.storyteller.designcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 30 ~/Desktop/ai.storyteller.designcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 31 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 31 row",
-      "value": "5",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 32 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 32 col",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 33 ~/Desktop/ai.storyteller.effectcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 33 ~/Desktop/ai.storyteller.effectcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 34 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 34 row",
-      "value": "6",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 35 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 35 col",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 36 ~/Desktop/ai.storyteller.soundcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 36 ~/Desktop/ai.storyteller.soundcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 37 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 37 row",
-      "value": "1",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 38 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 38 col",
-      "value": "2",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 39 /",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 39 /",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 4 configs",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 4 configs",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 40 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 40 row",
-      "value": "1",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 41 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 41 col",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 42 ~/Desktop/ai.storyteller.figcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 42 ~/Desktop/ai.storyteller.figcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 43 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 43 row",
-      "value": "3",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 44 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 44 col",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 45 ~/Desktop/ai.storyteller.cadcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 45 ~/Desktop/ai.storyteller.cadcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 46 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 46 row",
-      "value": "5",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 47 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 47 col",
-      "value": "1",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 48 ~/Desktop/ai.storyteller.gridcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 48 ~/Desktop/ai.storyteller.gridcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 49 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 49 row",
-      "value": "1",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 5 level",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 5 level",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 50 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 50 col",
-      "value": "1",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 51 ~/Desktop/ai.storyteller.deckcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 51 ~/Desktop/ai.storyteller.deckcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 52 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 52 row",
-      "value": "4",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 53 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 53 col",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 54 ~",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 54 ~",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 55 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 55 row",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 56 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 56 col",
-      "value": "0",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 57 ~/Desktop/ai.storyteller.photocraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 57 ~/Desktop/ai.storyteller.photocraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 58 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 58 row",
-      "value": "4",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 59 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 59 col",
-      "value": "1",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 6 monitors",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 6 monitors",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 60 ~/Desktop/ai.storyteller.lightcraft.desktop",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 60 ~/Desktop/ai.storyteller.lightcraft.desktop",
-      "value": "",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 61 row",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 61 row",
-      "value": "2",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 62 col",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 62 col",
-      "value": "1",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 7 id",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 7 id",
-      "value": "ec67f7b6761b77649a1825c5601d0dd17c7f582e",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 8 display_name",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 8 display_name",
-      "value": "default",
-      "type": "yaml",
-      "status": "missing"
-    },
-    {
-      "id": "desktop/icons.screen0.yaml:line 9 geometry",
-      "source": "desktop/icons.screen0.yaml",
-      "category": "desktop icons",
-      "setting": "line 9 geometry",
-      "value": "",
+      "setting": "monitor geometry",
+      "value": "1440x900",
       "type": "yaml",
       "status": "missing"
     },
@@ -3292,6 +2914,24 @@
       "setting": "saver/idle-activation/enabled",
       "value": "false",
       "type": "bool",
+      "status": "missing"
+    },
+    {
+      "id": "xfconf/xfce4-settings-manager:last/window-height",
+      "source": "xfconf/xfce4-settings-manager",
+      "category": "xfce4-settings-manager",
+      "setting": "last/window-height",
+      "value": "500",
+      "type": "int",
+      "status": "missing"
+    },
+    {
+      "id": "xfconf/xfce4-settings-manager:last/window-width",
+      "source": "xfconf/xfce4-settings-manager",
+      "category": "xfce4-settings-manager",
+      "setting": "last/window-width",
+      "value": "640",
+      "type": "int",
       "status": "missing"
     },
     {

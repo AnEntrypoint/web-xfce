@@ -16,15 +16,11 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .wallpaper-xfce { background: radial-gradient(circle at 30% 20%, #4574ab, #1c3350 72%); }
 .wallpaper-dusk { background: linear-gradient(160deg, #3b2f52, #b9505f 65%, #eea46a); }
 .wallpaper-slate { background: linear-gradient(180deg, #343a41, #14171b); }
-#icons {
-  position: absolute; top: 12px; left: 12px; bottom: 12px;
-  display: grid; grid-template-rows: repeat(auto-fill, 96px); grid-auto-flow: column; grid-auto-columns: 100px;
-  align-content: start;
-}
+#icons { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
 #surface { position: absolute; inset: 0; pointer-events: none; }
 .window { pointer-events: auto; }
 .desk-icon {
-  width: 96px; height: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+  position: absolute; width: 80px; height: 92px; display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 6px; border: 1px solid transparent; border-radius: 6px; background: none; color: #fff;
   font: inherit; text-shadow: 0 1px 2px #000; cursor: default;
 }

@@ -11,6 +11,14 @@ export class Launcher {
     this.thebirdUrl = thebirdUrl;
   }
 
+  announce(text) {
+    const toasts = document.getElementById("toasts");
+    if (!toasts) return;
+    const toast = el("div", { class: "toast", text });
+    toasts.append(toast);
+    setTimeout(() => toast.remove(), 4000);
+  }
+
   find(id) {
     return this.apps.find((app) => app.id === id);
   }
@@ -18,7 +26,8 @@ export class Launcher {
   open(id) {
     const app = this.find(id);
     if (!app) return;
-    if (app.kind === "x") this.openX(app);
+    if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
+    else if (app.kind === "x") this.openX(app);
     else if (app.kind === "edge") this.openEdge(app);
     else this.openWeb(app);
   }

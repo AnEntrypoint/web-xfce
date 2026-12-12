@@ -29,6 +29,7 @@ new Desktop({
   iconsElement: document.getElementById("icons"),
   launcher,
   apps,
+  layout: settings.desktopIcons ?? [],
 });
 installDeskApi({ manager, launcher, apps, shell });
 installKeyboard({ settings, manager, shell });

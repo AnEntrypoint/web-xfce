@@ -346,5 +346,87 @@
       "Name": "Application Finder",
       "Comment": "Find and launch applications installed on your system"
     }
+  ],
+  "desktopIcons": [
+    {
+      "id": "~/Desktop/ai.storyteller.wordcraft.desktop",
+      "row": 6,
+      "col": 1
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.filmcraft.desktop",
+      "row": 0,
+      "col": 1
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.pdfcraft.desktop",
+      "row": 3,
+      "col": 1
+    },
+    {
+      "id": "trash:///",
+      "row": 2,
+      "col": 0
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.vectorcraft.desktop",
+      "row": 0,
+      "col": 2
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.designcraft.desktop",
+      "row": 5,
+      "col": 0
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.effectcraft.desktop",
+      "row": 6,
+      "col": 0
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.soundcraft.desktop",
+      "row": 1,
+      "col": 2
+    },
+    {
+      "id": "/",
+      "row": 1,
+      "col": 0
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.figcraft.desktop",
+      "row": 3,
+      "col": 0
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.cadcraft.desktop",
+      "row": 5,
+      "col": 1
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.gridcraft.desktop",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.deckcraft.desktop",
+      "row": 4,
+      "col": 0
+    },
+    {
+      "id": "~",
+      "row": 0,
+      "col": 0
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.photocraft.desktop",
+      "row": 4,
+      "col": 1
+    },
+    {
+      "id": "~/Desktop/ai.storyteller.lightcraft.desktop",
+      "row": 2,
+      "col": 1
+    }
   ]
 }

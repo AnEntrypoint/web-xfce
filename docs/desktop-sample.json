@@ -141,6 +141,201 @@
       "surface": "panel",
       "app": "xfce4-panel",
       "bounds": {
+        "height": 27,
+        "width": 1536,
+        "x": 0,
+        "y": 0
+      },
+      "nodes": [
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "Applications",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "oscraft net client - Chromium",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Signal - Chromium",
+          "states": [
+            "offscreen"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Chromium",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Thunar",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "web-xfce - Thunar",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Xfce Terminal",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Terminal - Role: Zero-Trust Closed-World Auditor.",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "xfce4-settings-manager",
+          "states": [
+            "checked",
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "switch",
+          "name": "Settings",
+          "states": [
+            "checked"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group",
+          "actions": [
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "button",
+          "actions": [
+            "Click",
+            "SetFocus"
+          ]
+        },
+        {
+          "role": "switch",
+          "states": [
+            "hidden"
+          ],
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "2026-12-12",
+          "actions": [
+            "Click"
+          ]
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "group"
+        },
+        {
+          "role": "switch",
+          "name": "dev",
+          "actions": [
+            "Click"
+          ]
+        }
+      ]
+    },
+    {
+      "surface": "panel",
+      "app": "xfce4-panel",
+      "bounds": {
         "height": 49,
         "width": 306,
         "x": 615,
@@ -260,366 +455,6 @@
           "name": "Directory Menu",
           "actions": [
             "Click"
-          ]
-        }
-      ]
-    },
-    {
-      "surface": "panel",
-      "app": "xfce4-panel",
-      "bounds": {
-        "height": 27,
-        "width": 1536,
-        "x": 0,
-        "y": 0
-      },
-      "nodes": [
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "switch",
-          "name": "Applications",
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "switch",
-          "name": "oscraft net client - Chromium",
-          "states": [
-            "offscreen"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "Signal - Chromium",
-          "states": [
-            "offscreen"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "Chromium",
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "Thunar",
-          "states": [
-            "hidden"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "web-xfce - Thunar",
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "Xfce Terminal",
-          "states": [
-            "hidden"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "Terminal - ✳ Claude Code",
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "xfce4-appfinder",
-          "states": [
-            "hidden"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "Application Finder",
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "xfce4-settings-manager",
-          "states": [
-            "hidden"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "switch",
-          "name": "Settings",
-          "states": [
-            "checked"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group",
-          "actions": [
-            "SetFocus"
-          ]
-        },
-        {
-          "role": "button",
-          "actions": [
-            "Click",
-            "SetFocus"
-          ]
-        },
-        {
-          "role": "button",
-          "actions": [
-            "Click",
-            "SetFocus"
-          ]
-        },
-        {
-          "role": "switch",
-          "states": [
-            "hidden"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "switch",
-          "name": "2026-12-12",
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "switch",
-          "name": "dev",
-          "actions": [
-            "Click"
-          ]
-        }
-      ]
-    },
-    {
-      "surface": "appfinder",
-      "app": "xfce4-appfinder",
-      "bounds": {
-        "height": 422,
-        "width": 580,
-        "x": 483,
-        "y": 231
-      },
-      "nodes": [
-        {
-          "role": "group"
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "textfield",
-          "actions": [
-            "Click",
-            "SetValue",
-            "TypeText",
-            "SetFocus"
-          ]
-        },
-        {
-          "role": "image",
-          "name": "go-up-symbolic",
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "group",
-          "actions": [
-            "SetFocus"
-          ]
-        },
-        {
-          "role": "scrollarea",
-          "states": [
-            "hidden"
-          ],
-          "actions": [
-            "SetFocus",
-            "Scroll"
-          ]
-        },
-        {
-          "role": "table",
-          "states": [
-            "offscreen"
-          ],
-          "actions": [
-            "Select",
-            "SetFocus",
-            "Scroll"
-          ]
-        },
-        {
-          "role": "column",
-          "states": [
-            "offscreen"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "scrollbar",
-          "states": [
-            "offscreen"
-          ],
-          "actions": [
-            "SetValue"
-          ]
-        },
-        {
-          "role": "scrollbar",
-          "states": [
-            "offscreen"
-          ],
-          "actions": [
-            "SetValue"
-          ]
-        },
-        {
-          "role": "scrollarea",
-          "actions": [
-            "SetFocus",
-            "Scroll"
-          ]
-        },
-        {
-          "role": "table",
-          "actions": [
-            "Select",
-            "SetFocus",
-            "Scroll"
-          ]
-        },
-        {
-          "role": "column",
-          "states": [
-            "hidden"
-          ],
-          "actions": [
-            "Click"
-          ]
-        },
-        {
-          "role": "scrollbar",
-          "states": [
-            "offscreen"
-          ],
-          "actions": [
-            "SetValue"
-          ]
-        },
-        {
-          "role": "scrollbar",
-          "actions": [
-            "SetValue"
-          ]
-        },
-        {
-          "role": "group"
-        },
-        {
-          "role": "button",
-          "name": "Preferences",
-          "actions": [
-            "Click",
-            "SetFocus"
-          ]
-        },
-        {
-          "role": "button",
-          "name": "Launch",
-          "states": [
-            "disabled"
-          ],
-          "actions": [
-            "Click",
-            "SetFocus"
           ]
         }
       ]

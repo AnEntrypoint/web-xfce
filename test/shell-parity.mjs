@@ -172,7 +172,7 @@ const passed = Object.entries(checks).filter(([, list]) => list.length && list.e
 const failedRows = Object.entries(checks).filter(([, list]) => list.some((v) => !v)).map(([id]) => id).sort();
 const invIds = new Set(inventory.map((row) => row.id));
 const unknown = passed.filter((id) => !invIds.has(id));
-fs.writeFileSync(path.join(root, "web", "parity", "implemented.json"), JSON.stringify(passed, null, 2) + "\n");
+fs.writeFileSync(path.join(root, "web", "parity", "shell-parity.json"), JSON.stringify(passed, null, 2) + "\n");
 fs.writeFileSync(path.join(root, "docs", "shell-parity-witness.json"), JSON.stringify({ checks: results, rowsPassing: passed, rowsFailing: failedRows, unknownRows: unknown }, null, 2) + "\n");
 console.log(JSON.stringify({ checks: results, rowsPassing: passed.length, rowsFailing: failedRows, unknown }, null, 1));
 process.exit(results.error || failedRows.length || unknown.length ? 1 : 0);

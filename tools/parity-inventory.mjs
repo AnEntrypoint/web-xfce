@@ -6,8 +6,10 @@ import { parseXfconf } from "./xfconf-parse.mjs";
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const xfce = process.env.XFCE_HOME ?? "/config/.config/xfce4";
 const home = process.env.OWNER_HOME ?? "/config/";
-const implementedFile = path.join(root, "web", "parity", "implemented.json");
-const implemented = new Set(fs.existsSync(implementedFile) ? JSON.parse(fs.readFileSync(implementedFile, "utf8")) : []);
+const witnessDir = path.join(root, "web", "parity");
+const implemented = new Set(
+  fs.readdirSync(witnessDir).filter((name) => name.endsWith(".json")).sort().flatMap((name) => JSON.parse(fs.readFileSync(path.join(witnessDir, name), "utf8"))),
+);
 
 const redact = (text) => String(text).split(home).join("~/").replace(/\/config(?=\/|\s|\||$)/g, "~");
 
@@ -60,13 +62,35 @@ if (fs.existsSync(accels)) {
 }
 
 const iconsYaml = path.join(xfce, "desktop", "icons.screen0.yaml");
+const desktopIcons = [];
 if (fs.existsSync(iconsYaml)) {
   const lines = fs.readFileSync(iconsYaml, "utf8").split("\n");
-  lines.forEach((line, index) => {
-    if (!line.trim() || line.trim().startsWith("#")) return;
-    const m = /^(\s*)(-\s*)?("?[^:]+"?):\s*(.*)$/.exec(line);
-    if (m) addRow("desktop/icons.screen0.yaml", "desktop icons", "line " + (index + 1) + " " + m[3].replace(/"/g, "").trim(), m[4].replace(/"/g, ""), "yaml");
-  });
+  let target = null;
+  for (const line of lines) {
+    const keyed = /^ {4}"?(.+?)"?:\s*$/.exec(line);
+    if (keyed) {
+      target = keyed[1];
+      continue;
+    }
+    if (!/^ {6}\S/.test(line) || target === null) {
+      if (/^\S|^ {2}\S/.test(line)) target = null;
+      continue;
+    }
+    const field = /^ {6}(row|col):\s*(\d+)/.exec(line);
+    if (field) {
+      const icon = desktopIcons.find((entry) => entry.file === target) ?? (() => {
+        const created = { file: target, id: redact(target), row: null, col: null };
+        desktopIcons.push(created);
+        return created;
+      })();
+      icon[field[1]] = Number(field[2]);
+    }
+  }
+  for (const icon of desktopIcons) {
+    addRow("desktop/icons.screen0.yaml", "desktop icons", "icon " + icon.id, "row " + icon.row + " col " + icon.col, "yaml");
+  }
+  const geometry = lines.join("\n").match(/geometry:\n\s+x: -?\d+\n\s+y: -?\d+\n\s+width: (\d+)\n\s+height: (\d+)/);
+  if (geometry) addRow("desktop/icons.screen0.yaml", "desktop icons", "monitor geometry", geometry[1] + "x" + geometry[2], "yaml");
 }
 
 
@@ -97,7 +121,7 @@ for (const dir of fs.readdirSync(panelDir).filter((d) => d.startsWith("launcher-
   }
 }
 fs.mkdirSync(path.join(root, "web", "config"), { recursive: true });
-fs.writeFileSync(path.join(root, "web", "config", "xfconf.json"), JSON.stringify({ channels: exported, launchers }, null, 2) + "\n");
+fs.writeFileSync(path.join(root, "web", "config", "xfconf.json"), JSON.stringify({ channels: exported, launchers, desktopIcons: desktopIcons.map(({ id, row, col }) => ({ id, row, col })) }, null, 2) + "\n");
 
 const sorted = rows.sort((a, b) => a.id.localeCompare(b.id));
 for (const row of sorted) row.status = implemented.has(row.id) ? "implemented" : "missing";

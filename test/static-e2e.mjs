@@ -1,6 +1,7 @@
 import { createRequire } from "node:module";
 import path from "node:path";
 import fs from "node:fs";
+import { fileURLToPath } from "node:url";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? "/data/workspace/ccvdemo/node_modules/playwright-core/index.js");
@@ -35,4 +36,5 @@ await browser.close();
 
 const result = { icons, errors, hostedNote: checks.hostedNote };
 console.log(JSON.stringify(result, null, 2));
-process.exit(icons.length === 3 && errors.length === 0 && checks.hostedNote ? 0 : 1);
+const hostedApps = JSON.parse(fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "web", "config", "apps.json"), "utf8")).apps.filter((app) => !app.local);
+process.exit(icons.length === hostedApps.length && errors.length === 0 && checks.hostedNote ? 0 : 1);
