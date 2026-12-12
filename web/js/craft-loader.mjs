@@ -123,6 +123,7 @@ export class CraftLoader extends EventTarget {
         reject(error);
         return;
       }
+      this.frame = frame;
       const started = Date.now();
       const poll = () => {
         try {
@@ -130,6 +131,7 @@ export class CraftLoader extends EventTarget {
           if (loader) {
             const ready = frame.contentWindow.navigator?.serviceWorker?.ready;
             Promise.race([ready ?? Promise.resolve(), new Promise((done) => setTimeout(done, 20000))]).then(() => resolve(this.attach(loader)), () => resolve(this.attach(loader)));
+            this.watchFrame();
             return;
           }
         } catch (error) {
@@ -151,6 +153,21 @@ export class CraftLoader extends EventTarget {
       throw error;
     });
     return this.connecting;
+  }
+
+  watchFrame() {
+    clearInterval(this.watcher);
+    this.watcher = setInterval(() => {
+      try {
+        const current = this.frame?.contentWindow?.THEBIRD_CRAFT_LOADER;
+        if (current && current !== this.loader) {
+          this.attach(current);
+          this.dispatchEvent(new Event("loader-replaced"));
+        }
+      } catch {
+        clearInterval(this.watcher);
+      }
+    }, 500);
   }
 
   sync() {
@@ -177,14 +194,15 @@ export class CraftLoader extends EventTarget {
     await this.connect();
     this.statuses.set(app, fromLoaderStatus(app, this.loader.status(app)));
     this.emit("status", { app, status: this.status(app) });
-    try {
-      const info = await this.loader.open(app);
-      this.urls.set(app, info.url);
+    for (;;) {
+      const loader = this.loader;
+      const replaced = new Promise((resolve) => this.addEventListener("loader-replaced", resolve, { once: true }));
+      const outcome = await Promise.race([loader.open(app).then((info) => ({ info }), (error) => ({ error })), replaced.then(() => ({ replaced: true }))]);
+      if (outcome.replaced) continue;
       this.update(app);
-      return info;
-    } catch (error) {
-      this.update(app);
-      throw error;
+      if (outcome.error) throw outcome.error;
+      this.urls.set(app, outcome.info.url);
+      return outcome.info;
     }
   }
 
