@@ -75,13 +75,13 @@ try {
   const photo = await client.callTool({ name: "desktop_open_file", arguments: { path: "/workspace/photo.jpg" } });
   check("unknownFileIsError", photo.isError === true);
 
-  await client.callTool({ name: "desktop_launch", arguments: { app: "trash" } });
+  await client.callTool({ name: "desktop_key", arguments: { key: "PrintScreen" } });
   await sleep(900);
   const noticeList = JSON.parse((await client.callTool({ name: "desktop_list_apps", arguments: {} })).content[0].text);
   check("appsListed", ["cadcraft", "wordcraft", "thebird", "editor"].every((id) => noticeList.some((app) => app.id === id)));
   const notifications = await client.readResource({ uri: "desktop://notifications" });
   const noticeText = JSON.parse(notifications.contents[0].text).map((entry) => entry.text);
-  check("notificationResourceUpdated", noticeText.some((text) => text.includes("Trash")) && updates.includes("desktop://notifications"));
+  check("notificationResourceUpdated", noticeText.some((text) => text.includes("Screenshot")) && updates.includes("desktop://notifications"));
   check("windowResourceUpdated", updates.includes("desktop://windows"));
 
   const terminal = JSON.parse(textOf(await client.callTool({ name: "desktop_launch", arguments: { app: "thebird" } })))?.windows?.[0] ?? null;

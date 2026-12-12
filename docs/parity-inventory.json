@@ -1654,7 +1654,7 @@
       "setting": "commands/custom/<Alt>F2",
       "value": "xfce4-appfinder --collapsed",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>F2/startup-notify",
@@ -1672,7 +1672,7 @@
       "setting": "commands/custom/<Alt>F3",
       "value": "xfce4-appfinder",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>F3/startup-notify",
@@ -1717,7 +1717,7 @@
       "setting": "commands/custom/<Primary><Alt>f",
       "value": "thunar",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Primary><Alt>l",
@@ -1744,7 +1744,7 @@
       "setting": "commands/custom/<Primary><Shift>Escape",
       "value": "xfce4-taskmanager",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Primary>Escape",
@@ -1771,7 +1771,7 @@
       "setting": "commands/custom/<Super>e",
       "value": "thunar",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Super>p",
@@ -1789,7 +1789,7 @@
       "setting": "commands/custom/<Super>r",
       "value": "xfce4-appfinder -c",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Super>r/startup-notify",
@@ -1870,7 +1870,7 @@
       "setting": "xfwm4/custom/<Alt><Shift>Tab",
       "value": "cycle_reverse_windows_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>Delete",
@@ -1879,7 +1879,7 @@
       "setting": "xfwm4/custom/<Alt>Delete",
       "value": "del_workspace_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>F10",
@@ -1897,7 +1897,7 @@
       "setting": "xfwm4/custom/<Alt>F11",
       "value": "fullscreen_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>F12",
@@ -1906,7 +1906,7 @@
       "setting": "xfwm4/custom/<Alt>F12",
       "value": "above_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>F4",
@@ -1924,7 +1924,7 @@
       "setting": "xfwm4/custom/<Alt>F6",
       "value": "stick_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>F7",
@@ -1960,7 +1960,7 @@
       "setting": "xfwm4/custom/<Alt>Insert",
       "value": "add_workspace_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Alt>space",
@@ -2005,7 +2005,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>End",
       "value": "move_window_next_workspace_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>Home",
@@ -2014,7 +2014,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>Home",
       "value": "move_window_prev_workspace_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_1",
@@ -2023,7 +2023,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_1",
       "value": "move_window_workspace_1_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_2",
@@ -2032,7 +2032,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_2",
       "value": "move_window_workspace_2_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_3",
@@ -2041,7 +2041,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_3",
       "value": "move_window_workspace_3_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_4",
@@ -2050,7 +2050,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_4",
       "value": "move_window_workspace_4_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_5",
@@ -2059,7 +2059,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_5",
       "value": "move_window_workspace_5_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_6",
@@ -2068,7 +2068,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_6",
       "value": "move_window_workspace_6_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_7",
@@ -2077,7 +2077,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_7",
       "value": "move_window_workspace_7_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_8",
@@ -2086,7 +2086,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_8",
       "value": "move_window_workspace_8_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>KP_9",
@@ -2095,7 +2095,7 @@
       "setting": "xfwm4/custom/<Primary><Alt>KP_9",
       "value": "move_window_workspace_9_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary><Alt>Left",
@@ -2167,7 +2167,7 @@
       "setting": "xfwm4/custom/<Primary>F10",
       "value": "workspace_10_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F11",
@@ -2176,7 +2176,7 @@
       "setting": "xfwm4/custom/<Primary>F11",
       "value": "workspace_11_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F12",
@@ -2185,7 +2185,7 @@
       "setting": "xfwm4/custom/<Primary>F12",
       "value": "workspace_12_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F2",
@@ -2203,7 +2203,7 @@
       "setting": "xfwm4/custom/<Primary>F3",
       "value": "workspace_3_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F4",
@@ -2212,7 +2212,7 @@
       "setting": "xfwm4/custom/<Primary>F4",
       "value": "workspace_4_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F5",
@@ -2221,7 +2221,7 @@
       "setting": "xfwm4/custom/<Primary>F5",
       "value": "workspace_5_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F6",
@@ -2230,7 +2230,7 @@
       "setting": "xfwm4/custom/<Primary>F6",
       "value": "workspace_6_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F7",
@@ -2239,7 +2239,7 @@
       "setting": "xfwm4/custom/<Primary>F7",
       "value": "workspace_7_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F8",
@@ -2248,7 +2248,7 @@
       "setting": "xfwm4/custom/<Primary>F8",
       "value": "workspace_8_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Primary>F9",
@@ -2257,7 +2257,7 @@
       "setting": "xfwm4/custom/<Primary>F9",
       "value": "workspace_9_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Shift><Alt>Page_Down",
@@ -2266,7 +2266,7 @@
       "setting": "xfwm4/custom/<Shift><Alt>Page_Down",
       "value": "lower_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Shift><Alt>Page_Up",
@@ -2275,7 +2275,7 @@
       "setting": "xfwm4/custom/<Shift><Alt>Page_Up",
       "value": "raise_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>KP_Down",
@@ -2284,7 +2284,7 @@
       "setting": "xfwm4/custom/<Super>KP_Down",
       "value": "tile_down_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>KP_End",
@@ -2293,7 +2293,7 @@
       "setting": "xfwm4/custom/<Super>KP_End",
       "value": "tile_down_left_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>KP_Home",
@@ -2302,7 +2302,7 @@
       "setting": "xfwm4/custom/<Super>KP_Home",
       "value": "tile_up_left_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>KP_Left",
@@ -2311,7 +2311,7 @@
       "setting": "xfwm4/custom/<Super>KP_Left",
       "value": "tile_left_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>KP_Next",
@@ -2320,7 +2320,7 @@
       "setting": "xfwm4/custom/<Super>KP_Next",
       "value": "tile_down_right_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>KP_Page_Up",
@@ -2329,7 +2329,7 @@
       "setting": "xfwm4/custom/<Super>KP_Page_Up",
       "value": "tile_up_right_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>KP_Right",
@@ -2338,7 +2338,7 @@
       "setting": "xfwm4/custom/<Super>KP_Right",
       "value": "tile_right_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>KP_Up",
@@ -2347,7 +2347,7 @@
       "setting": "xfwm4/custom/<Super>KP_Up",
       "value": "tile_up_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/<Super>Tab",
@@ -2356,7 +2356,7 @@
       "setting": "xfwm4/custom/<Super>Tab",
       "value": "switch_window_key",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/Down",
