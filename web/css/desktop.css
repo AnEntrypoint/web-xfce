@@ -139,3 +139,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .app-unavailable h3 { margin: 0 0 8px; font-size: 16px; }
 .app-unavailable p { margin: 0 0 8px; }
 .app-unavailable-detail { color: #777; font-size: 12px; }
+
+.craft-progress { text-align: center; padding-top: 18vh; }
+.craft-bar { width: 70%; height: 14px; margin: 16px auto; border: 1px solid #9aa0a8; border-radius: 7px; background: #e8eaee; overflow: hidden; }
+.craft-bar-fill { height: 100%; background: linear-gradient(#7fb0e6, #4f8fd6); transition: width 300ms ease; }

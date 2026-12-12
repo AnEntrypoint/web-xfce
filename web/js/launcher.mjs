@@ -1,6 +1,6 @@
 import { el } from "./dom.mjs";
 import { openPopup } from "./popup.mjs";
-import { craftStatusText } from "./craft-loader.mjs";
+import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
 
 export class Launcher {
@@ -53,6 +53,18 @@ export class Launcher {
       const status = this.craft ? this.craft.status(app.id) : { id: app.id, state: "idle" };
       footer.textContent = this.craft ? craftStatusText(app.name, status) : app.name + ": loader not connected";
       if (stage.dataset.mounted === "frame") return;
+      if (status.state === "downloading" || status.state === "verifying") {
+        const percent = progressOf(status);
+        stage.replaceChildren(
+          el("div", { class: "app-unavailable craft-progress" },
+            el("h3", { text: "Loading " + app.name }),
+            el("div", { class: "craft-bar" }, el("div", { class: "craft-bar-fill", style: { width: (percent ?? 0) + "%" } })),
+            el("p", { class: "craft-progress-text", text: status.state === "verifying" ? "Verifying " + app.name + " " + (status.available ?? "") + "..." : progressText(app.name, status) }),
+            el("p", { class: "app-unavailable-detail", text: "The web build is about 127 MB; the first load is cached, later opens load from the cache." }),
+          ),
+        );
+        return;
+      }
       if (servable(status)) {
         stage.dataset.mounted = "frame";
         stage.replaceChildren(el("iframe", { class: "web-frame craft-frame", src: this.backend.appUrl(app, query), title: app.name, allow: "clipboard-read; clipboard-write; fullscreen" }));

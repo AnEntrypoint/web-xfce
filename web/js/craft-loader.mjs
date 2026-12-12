@@ -44,11 +44,21 @@ export const craftStatusText = (name, status) => {
   return name + ": not loaded yet";
 };
 
-const formatBytes = (bytes) => {
+export const formatBytes = (bytes) => {
   if (!Number.isFinite(bytes)) return "?";
   if (bytes < 1024) return bytes + " B";
   if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
   return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+};
+
+export const progressOf = (status) => (status.total ? Math.min(100, Math.floor((100 * status.received) / status.total)) : null);
+
+export const progressText = (name, status) => {
+  const done = status.received ? formatBytes(status.received) : "0 B";
+  const total = status.total ? " of " + formatBytes(status.total) : "";
+  const speed = status.speed ? " at " + formatBytes(status.speed) + "/s" : "";
+  const percent = progressOf(status);
+  return "Downloading " + name + " " + (status.available ?? "") + ": " + (percent === null ? done : percent + "%  (" + done + total + ")" + speed);
 };
 
 export class CraftLoader extends EventTarget {

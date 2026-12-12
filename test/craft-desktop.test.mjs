@@ -28,7 +28,7 @@ try {
   await page.route(thebird + "/__thebird/events", (route) => route.fulfill({
     status: 200,
     headers: { "content-type": "text/event-stream", "access-control-allow-origin": "*" },
-    body: 'data: {"type":"loaded","app":"wordcraft","version":"0.21.0","source":"cache"}\n\ndata: {"type":"progress","app":"wordcraft","version":"0.22.0","received":500,"total":1000,"speed":2048}\n\ndata: {"type":"update-ready","app":"wordcraft","version":"0.22.0"}\n\n',
+    body: 'data: {"type":"progress","app":"pdfcraft","version":"0.15.0","received":63500000,"total":127000000,"speed":8000000}\n\ndata: {"type":"loaded","app":"wordcraft","version":"0.21.0","source":"cache"}\n\ndata: {"type":"progress","app":"wordcraft","version":"0.22.0","received":500,"total":1000,"speed":2048}\n\ndata: {"type":"update-ready","app":"wordcraft","version":"0.22.0"}\n\n',
   }));
   await page.route(thebird + "/__thebird/craft-web/wordcraft/switch", async (route) => {
     posts.push(route.request().method());
@@ -58,6 +58,11 @@ try {
   await page.evaluate(() => document.querySelectorAll(".popup").forEach((node) => node.remove()));
 
   results.noFetchBeforeUse = siteRequests.length === 0;
+  await page.locator('.desk-icon[data-app="pdfcraft"]').dblclick();
+  await sleep(600);
+  const loading = await page.evaluate(() => ({ text: document.querySelector(".craft-progress-text")?.textContent ?? "", fill: document.querySelector(".craft-bar-fill")?.style.width ?? "" }));
+  results.visibleLoadingCard = loading.text.includes("50%") && loading.text.includes("MB") && loading.fill === "50%";
+  await page.evaluate(() => { const win = [...document.querySelectorAll(".window")].find((node) => node.textContent.includes("PDFCraft")); win?.querySelector(".window-close")?.click(); });
   await page.locator('.desk-icon[data-app="wordcraft"]').dblclick();
   await sleep(300);
   results.fetchedOnFirstUse = siteRequests.length === 1;
