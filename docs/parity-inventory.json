@@ -3121,7 +3121,7 @@
       "setting": "general/easy_click",
       "value": "Alt",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/focus_delay",
@@ -3373,7 +3373,7 @@
       "setting": "general/show_app_icon",
       "value": "false",
       "type": "bool",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/show_dock_shadow",
@@ -3463,7 +3463,7 @@
       "setting": "general/title_alignment",
       "value": "center",
       "type": "string",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/title_font",
@@ -3598,7 +3598,7 @@
       "setting": "general/wrap_cycle",
       "value": "true",
       "type": "bool",
-      "status": "missing"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/wrap_layout",

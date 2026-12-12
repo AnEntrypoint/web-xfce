@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
 const port = Number(process.env.PORT ?? 8842);
-const base = "http://127.0.0.1:" + port + "/";
+const base = process.env.BASE_URL ?? "http://127.0.0.1:" + port + "/";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const inventory = JSON.parse(fs.readFileSync(path.join(root, "docs", "parity-inventory.json"), "utf8")).rows;
 const settings = JSON.parse(fs.readFileSync(path.join(root, "web", "config", "xfconf.json"), "utf8"));
@@ -17,7 +17,7 @@ const K = "xfconf/xfce4-keyboard-shortcuts:";
 const P = "xfconf/xfce4-panel:";
 const W = "xfconf/xfwm4:";
 
-const server = spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
+const server = process.env.BASE_URL ? { kill() {} } : spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
 const checks = {};
 const results = {};
 const check = (rowIds, name, passed) => {
