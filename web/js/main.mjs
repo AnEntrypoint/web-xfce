@@ -8,8 +8,9 @@ import { loadConfig } from "./api.mjs";
 import { loadSettings, valueOf, bool } from "./settings.mjs";
 import { installDeskApi } from "./desk-api.mjs";
 import { installKeyboard } from "./keyboard.mjs";
+import { CraftLoader } from "./craft-loader.mjs";
 
-const { apps, live, thebirdUrl } = await loadConfig();
+const { apps, live, thebirdUrl, craft: craftConfig } = await loadConfig();
 const settings = await loadSettings();
 const layout = valueOf(settings, "xfwm4", "general/button_layout", "O|SHMC");
 const workspaceCount = Number(valueOf(settings, "xfwm4", "general/workspace_count", 4));
@@ -21,9 +22,21 @@ const manager = new WindowManager(document.getElementById("surface"), {
   focusNew: bool(valueOf(settings, "xfwm4", "general/focus_new", "true")),
   centerPlacement: valueOf(settings, "xfwm4", "general/placement_mode", "center") === "center",
 });
-const launcher = new Launcher({ manager, apps, live, thebirdUrl });
+const craft = new CraftLoader({ thebirdUrl, templates: craftConfig ?? {} });
+const launcher = new Launcher({ manager, apps, live, thebirdUrl, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
-new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell });
+new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft });
+craft.addEventListener("change", (event) => {
+  const { type, app, status } = event.detail;
+  if (type === "loaded" && status) shell.notify(status.version ? app + " " + status.version + " loaded from " + (status.source ?? "cache") : app + " loaded");
+  if (type === "update-ready") shell.notify(app + " " + status.available + " is downloaded and verified", { label: "Switch now", run: () => craft.switch(app).catch((error) => shell.notify(error.message)) }, 0);
+  if (type === "progress" && status && status.received === status.total) shell.notify(app + " download complete, verifying");
+  if (type === "error") shell.notify(app + ": " + (event.detail.event.message ?? "load failed"));
+  if (type === "unreachable") shell.notify("thebird craft loader unreachable: " + event.detail.message);
+});
+craft.refresh().then((ok) => {
+  if (ok) craft.connect();
+});
 new Desktop({
   root: document.getElementById("desktop"),
   iconsElement: document.getElementById("icons"),
@@ -31,7 +44,7 @@ new Desktop({
   apps,
   layout: settings.desktopIcons ?? [],
 });
-installDeskApi({ manager, launcher, apps, shell });
+installDeskApi({ manager, launcher, apps, shell, craft });
 installKeyboard({ settings, manager, shell });
 if (!live) {
   document.body.append(

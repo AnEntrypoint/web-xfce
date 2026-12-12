@@ -13,7 +13,8 @@ const TRAY_GLYPH = { blueman: "B", "nm-applet": "\u25C9" };
 const pad = (value) => String(value).padStart(2, "0");
 
 export class Panels {
-  constructor({ top, dock, settings, manager, shell }) {
+  constructor({ top, dock, settings, manager, shell, craft = null }) {
+    this.craft = craft;
     this.top = top;
     this.dock = dock;
     this.settings = settings;
@@ -39,8 +40,29 @@ export class Panels {
       if (node) node.dataset.plugin = plugin.name;
       return node;
     });
-    this.top.replaceChildren(...nodes.filter(Boolean));
+    this.top.replaceChildren(...nodes.filter(Boolean), this.craftNode());
     this.refresh();
+  }
+
+  craftNode() {
+    this.craftButton = el("button", { class: "craft-indicator", hidden: "" });
+    this.craftButton.addEventListener("click", () => {
+      const ready = this.craft?.all().find((status) => status.updateReady);
+      if (ready) this.craft.switch(ready.id).catch((error) => this.shell.notify(error.message));
+    });
+    this.craft?.addEventListener("change", () => this.paintCraft());
+    this.paintCraft();
+    return this.craftButton;
+  }
+
+  paintCraft() {
+    if (!this.craftButton) return;
+    const statuses = this.craft ? this.craft.all() : [];
+    const ready = statuses.find((status) => status.updateReady);
+    const loading = statuses.find((status) => status.state === "downloading");
+    this.craftButton.hidden = !ready && !loading;
+    if (ready) this.craftButton.textContent = "⬆ " + ready.id + " " + ready.available + ", switch now";
+    else if (loading) this.craftButton.textContent = "⟳ " + loading.id + (loading.total ? " " + Math.floor((100 * loading.received) / loading.total) + "%" : "");
   }
 
   topNode(plugin) {

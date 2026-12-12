@@ -24,10 +24,24 @@ export class Shell {
     this.applicationsButton = null;
   }
 
-  notify(text) {
+  notify(text, action = null, timeout = 4000) {
     const note = el("div", { class: "toast", text });
+    if (action) {
+      note.append(
+        el("button", {
+          class: "toast-action",
+          text: action.label,
+          on: {
+            click: () => {
+              action.run();
+              note.remove();
+            },
+          },
+        }),
+      );
+    }
     this.toasts.append(note);
-    setTimeout(() => note.remove(), 4000);
+    if (timeout) setTimeout(() => note.remove(), timeout);
     return note;
   }
 

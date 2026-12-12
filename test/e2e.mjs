@@ -14,7 +14,7 @@ const browser = await chromium.launch({ executablePath: chrome, headless: true, 
 const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
 const errors = [];
 page.on("pageerror", (error) => errors.push("pageerror: " + error.message));
-page.on("console", (message) => { if (message.type() === "error") errors.push("console: " + message.text()); });
+page.on("console", (message) => { if (message.type() === "error" && !message.location().url.includes("/__thebird/craft")) errors.push("console: " + message.text()); });
 
 await page.goto(base + "/", { waitUntil: "load" });
 await page.waitForSelector(".desk-icon");

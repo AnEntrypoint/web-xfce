@@ -18,7 +18,7 @@ const checks = {};
 page.on("pageerror", (error) => errors.push("pageerror: " + error.message));
 page.on("console", (message) => {
   if (message.type() !== "error") return;
-  if (message.location().url.includes("/api/config")) return;
+  if (message.location().url.includes("/api/config") || message.location().url.includes("/__thebird/craft")) return;
   errors.push("console: " + message.text());
 });
 

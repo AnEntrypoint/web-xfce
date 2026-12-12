@@ -1,6 +1,188 @@
 {
   "thebirdUrl": "https://anentrypoint.github.io/thebird",
+  "craft": {
+    "status": "{thebird}/__thebird/craft/web",
+    "events": "{thebird}/__thebird/craft/web/events",
+    "switch": "{thebird}/__thebird/craft/web/{id}/switch",
+    "releases": "https://api.github.com/repos/storytold/{id}/releases?per_page=30",
+    "asset": "{id}-web-{version}.zip"
+  },
   "apps": [
+    {
+      "id": "cadcraft",
+      "name": "CADCraft",
+      "icon": "◬",
+      "kind": "craft",
+      "url": "{thebird}/sites/cadcraft/",
+      "extensions": [
+        ".dxf",
+        ".dwg"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.cadcraft.desktop"
+    },
+    {
+      "id": "deckcraft",
+      "name": "DeckCraft",
+      "icon": "▤",
+      "kind": "craft",
+      "url": "{thebird}/sites/deckcraft/",
+      "extensions": [
+        ".deckcraft",
+        ".pptx",
+        ".odp"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.deckcraft.desktop"
+    },
+    {
+      "id": "designcraft",
+      "name": "DesignCraft",
+      "icon": "◧",
+      "kind": "craft",
+      "url": "{thebird}/sites/designcraft/",
+      "extensions": [],
+      "desktop": "~/Desktop/ai.storyteller.designcraft.desktop"
+    },
+    {
+      "id": "effectcraft",
+      "name": "EffectCraft",
+      "icon": "✦",
+      "kind": "craft",
+      "url": "{thebird}/sites/effectcraft/",
+      "extensions": [],
+      "desktop": "~/Desktop/ai.storyteller.effectcraft.desktop"
+    },
+    {
+      "id": "figcraft",
+      "name": "FigCraft",
+      "icon": "◈",
+      "kind": "craft",
+      "url": "{thebird}/sites/figcraft/",
+      "extensions": [],
+      "desktop": "~/Desktop/ai.storyteller.figcraft.desktop"
+    },
+    {
+      "id": "filmcraft",
+      "name": "FilmCraft",
+      "icon": "🎬",
+      "kind": "craft",
+      "url": "{thebird}/sites/filmcraft/",
+      "extensions": [
+        ".mp4",
+        ".mov",
+        ".mkv"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.filmcraft.desktop"
+    },
+    {
+      "id": "gridcraft",
+      "name": "GridCraft",
+      "icon": "▦",
+      "kind": "craft",
+      "url": "{thebird}/sites/gridcraft/",
+      "extensions": [
+        ".xlsx",
+        ".xlsm",
+        ".xls",
+        ".csv",
+        ".tsv",
+        ".ods"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.gridcraft.desktop"
+    },
+    {
+      "id": "lightcraft",
+      "name": "LightCraft",
+      "icon": "☀",
+      "kind": "craft",
+      "url": "{thebird}/sites/lightcraft/",
+      "extensions": [],
+      "desktop": "~/Desktop/ai.storyteller.lightcraft.desktop"
+    },
+    {
+      "id": "pdfcraft",
+      "name": "PDFCraft",
+      "icon": "📄",
+      "kind": "craft",
+      "url": "{thebird}/sites/pdfcraft/",
+      "extensions": [
+        ".pdf"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.pdfcraft.desktop"
+    },
+    {
+      "id": "photocraft",
+      "name": "PhotoCraft",
+      "icon": "◉",
+      "kind": "craft",
+      "url": "{thebird}/sites/photocraft/",
+      "extensions": [
+        ".pcraft"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.photocraft.desktop"
+    },
+    {
+      "id": "soundcraft",
+      "name": "SoundCraft",
+      "icon": "♫",
+      "kind": "craft",
+      "url": "{thebird}/sites/soundcraft/",
+      "extensions": [
+        ".wav",
+        ".mp3",
+        ".flac"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.soundcraft.desktop"
+    },
+    {
+      "id": "vectorcraft",
+      "name": "VectorCraft",
+      "icon": "✒",
+      "kind": "craft",
+      "url": "{thebird}/sites/vectorcraft/",
+      "extensions": [
+        ".svg",
+        ".ai",
+        ".eps"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.vectorcraft.desktop"
+    },
+    {
+      "id": "wordcraft",
+      "name": "WordCraft",
+      "icon": "✎",
+      "kind": "craft",
+      "url": "{thebird}/sites/wordcraft/",
+      "extensions": [
+        ".docx",
+        ".doc",
+        ".odt",
+        ".rtf",
+        ".md",
+        ".txt"
+      ],
+      "desktop": "~/Desktop/ai.storyteller.wordcraft.desktop"
+    },
+    {
+      "id": "home",
+      "name": "Home",
+      "icon": "🏠",
+      "kind": "unavailable",
+      "desktop": "~"
+    },
+    {
+      "id": "filesystem",
+      "name": "File System",
+      "icon": "🖴",
+      "kind": "unavailable",
+      "desktop": "/"
+    },
+    {
+      "id": "trash",
+      "name": "Trash",
+      "icon": "🗑",
+      "kind": "unavailable",
+      "desktop": "trash:///"
+    },
     {
       "id": "thebird",
       "name": "Thebird",
@@ -9,39 +191,6 @@
       "url": "{thebird}/",
       "width": 980,
       "height": 620
-    },
-    {
-      "id": "gridcraft",
-      "name": "GridCraft",
-      "icon": "▦",
-      "kind": "web",
-      "local": true,
-      "url": "{thebird}/sites/gridcraft/",
-      "width": 1100,
-      "height": 700,
-      "desktop": "~/Desktop/ai.storyteller.gridcraft.desktop"
-    },
-    {
-      "id": "wordcraft",
-      "name": "WordCraft",
-      "icon": "✎",
-      "kind": "web",
-      "local": true,
-      "url": "{thebird}/sites/wordcraft/",
-      "width": 1000,
-      "height": 720,
-      "desktop": "~/Desktop/ai.storyteller.wordcraft.desktop"
-    },
-    {
-      "id": "pdfcraft",
-      "name": "PDFCraft",
-      "icon": "📄",
-      "kind": "web",
-      "local": true,
-      "url": "{thebird}/sites/pdfcraft/",
-      "width": 1000,
-      "height": 720,
-      "desktop": "~/Desktop/ai.storyteller.pdfcraft.desktop"
     },
     {
       "id": "edge-demo",
@@ -73,97 +222,6 @@
       ],
       "width": 240,
       "height": 240
-    },
-    {
-      "id": "filmcraft",
-      "name": "FilmCraft",
-      "icon": "🎬",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.filmcraft.desktop"
-    },
-    {
-      "id": "vectorcraft",
-      "name": "VectorCraft",
-      "icon": "✒",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.vectorcraft.desktop"
-    },
-    {
-      "id": "designcraft",
-      "name": "DesignCraft",
-      "icon": "◧",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.designcraft.desktop"
-    },
-    {
-      "id": "effectcraft",
-      "name": "EffectCraft",
-      "icon": "✦",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.effectcraft.desktop"
-    },
-    {
-      "id": "soundcraft",
-      "name": "SoundCraft",
-      "icon": "♫",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.soundcraft.desktop"
-    },
-    {
-      "id": "figcraft",
-      "name": "FigCraft",
-      "icon": "◈",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.figcraft.desktop"
-    },
-    {
-      "id": "cadcraft",
-      "name": "CADCraft",
-      "icon": "◬",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.cadcraft.desktop"
-    },
-    {
-      "id": "deckcraft",
-      "name": "DeckCraft",
-      "icon": "▤",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.deckcraft.desktop"
-    },
-    {
-      "id": "photocraft",
-      "name": "PhotoCraft",
-      "icon": "◉",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.photocraft.desktop"
-    },
-    {
-      "id": "lightcraft",
-      "name": "LightCraft",
-      "icon": "☀",
-      "kind": "unavailable",
-      "desktop": "~/Desktop/ai.storyteller.lightcraft.desktop"
-    },
-    {
-      "id": "home",
-      "name": "Home",
-      "icon": "🏠",
-      "kind": "unavailable",
-      "desktop": "~"
-    },
-    {
-      "id": "filesystem",
-      "name": "File System",
-      "icon": "🖴",
-      "kind": "unavailable",
-      "desktop": "/"
-    },
-    {
-      "id": "trash",
-      "name": "Trash",
-      "icon": "🗑",
-      "kind": "unavailable",
-      "desktop": "trash:///"
     }
   ]
 }

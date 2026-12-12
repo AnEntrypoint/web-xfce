@@ -1,4 +1,4 @@
-export const installDeskApi = ({ manager, launcher, apps, shell }) => {
+export const installDeskApi = ({ manager, launcher, apps, shell, craft = null }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
     id: win.id,
@@ -75,6 +75,12 @@ export const installDeskApi = ({ manager, launcher, apps, shell }) => {
       launcher.open(appId);
       return true;
     },
+    openFile: (name) => {
+      const app = launcher.openFile(name);
+      return app ? app.id : null;
+    },
+    craft: () => (craft ? craft.all() : []),
+    craftSwitch: (id) => (craft ? craft.switch(id).then(() => true) : Promise.resolve(false)),
     runExec: (exec) => (shell ? shell.runExec(exec) : null),
     notify: (text) => {
       if (!shell) return false;

@@ -2,13 +2,52 @@ import { XView } from "./xview.mjs";
 import { el } from "./dom.mjs";
 import { api } from "./api.mjs";
 import { openPopup } from "./popup.mjs";
+import { craftStatusText } from "./craft-loader.mjs";
+import { appForFile } from "./associations.mjs";
 
 export class Launcher {
-  constructor({ manager, apps, live, thebirdUrl }) {
+  constructor({ manager, apps, live, thebirdUrl, craft = null }) {
     this.manager = manager;
     this.apps = apps;
     this.live = live;
     this.thebirdUrl = thebirdUrl;
+    this.craft = craft;
+  }
+
+  openFile(name) {
+    const app = appForFile(name, this.apps);
+    if (!app) return null;
+    this.open(app.id, { file: name });
+    return app;
+  }
+
+  openCraft(app, { file } = {}) {
+    const query = file ? "?file=" + encodeURIComponent(file) : "";
+    const src = app.url.replaceAll("{thebird}", this.thebirdUrl) + query;
+    const footer = el("div", { class: "craft-status" });
+    const paint = (status) => {
+      footer.textContent = this.craft ? craftStatusText(app.name, status) : app.name + ": loader not connected";
+    };
+    this.manager.open({
+      title: app.name,
+      icon: app.icon,
+      width: app.width,
+      height: app.height,
+      render: (body) => {
+        body.append(el("iframe", { class: "web-frame craft-frame", src, title: app.name, allow: "clipboard-read; clipboard-write; fullscreen" }), footer);
+      },
+    });
+    paint(this.craft ? this.craft.status(app.id) : {});
+    if (this.craft) {
+      const listener = (event) => {
+        if (!footer.isConnected) {
+          this.craft.removeEventListener("change", listener);
+          return;
+        }
+        if (event.detail.app === app.id || event.detail.type === "unreachable" || event.detail.type === "refresh") paint(this.craft.status(app.id));
+      };
+      this.craft.addEventListener("change", listener);
+    }
   }
 
   announce(text) {
@@ -23,10 +62,11 @@ export class Launcher {
     return this.apps.find((app) => app.id === id);
   }
 
-  open(id) {
+  open(id, options = {}) {
     const app = this.find(id);
     if (!app) return;
-    if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
+    if (app.kind === "craft") this.openCraft(app, options);
+    else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else if (app.kind === "x") this.openX(app);
     else if (app.kind === "edge") this.openEdge(app);
     else this.openWeb(app);
@@ -197,6 +237,9 @@ export class Launcher {
         { separator: true },
         { header: "Edge processes on X" },
         ...group("edge"),
+        { separator: true },
+        { header: "Artcraft" },
+        ...group("craft"),
       ],
     });
   }

@@ -39,10 +39,10 @@ try {
   }
   const cells = placed.map((icon) => icon.left + "," + icon.top);
   results.noOverlap = new Set(cells).size === cells.length;
-  const launched = await page.evaluate(() => window.webxfce.launch("filmcraft"));
-  const shown = await page.evaluate(() => document.querySelectorAll("#toasts .toast").length);
-  results.unavailableNotice = launched === true && shown > 0;
-  results.noticeText = (await page.evaluate(() => document.querySelector("#toasts .toast")?.textContent ?? "")).includes("stage 3");
+  const beforeCraft = await page.evaluate(() => window.webxfce.windows().length);
+  await page.evaluate(() => window.webxfce.launch("filmcraft"));
+  await sleep(300);
+  results.craftIconOpensWindow = (await page.evaluate(() => window.webxfce.windows().length)) === beforeCraft + 1;
   results.pageErrors = pageErrors.length === 0;
   fs.writeFileSync(path.join(root, "web", "parity", "desktop-icons.json"), JSON.stringify(verified.map((key) => "desktop/icons.screen0.yaml:icon " + key), null, 2) + "\n");
 } catch (error) {

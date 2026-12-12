@@ -29,6 +29,7 @@ export const loadConfig = async () => {
     return {
       live: false,
       thebirdUrl: file.thebirdUrl,
+      craft: file.craft,
       apps: file.apps
         .filter((app) => !app.local)
         .map((app) => ({ ...app, url: app.url?.replaceAll("{thebird}", file.thebirdUrl) })),

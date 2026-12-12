@@ -70,7 +70,7 @@ const authorized = (token, session) => Boolean(session && session.token) && type
 const handleApi = async (req, res, url) => {
 
   if (req.method === "GET" && url.pathname === "/api/config") {
-    return send(res, 200, { apps: clientApps(), displays: displays.list(), thebirdUrl });
+    return send(res, 200, { apps: clientApps(), displays: displays.list(), thebirdUrl, craft: config.craft ?? null });
   }
   if (req.method === "POST" && url.pathname === "/api/displays") {
     if (!trusted(req)) return send(res, 403, { error: "untrusted request" });

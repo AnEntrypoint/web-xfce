@@ -36,7 +36,7 @@ try {
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 15000 });
   await sleep(400);
 
-  const topOrder = await page.evaluate(() => [...document.querySelectorAll("#panel-top > *")].map((n) => n.dataset.plugin));
+  const topOrder = await page.evaluate(() => [...document.querySelectorAll("#panel-top > [data-plugin]")].map((n) => n.dataset.plugin));
   const expectedTop = ["applicationsmenu", "tasklist", "separator", "pager", "separator", "systray", "separator", "clock", "separator", "actions"];
   check([P + "panels/panel-1/plugin-ids", ...[1,2,3,4,5,6,7,8,9,10].map((n) => P + "plugins/plugin-" + n)], "top panel plugin order", JSON.stringify(topOrder) === JSON.stringify(expectedTop));
   check([P + "plugins/plugin-6/known-items"], "tray known items", await page.evaluate(() => document.querySelectorAll(".tray-item").length) === 2);
