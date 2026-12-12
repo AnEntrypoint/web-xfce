@@ -133,3 +133,9 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .craft-indicator { height: 22px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 4px; background: rgba(79, 143, 214, 0.35); color: inherit; font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
 .craft-indicator[hidden] { display: none; }
 .toast-action { margin-left: 10px; padding: 3px 8px; border: 1px solid #7fb0e6; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
+
+.craft-stage { position: absolute; inset: 0 0 24px 0; overflow: hidden; }
+.app-unavailable { padding: 24px; color: #333; line-height: 1.5; }
+.app-unavailable h3 { margin: 0 0 8px; font-size: 16px; }
+.app-unavailable p { margin: 0 0 8px; }
+.app-unavailable-detail { color: #777; font-size: 12px; }

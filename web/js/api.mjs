@@ -22,14 +22,10 @@ export const api = {
 };
 
 export const loadConfig = async () => {
-  try {
-    return { ...(await api.config()), live: true };
-  } catch {
-    const file = await fetch("config/apps.json").then(json);
-    return {
-      live: false,
-      backend: file.backend,
-      apps: file.apps.filter((app) => !app.local),
-    };
-  }
+  const file = await fetch("config/apps.json").then(json);
+  return {
+    live: false,
+    backend: file.backend,
+    apps: file.apps.filter((app) => !app.local),
+  };
 };

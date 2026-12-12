@@ -2,7 +2,7 @@ import readline from "node:readline";
 import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
-const DESKTOP_URL = process.env.DESKTOP_URL ?? "http://127.0.0.1:8800/";
+const DESKTOP_URL = process.env.DESKTOP_URL ?? "https://anentrypoint.github.io/web-xfce/";
 const CHROME = process.env.CHROME_BIN ?? "/data/cache/bin/chromium";
 const PROTOCOL = "2024-11-05";
 

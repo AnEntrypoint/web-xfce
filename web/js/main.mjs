@@ -51,12 +51,3 @@ new Desktop({
 installDeskApi({ manager, launcher, apps, shell, craft });
 installBackendBridge({ backend });
 installKeyboard({ settings, manager, shell });
-if (!live) {
-  document.body.append(
-    el("div", {
-      id: "hosted-note",
-      class: "hosted-note",
-      text: "Hosted demo: web apps and the Thebird window work here. Native X apps and edge processes need the local desktop server: run \"npm start\" in web-xfce.",
-    }),
-  );
-}

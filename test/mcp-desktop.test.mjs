@@ -71,7 +71,7 @@ try {
   const subscribed = await rpc("resources/subscribe", { uri: "desktop://windows" });
   checks.subscribed = Boolean(subscribed.result);
   await sleep(700);
-  const launched = textOf(await tool("desktop_launch", { app: "xclock" }));
+  const launched = textOf(await tool("desktop_launch", { app: "editor" }));
   checks.launchedTitle = launched.windows[0]?.title ?? null;
   const clockId = launched.windows[0]?.id;
   const listed = textOf(await tool("desktop_list_windows"));
@@ -83,7 +83,7 @@ try {
   checks.resized = textOf(await tool("desktop_resize", { id: clockId, width: 420, height: 300 })).ok;
   const afterResize = textOf(await tool("desktop_list_windows")).find((w) => w.id === clockId);
   checks.resizedTo = afterResize ? [afterResize.width, afterResize.height] : null;
-  const launched2 = textOf(await tool("desktop_launch", { app: "xterm" }));
+  const launched2 = textOf(await tool("desktop_launch", { app: "wordcraft" }));
   await sleep(2500);
   checks.resourceUpdateSeen = notes.some((n) => n.method === "notifications/resources/updated" && n.params.uri === "desktop://windows");
   const read = textOf(await tool("desktop_read_window", { id: clockId }));
@@ -104,7 +104,7 @@ try {
 } catch (error) {
   checks.error = String(error.message ?? error).slice(0, 300);
 }
-const ok = checks.serverName === "web-xfce-desktop" && checks.toolCount >= 16 && checks.hasCore && checks.screenshotType === "image/png" && checks.screenshotBytes > 5000 && checks.appCount >= 4 && checks.subscribed && checks.launchedTitle === "Clock (X)" && JSON.stringify(checks.movedTo) === "[200,150]" && JSON.stringify(checks.resizedTo) === "[420,300]" && checks.resourceUpdateSeen && checks.openFileIsError && checks.openFileOpensWordcraft && checks.notificationsReadable && checks.craftResourceReadable && checks.windowsAfterClose === 0 && !checks.error;
+const ok = checks.serverName === "web-xfce-desktop" && checks.toolCount >= 16 && checks.hasCore && checks.screenshotType === "image/png" && checks.screenshotBytes > 5000 && checks.appCount >= 4 && checks.subscribed && checks.launchedTitle === "Text Editor" && JSON.stringify(checks.movedTo) === "[200,150]" && JSON.stringify(checks.resizedTo) === "[420,300]" && checks.resourceUpdateSeen && checks.openFileIsError && checks.openFileOpensWordcraft && checks.notificationsReadable && checks.craftResourceReadable && checks.windowsAfterClose === 0 && !checks.error;
 console.log(JSON.stringify({ ...checks, ok }, null, 2));
 mcp.kill("SIGTERM");
 web.kill("SIGTERM");

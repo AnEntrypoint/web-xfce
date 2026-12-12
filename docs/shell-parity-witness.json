@@ -18,13 +18,13 @@
     "raise on click": true,
     "double click title maximizes": true,
     "snapDebug": {
-      "before": 563,
-      "deltaX": -560,
+      "before": 363,
+      "deltaX": -360,
       "afterX": 0,
       "maximized": false,
       "dragFrom": [
-        644,
-        304
+        444,
+        204
       ]
     },
     "snap to border": true,

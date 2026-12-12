@@ -58,7 +58,7 @@ try {
   check([P + "plugins/plugin-8"], "clock", /\d{4}-\d{2}-\d{2}\d{2}:\d{2}/.test(clockText));
   check([P + "plugins/plugin-10"], "session actions button", await page.evaluate(() => Boolean(document.querySelector(".actions-button"))));
 
-  await page.evaluate(() => window.webxfce.launch("xclock"));
+  await page.evaluate(() => window.webxfce.launch("editor"));
   await page.evaluate(() => window.webxfce.launch("wordcraft"));
   await sleep(300);
   const wins = await page.evaluate(() => window.webxfce.windows());

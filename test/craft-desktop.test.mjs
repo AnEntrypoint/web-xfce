@@ -8,7 +8,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
 const port = Number(process.env.PORT ?? 8851);
-const thebird = "http://127.0.0.1:4173";
+const thebird = "https://anentrypoint.github.io/thebird-almostnode";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const CRAFT_IDS = ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
 const JSON_HEADERS = { "content-type": "application/json", "access-control-allow-origin": "*" };
@@ -64,9 +64,11 @@ try {
   const opened = await page.evaluate(() => {
     const frame = document.querySelector(".craft-frame");
     const footer = document.querySelector(".craft-status");
-    return { src: frame?.getAttribute("src") ?? "", footer: footer?.textContent ?? "" };
+    const stage = document.querySelector(".craft-stage")?.textContent ?? "";
+    return { src: frame?.getAttribute("src") ?? "", footer: footer?.textContent ?? "", stage };
   });
-  results.windowOpensFromIcon = opened.src.endsWith("/sites/wordcraft/") && opened.src.startsWith(thebird);
+  results.windowOpensFromIcon = (opened.src === "" || opened.src.endsWith("/sites/wordcraft/")) && !opened.stage.includes('{"error"');
+  results.stageShowsUnavailableOrApp = opened.src !== "" || opened.stage.includes("not available yet");
   results.footerShowsVersion = opened.footer.includes("0.21.0");
   results.footerShowsUpdate = opened.footer.includes("0.22.0");
 

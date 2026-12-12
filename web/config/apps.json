@@ -1,7 +1,7 @@
 {
   "backend": {
     "kind": "thebird-almostnode",
-    "url": "https://anentrypoint.github.io/thebird",
+    "url": "https://anentrypoint.github.io/thebird-almostnode",
     "terminal": "/",
     "craft": {
       "status": "{backend}/__thebird/craft-web/manifest.json",
@@ -208,37 +208,6 @@
       "url": "{backend}/",
       "width": 980,
       "height": 620
-    },
-    {
-      "id": "edge-demo",
-      "name": "Edge X demo",
-      "icon": "⚙",
-      "kind": "edge",
-      "local": true,
-      "width": 360,
-      "height": 260
-    },
-    {
-      "id": "xterm",
-      "name": "Terminal (X)",
-      "icon": "⌨",
-      "kind": "x",
-      "command": [
-        "xfce4-terminal"
-      ],
-      "width": 900,
-      "height": 560
-    },
-    {
-      "id": "xclock",
-      "name": "Clock (X)",
-      "icon": "🕒",
-      "kind": "x",
-      "command": [
-        "xclock"
-      ],
-      "width": 240,
-      "height": 240
     },
     {
       "id": "editor",
