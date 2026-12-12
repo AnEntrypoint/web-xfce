@@ -42,3 +42,21 @@ export const installBackendBridge = ({ backend, api = window.webxfce, target = w
   target.addEventListener("message", listener);
   return () => target.removeEventListener("message", listener);
 };
+
+export const installThebirdEvents = ({ backend, shell, interfaces = new Map() }) => {
+  const listener = (event) => {
+    const message = event.data;
+    if (!message || message.thebirdDesktop !== 1) return;
+    if (!(event.origin === location.origin || (backend.origin !== null && event.origin === backend.origin))) return;
+    if (message.type === "notify" && message.notification) {
+      const { title, body } = message.notification;
+      shell.notify(body ? title + ": " + body : title, null, 4000, "thebird-almostnode");
+    } else if (message.type === "interface.registered" || message.type === "interface.updated") {
+      interfaces.set(message.interface.id, message.interface);
+    } else if (message.type === "interface.removed") {
+      interfaces.delete(message.id);
+    }
+  };
+  window.addEventListener("message", listener);
+  return { interfaces, stop: () => window.removeEventListener("message", listener) };
+};

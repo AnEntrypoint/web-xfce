@@ -269,35 +269,41 @@ export class Launcher {
     const query = file ? "?file=" + encodeURIComponent(file) : "";
     const stage = el("div", { class: "craft-stage" });
     const footer = el("div", { class: "craft-status" });
-    const servable = (status) => Boolean(status.state === "ready" && status.version);
+    let frame = null;
+    const card = (status) => {
+      if (status.state === "downloading") {
+        const percent = progressOf(status);
+        return el("div", { class: "app-unavailable craft-progress" },
+          el("h3", { text: "Loading " + app.name }),
+          el("div", { class: "craft-bar" }, el("div", { class: "craft-bar-fill", style: { width: (percent ?? 0) + "%" } })),
+          el("p", { class: "craft-progress-text", text: progressText(app.name, status) }),
+          el("p", { class: "app-unavailable-detail", text: "Each file is verified against its checksum before it is cached; later opens load from the cache." }),
+        );
+      }
+      if (status.state === "error" || this.craft?.reachable === false) {
+        return el("div", { class: "app-unavailable craft-failed" },
+          el("h3", { text: app.name + " could not be loaded" }),
+          el("p", { class: "app-unavailable-detail", text: this.craft?.error ?? status.error ?? "unknown error" }),
+          el("p", { text: "The running build, if any, is unchanged." }),
+        );
+      }
+      return el("div", { class: "app-unavailable craft-waiting" },
+        el("h3", { text: app.name + " is starting" }),
+        el("p", { text: "Asking " + this.backend.kind + " for the latest " + app.name + " build." }),
+      );
+    };
     const paint = () => {
       const status = this.craft ? this.craft.status(app.id) : { id: app.id, state: "idle" };
       footer.textContent = this.craft ? craftStatusText(app.name, status) : app.name + ": loader not connected";
-      if (stage.dataset.mounted === "frame") return;
-      if (status.state === "downloading" || status.state === "verifying") {
-        const percent = progressOf(status);
-        stage.replaceChildren(
-          el("div", { class: "app-unavailable craft-progress" },
-            el("h3", { text: "Loading " + app.name }),
-            el("div", { class: "craft-bar" }, el("div", { class: "craft-bar-fill", style: { width: (percent ?? 0) + "%" } })),
-            el("p", { class: "craft-progress-text", text: status.state === "verifying" ? "Verifying " + app.name + " " + (status.available ?? "") + "..." : progressText(app.name, status) }),
-            el("p", { class: "app-unavailable-detail", text: "The web build is about 127 MB; the first load is cached, later opens load from the cache." }),
-          ),
-        );
-        return;
+      const url = this.craft?.urls.get(app.id);
+      if (url && !frame) {
+        frame = el("iframe", { class: "web-frame craft-frame", src: url + query, title: app.name, allow: "clipboard-read; clipboard-write; fullscreen" });
+        stage.replaceChildren(frame);
+      } else if (url && frame && frame.dataset.url !== url) {
+        frame.src = url + query;
       }
-      if (servable(status)) {
-        stage.dataset.mounted = "frame";
-        stage.replaceChildren(el("iframe", { class: "web-frame craft-frame", src: this.backend.appUrl(app, query), title: app.name, allow: "clipboard-read; clipboard-write; fullscreen" }));
-        return;
-      }
-      stage.replaceChildren(
-        el("div", { class: "app-unavailable" },
-          el("h3", { text: app.name + " is not available yet" }),
-          el("p", { text: "Its web build is served by the craft loader of " + this.backend.kind + ", which has not published it. Nothing is fetched until the loader can serve it." }),
-          el("p", { class: "app-unavailable-detail", text: this.craft?.error ? "Loader: " + this.craft.error : "Loader: " + (this.craft?.reachable === false ? "unreachable" : "waiting") }),
-        ),
-      );
+      if (frame) frame.dataset.url = url;
+      if (!frame) stage.replaceChildren(card(status));
     };
     this.manager.open({
       appId: app.id,
@@ -317,6 +323,7 @@ export class Launcher {
         if (event.detail.app === app.id || event.detail.type === "unreachable" || event.detail.type === "refresh") paint();
       };
       this.craft.addEventListener("change", listener);
+      this.craft.open(app.id).then(paint, paint);
     }
   }
 

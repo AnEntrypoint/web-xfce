@@ -13,7 +13,7 @@ import { installScreensaver } from "./screensaver.mjs";
 import { CraftLoader } from "./craft-loader.mjs";
 import { createBackend } from "./backend.mjs";
 import { Vfs } from "./vfs.mjs";
-import { installBackendBridge } from "./backend-bridge.mjs";
+import { installBackendBridge, installThebirdEvents } from "./backend-bridge.mjs";
 
 const { apps, live, backend: backendConfig } = await loadConfig();
 const backend = createBackend(backendConfig);
@@ -35,11 +35,9 @@ craft.addEventListener("change", (event) => {
   if (type === "loaded" && status) shell.notify(status.version ? app + " " + status.version + " loaded from " + (status.source ?? "cache") : app + " loaded");
   if (type === "update-ready") shell.notify(app + " " + status.available + " is downloaded and verified", { label: "Switch now", run: () => craft.switch(app).catch((error) => shell.notify(error.message)) }, 0);
   if (type === "progress" && status && status.received === status.total) shell.notify(app + " download complete, verifying");
+  if (type === "switched") shell.notify(app + " switched to " + status.version);
   if (type === "error") shell.notify(app + ": " + (event.detail.event.message ?? "load failed"));
   if (type === "unreachable") shell.notify("thebird craft loader unreachable: " + event.detail.message);
-});
-craft.refresh().then((ok) => {
-  if (ok) craft.connect();
 });
 const desktop = new Desktop({
   root: document.getElementById("desktop"),
@@ -54,6 +52,7 @@ launcher.desktopMenu = () => desktop.menuAt(220, 160);
 launcher.shell = shell;
 installDeskApi({ manager, launcher, apps, shell, craft, settings });
 installBackendBridge({ backend });
+const thebirdEvents = installThebirdEvents({ backend, shell });
 installKeyboard({ settings, manager, shell });
 installAppearance({ settings, manager });
 installScreensaver({ settings, shell });

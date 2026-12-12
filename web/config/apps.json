@@ -4,12 +4,8 @@
     "url": "https://anentrypoint.github.io/thebird-almostnode",
     "terminal": "/",
     "craft": {
-      "status": "{backend}/__thebird/craft-web/manifest.json",
-      "events": "{backend}/__thebird/events",
-      "switch": "{backend}/__thebird/craft-web/{id}/switch",
-      "releases": "https://api.github.com/repos/storytold/{id}/releases?per_page=30",
-      "asset": "{backend}/__thebird/craft-web/{id}/{file}",
-      "pages": "{backend}/craft/manifest.json"
+      "loaderGlobal": "THEBIRD_CRAFT_LOADER",
+      "frame": "{backend}/"
     },
     "hooks": {
       "transport": "postMessage",
