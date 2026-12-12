@@ -28,6 +28,11 @@ const api = async (name, ...args) => {
   return page.evaluate(([fn, values]) => window.webxfce[fn](...values), [name, args]);
 };
 
+const page_ = async (what) => {
+  const { page } = await ensureSession();
+  return page.evaluate((name) => (name === "interfaces" ? window.webxfce.thebird.interfaces() : window.webxfce.settings.overridden()), what);
+};
+
 const textContent = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const failureContent = (message) => ({ content: [{ type: "text", text: message }], isError: true });
 
@@ -57,6 +62,8 @@ const RESOURCES = [
   { uri: "desktop://apps", name: "apps", description: "Launcher registry", mimeType: "application/json" },
   { uri: "desktop://notifications", name: "notifications", description: "Notifications shown on the desktop, including craft loader events", mimeType: "application/json" },
   { uri: "desktop://craft", name: "craft", description: "Artcraft apps: version in use, version offered, download state", mimeType: "application/json" },
+  { uri: "desktop://interfaces", name: "interfaces", description: "Interfaces thebird-almostnode has registered (panels, webservers, terminals) and whether each has a desktop window", mimeType: "application/json" },
+  { uri: "desktop://settings", name: "settings", description: "Settings changed from the sampled desktop values, by channel", mimeType: "application/json" },
 ];
 
 const readResource = async (uri) => {
@@ -64,6 +71,8 @@ const readResource = async (uri) => {
   if (uri === "desktop://apps") return api("apps");
   if (uri === "desktop://notifications") return api("notifications");
   if (uri === "desktop://craft") return api("craft");
+  if (uri === "desktop://interfaces") return page_("interfaces");
+  if (uri === "desktop://settings") return page_("overridden");
   throw new Error("unknown resource " + uri);
 };
 

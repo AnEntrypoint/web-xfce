@@ -61,7 +61,7 @@ export const openSettingsManager = ({ manager, settings, app, pane = "Appearance
   };
 
   for (const [label] of PANES) {
-    nav.append(el("button", { class: "sm-pane", "data-pane": label, text: label, on: { click: () => { current = label; paint(); } } }));
+    nav.append(el("button", { class: "sm-pane", "data-pane": label, text: label, on: { click: () => { current = label; if (win?.session) win.session.options.pane = label; paint(); } } }));
   }
   search.addEventListener("input", paint);
 

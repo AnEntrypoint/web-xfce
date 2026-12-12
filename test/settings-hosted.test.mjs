@@ -76,6 +76,7 @@ try {
   results.paneEditsReachTheModel = JSON.stringify(viaPane) === JSON.stringify(["true", "14", "Default-hdpi"]);
   await page.evaluate(() => window.webxfce.settings.reset());
 
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
   const changes = {};
   for (const [id, value] of expected) changes[id] = transform(value);
   await page.evaluate((payload) => {
@@ -98,6 +99,7 @@ try {
   results.shellSurvivesEveryEdit = errors.length === 0;
   if (errors.length) results.pageErrors = errors.slice(0, 3);
 
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
   await page.evaluate(() => window.webxfce.settings.reset());
   await boot();
   const afterReset = await readAllRows();

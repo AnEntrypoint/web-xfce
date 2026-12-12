@@ -80,6 +80,7 @@ export class Launcher {
   }
 
   openEditor(app, { file = "", content = "", path = null } = {}) {
+    if (!content && path && this.vfs) content = this.vfs.read(path) ?? "";
     this.manager.open({
       appId: app.id,
       title: file || app.name,
@@ -105,7 +106,8 @@ export class Launcher {
     });
   }
 
-  openBrowser(app) {
+  openBrowser(app, options = {}) {
+    let browserWindow = null;
     const address = el("input", { class: "browser-address", type: "text", "aria-label": "Address", placeholder: "Enter a web address" });
     const frame = el("iframe", { class: "web-frame browser-frame", title: "Page", allow: "clipboard-read; clipboard-write; fullscreen" });
     const history = [];
@@ -114,6 +116,7 @@ export class Launcher {
       const url = /^[a-z]+:\/\//i.test(text) || text.startsWith("about:") ? text : "https://" + text;
       address.value = url;
       frame.src = url;
+      if (browserWindow?.session) browserWindow.session.options.url = url;
       if (record) {
         history.splice(index + 1);
         history.push(url);
@@ -130,8 +133,28 @@ export class Launcher {
     address.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && address.value.trim()) load(address.value.trim());
     });
-    this.manager.open({ appId: app.id, title: app.name, icon: app.icon, width: 900, height: 600, render: (body) => body.append(toolbar, frame) });
-    address.focus();
+    browserWindow = this.manager.open({ appId: app.id, title: options.title ?? app.name, icon: app.icon, width: 900, height: 600, render: (body) => body.append(toolbar, frame) });
+    if (options.url) load(options.url);
+    else address.focus();
+    return browserWindow;
+  }
+
+  openPanel(entry) {
+    let frame = null;
+    const win = this.manager.open({
+      appId: "panel",
+      title: entry.title ?? entry.id,
+      icon: "▣",
+      width: 560,
+      height: 420,
+      render: (body) => {
+        frame = el("iframe", { class: "web-frame panel-frame", title: entry.title ?? entry.id, sandbox: "allow-scripts" });
+        frame.srcdoc = entry.html ?? "";
+        body.append(frame);
+      },
+    });
+    win.panelFrame = frame;
+    return win;
   }
 
   openTaskManager(app) {
@@ -174,8 +197,10 @@ export class Launcher {
     const list = el("div", { class: "fm-list" });
     const sidebar = el("div", { class: "fm-sidebar" });
     const status = el("div", { class: "fm-status" });
+    let managerWindow = null;
     const go = (path) => {
       cwd = path;
+      if (managerWindow?.session) managerWindow.session.options.path = path;
       selected = null;
       paint();
     };
@@ -253,7 +278,7 @@ export class Launcher {
       );
       status.textContent = entries.length + " items";
     };
-    this.manager.open({
+    managerWindow = this.manager.open({
       appId: app.id,
       title: "File Manager",
       icon: app.icon ?? "📁",
@@ -346,15 +371,21 @@ export class Launcher {
   open(id, options = {}) {
     const app = this.find(id);
     if (!app) return;
+    if (id !== "interface") {
+      const keep = {};
+      for (const key of ["file", "path", "pane", "run", "url"]) if (options[key] !== undefined && options[key] !== null) keep[key] = options[key];
+      this.manager.nextSession = { appId: id, options: keep };
+    }
     if (app.kind === "craft") this.openCraft(app, options);
     else if (app.kind === "editor") this.openEditor(app, options);
     else if (app.kind === "finder") this.openFinder(app);
     else if (app.kind === "taskmanager") this.openTaskManager(app);
-    else if (app.kind === "browser") this.openBrowser(app);
+    else if (app.kind === "browser") this.openBrowser(app, options);
     else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane });
     else if (app.kind === "filemanager") this.openFileManager(app, options);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else this.openWeb(app, options);
+    this.manager.nextSession = null;
   }
 
   openWeb(app, options = {}) {
@@ -389,6 +420,7 @@ export class Launcher {
         { separator: true },
         { header: "System" },
         ...["finder", "filemanager", "taskmanager", "settings", "browser"].flatMap((kind) => group(kind)),
+        ...(this.thebird?.interfaces.size ? [{ separator: true }, { header: "Thebird" }, ...this.thebird.menuItems()] : []),
       ],
     });
   }

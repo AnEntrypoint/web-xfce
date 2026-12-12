@@ -1,0 +1,10 @@
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright-core");
+const browser = await chromium.launch({ executablePath: "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
+const page = await browser.newPage();
+const errs = []; page.on("pageerror", (e) => errs.push(e.message + " @ " + (e.stack ?? "").split("\n").slice(1, 3).join(" ").slice(0, 200))); page.on("console", (m) => { if (m.type() === "error") errs.push("c:" + m.text().slice(0, 200)); });
+await page.goto("http://127.0.0.1:8961/", { waitUntil: "load" });
+await new Promise((r) => setTimeout(r, 2500));
+console.log(JSON.stringify(errs.slice(0, 6)));
+await browser.close(); process.exit(0);

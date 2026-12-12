@@ -1,0 +1,57 @@
+const KEY = "web-xfce:session:v1";
+
+export const installSession = ({ manager, launcher, thebird, storage = globalThis.localStorage }) => {
+  let restoring = false;
+  let timer = null;
+  const snapshot = () =>
+    manager.windows
+      .filter((win) => win.session)
+      .map((win) => ({ session: win.session, rect: { ...win.rect }, workspace: win.workspace, minimized: win.minimized, maximized: win.maximized, shaded: win.shaded, active: manager.active === win }));
+  const save = () => {
+    if (restoring) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => storage.setItem(KEY, JSON.stringify(snapshot())), 150);
+  };
+  manager.addEventListener("change", save);
+  window.addEventListener("pagehide", () => { if (!restoring) storage.setItem(KEY, JSON.stringify(snapshot())); });
+
+  const place = (win, entry) => {
+    win.rect = { ...entry.rect };
+    win.workspace = entry.workspace ?? 0;
+    win.applyRect();
+    if (entry.maximized) win.toggleMaximize();
+    if (entry.shaded) win.shade();
+    if (entry.minimized) win.minimize();
+  };
+
+  const restore = () => {
+    let saved = [];
+    try {
+      saved = JSON.parse(storage.getItem(KEY) ?? "[]");
+    } catch {
+      saved = [];
+    }
+    restoring = true;
+    let active = null;
+    for (const entry of saved) {
+      const { appId, options = {} } = entry.session ?? {};
+      if (!appId) continue;
+      if (appId === "interface") {
+        thebird.restoredRects.set(options.id, entry);
+        thebird.openInterface(options.id, { raise: false });
+        continue;
+      }
+      const before = manager.windows.length;
+      launcher.open(appId, options);
+      const win = manager.windows[manager.windows.length - 1];
+      if (manager.windows.length === before || !win) continue;
+      place(win, entry);
+      if (entry.active) active = win;
+    }
+    if (active && !active.minimized) manager.focus(active);
+    restoring = false;
+    save();
+    return saved.length;
+  };
+  return { restore, snapshot };
+};

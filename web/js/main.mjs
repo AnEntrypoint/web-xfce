@@ -13,7 +13,9 @@ import { installScreensaver } from "./screensaver.mjs";
 import { CraftLoader } from "./craft-loader.mjs";
 import { createBackend } from "./backend.mjs";
 import { Vfs } from "./vfs.mjs";
-import { installBackendBridge, installThebirdEvents } from "./backend-bridge.mjs";
+import { installBackendBridge } from "./backend-bridge.mjs";
+import { ThebirdHost } from "./thebird-host.mjs";
+import { installSession } from "./session.mjs";
 
 const { apps, live, backend: backendConfig } = await loadConfig();
 const backend = createBackend(backendConfig);
@@ -39,6 +41,8 @@ craft.addEventListener("change", (event) => {
   if (type === "error") shell.notify(app + ": " + (event.detail.event.message ?? "load failed"));
   if (type === "unreachable") shell.notify("thebird craft loader unreachable: " + event.detail.message);
 });
+const thebird = new ThebirdHost({ backend, manager, launcher, shell, craft });
+launcher.thebird = thebird;
 const desktop = new Desktop({
   root: document.getElementById("desktop"),
   iconsElement: document.getElementById("icons"),
@@ -50,9 +54,10 @@ const desktop = new Desktop({
 });
 launcher.desktopMenu = () => desktop.menuAt(220, 160);
 launcher.shell = shell;
-installDeskApi({ manager, launcher, apps, shell, craft, settings });
+installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird });
 installBackendBridge({ backend });
-const thebirdEvents = installThebirdEvents({ backend, shell });
 installKeyboard({ settings, manager, shell });
 installAppearance({ settings, manager });
 installScreensaver({ settings, shell });
+const session = installSession({ manager, launcher, thebird });
+session.restore();

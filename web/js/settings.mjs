@@ -36,6 +36,14 @@ export const loadSettings = async () => {
     emit({ channel, path, value: String(value) });
   };
   settings.get = (channel, path) => settings.channels[channel]?.[path];
+  settings.overridden = () => {
+    const out = {};
+    for (const [key, value] of Object.entries(overrides)) {
+      const [channel, path] = key.split(SEP);
+      (out[channel] ??= {})[path] = value;
+    }
+    return out;
+  };
   settings.isOverridden = (channel, path) => channel + SEP + path in overrides;
   settings.reset = () => {
     for (const key of Object.keys(overrides)) {

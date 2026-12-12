@@ -15,6 +15,10 @@ const uiNodes = (node) => {
   if (node.nodeType !== Node.ELEMENT_NODE || node.hidden || node.tagName === "SCRIPT" || node.tagName === "STYLE") return [];
   const role = roleOf(node);
   const entry = { role };
+  if (["textbox", "button", "checkbox", "link", "combobox"].includes(role)) {
+    const box = node.getBoundingClientRect();
+    entry.bounds = { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
+  }
   const name = node.getAttribute("aria-label") ?? node.getAttribute("title") ?? "";
   if (name) entry.name = name;
   if (node.tagName === "TEXTAREA" || node.tagName === "INPUT") entry.value = node.value;
@@ -32,7 +36,7 @@ const uiNodes = (node) => {
   return [entry];
 };
 
-export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null }) => {
+export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null, thebird = null }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
     id: win.id,
@@ -114,6 +118,13 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       return app ? app.id : null;
     },
     craft: () => (craft ? craft.all() : []),
+    thebird: {
+      interfaces: () => (thebird ? thebird.summary() : []),
+      list: () => thebird.list(),
+      open: (id) => !!thebird.openInterface(id),
+      close: (id) => { thebird.windows.get(id)?.close(); return true; },
+      notifyEcho: (title, body) => thebird.notifyEcho(title, body),
+    },
     craftUrls: () => (craft ? Object.fromEntries(craft.urls) : {}),
     vfs: {
       list: (path) => launcher.vfs.list(path),
@@ -125,6 +136,7 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       get: (channel, path) => settings?.get(channel, path),
       set: (channel, path, value) => settings?.set(channel, path, value),
       reset: () => settings?.reset(),
+      overridden: () => (settings ? settings.overridden() : {}),
       channels: () => (settings ? Object.keys(settings.channels) : []),
       rows: (channel) => (settings ? { ...settings.channels[channel] } : {}),
     },

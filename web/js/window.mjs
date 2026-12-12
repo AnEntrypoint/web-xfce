@@ -344,8 +344,8 @@ export class AppWindow {
     this.grip.addEventListener("pointercancel", stop);
   }
 
-  close() {
-    this.onClose?.(this);
+  close(options = {}) {
+    this.onClose?.(this, options);
     this.el.remove();
     this.manager.remove(this);
   }

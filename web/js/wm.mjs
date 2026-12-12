@@ -79,6 +79,8 @@ export class WindowManager extends EventTarget {
     const y = this.centerPlacement ? Math.max(0, Math.round((area.height - height) / 2)) + offset : 30 + offset;
     const win = new AppWindow(this, { ...options, width, height, x, y, workspace: this.currentWorkspace });
     win.id = ++this.nextId;
+    win.session = this.nextSession ?? options.session ?? null;
+    this.nextSession = null;
     this.windows.push(win);
     this.surface.append(win.el);
     const mayFocus = !this.preventFocusStealing || Date.now() - this.lastInput < 500;
