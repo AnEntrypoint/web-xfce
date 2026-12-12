@@ -9,8 +9,11 @@ import { loadSettings, valueOf, bool } from "./settings.mjs";
 import { installDeskApi } from "./desk-api.mjs";
 import { installKeyboard } from "./keyboard.mjs";
 import { CraftLoader } from "./craft-loader.mjs";
+import { createBackend } from "./backend.mjs";
+import { installBackendBridge } from "./backend-bridge.mjs";
 
-const { apps, live, thebirdUrl, craft: craftConfig } = await loadConfig();
+const { apps, live, backend: backendConfig } = await loadConfig();
+const backend = createBackend(backendConfig);
 const settings = await loadSettings();
 const layout = valueOf(settings, "xfwm4", "general/button_layout", "O|SHMC");
 const workspaceCount = Number(valueOf(settings, "xfwm4", "general/workspace_count", 4));
@@ -22,8 +25,8 @@ const manager = new WindowManager(document.getElementById("surface"), {
   focusNew: bool(valueOf(settings, "xfwm4", "general/focus_new", "true")),
   centerPlacement: valueOf(settings, "xfwm4", "general/placement_mode", "center") === "center",
 });
-const craft = new CraftLoader({ thebirdUrl, templates: craftConfig ?? {} });
-const launcher = new Launcher({ manager, apps, live, thebirdUrl, craft });
+const craft = new CraftLoader({ backend });
+const launcher = new Launcher({ manager, apps, live, backend, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
 launcher.notify = (text) => shell.notify(text);
 new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft });
@@ -46,6 +49,7 @@ new Desktop({
   layout: settings.desktopIcons ?? [],
 });
 installDeskApi({ manager, launcher, apps, shell, craft });
+installBackendBridge({ backend });
 installKeyboard({ settings, manager, shell });
 if (!live) {
   document.body.append(

@@ -1,12 +1,28 @@
 {
-  "thebirdUrl": "https://anentrypoint.github.io/thebird",
-  "craft": {
-    "status": "{thebird}/__thebird/craft-web/manifest.json",
-    "events": "{thebird}/__thebird/events",
-    "switch": "{thebird}/__thebird/craft-web/{id}/switch",
-    "releases": "https://api.github.com/repos/storytold/{id}/releases?per_page=30",
-    "asset": "{thebird}/__thebird/craft-web/{id}/{file}",
-    "pagesStatus": "{thebird}/craft/manifest.json"
+  "backend": {
+    "kind": "thebird-almostnode",
+    "url": "https://anentrypoint.github.io/thebird",
+    "terminal": "/",
+    "craft": {
+      "status": "{backend}/__thebird/craft-web/manifest.json",
+      "events": "{backend}/__thebird/events",
+      "switch": "{backend}/__thebird/craft-web/{id}/switch",
+      "releases": "https://api.github.com/repos/storytold/{id}/releases?per_page=30",
+      "asset": "{backend}/__thebird/craft-web/{id}/{file}",
+      "pages": "{backend}/craft/manifest.json"
+    },
+    "hooks": {
+      "transport": "postMessage",
+      "namespace": "webxfce",
+      "version": 1,
+      "ops": [
+        "window.open",
+        "window.focus",
+        "window.close",
+        "window.list",
+        "notify"
+      ]
+    }
   },
   "apps": [
     {
@@ -14,7 +30,7 @@
       "name": "CADCraft",
       "icon": "◬",
       "kind": "craft",
-      "url": "{thebird}/sites/cadcraft/",
+      "url": "{backend}/sites/cadcraft/",
       "extensions": [
         ".dxf",
         ".dwg"
@@ -26,7 +42,7 @@
       "name": "DeckCraft",
       "icon": "▤",
       "kind": "craft",
-      "url": "{thebird}/sites/deckcraft/",
+      "url": "{backend}/sites/deckcraft/",
       "extensions": [
         ".deckcraft",
         ".pptx",
@@ -39,7 +55,7 @@
       "name": "DesignCraft",
       "icon": "◧",
       "kind": "craft",
-      "url": "{thebird}/sites/designcraft/",
+      "url": "{backend}/sites/designcraft/",
       "extensions": [],
       "desktop": "~/Desktop/ai.storyteller.designcraft.desktop"
     },
@@ -48,7 +64,7 @@
       "name": "EffectCraft",
       "icon": "✦",
       "kind": "craft",
-      "url": "{thebird}/sites/effectcraft/",
+      "url": "{backend}/sites/effectcraft/",
       "extensions": [],
       "desktop": "~/Desktop/ai.storyteller.effectcraft.desktop"
     },
@@ -57,7 +73,7 @@
       "name": "FigCraft",
       "icon": "◈",
       "kind": "craft",
-      "url": "{thebird}/sites/figcraft/",
+      "url": "{backend}/sites/figcraft/",
       "extensions": [],
       "desktop": "~/Desktop/ai.storyteller.figcraft.desktop"
     },
@@ -66,7 +82,7 @@
       "name": "FilmCraft",
       "icon": "🎬",
       "kind": "craft",
-      "url": "{thebird}/sites/filmcraft/",
+      "url": "{backend}/sites/filmcraft/",
       "extensions": [
         ".mp4",
         ".mov",
@@ -79,7 +95,7 @@
       "name": "GridCraft",
       "icon": "▦",
       "kind": "craft",
-      "url": "{thebird}/sites/gridcraft/",
+      "url": "{backend}/sites/gridcraft/",
       "extensions": [
         ".xlsx",
         ".xlsm",
@@ -95,7 +111,7 @@
       "name": "LightCraft",
       "icon": "☀",
       "kind": "craft",
-      "url": "{thebird}/sites/lightcraft/",
+      "url": "{backend}/sites/lightcraft/",
       "extensions": [],
       "desktop": "~/Desktop/ai.storyteller.lightcraft.desktop"
     },
@@ -104,7 +120,7 @@
       "name": "PDFCraft",
       "icon": "📄",
       "kind": "craft",
-      "url": "{thebird}/sites/pdfcraft/",
+      "url": "{backend}/sites/pdfcraft/",
       "extensions": [
         ".pdf"
       ],
@@ -115,7 +131,7 @@
       "name": "PhotoCraft",
       "icon": "◉",
       "kind": "craft",
-      "url": "{thebird}/sites/photocraft/",
+      "url": "{backend}/sites/photocraft/",
       "extensions": [
         ".pcraft"
       ],
@@ -126,7 +142,7 @@
       "name": "SoundCraft",
       "icon": "♫",
       "kind": "craft",
-      "url": "{thebird}/sites/soundcraft/",
+      "url": "{backend}/sites/soundcraft/",
       "extensions": [
         ".wav",
         ".mp3",
@@ -139,7 +155,7 @@
       "name": "VectorCraft",
       "icon": "✒",
       "kind": "craft",
-      "url": "{thebird}/sites/vectorcraft/",
+      "url": "{backend}/sites/vectorcraft/",
       "extensions": [
         ".svg",
         ".ai",
@@ -152,7 +168,7 @@
       "name": "WordCraft",
       "icon": "✎",
       "kind": "craft",
-      "url": "{thebird}/sites/wordcraft/",
+      "url": "{backend}/sites/wordcraft/",
       "extensions": [
         ".docx",
         ".doc",
@@ -189,7 +205,7 @@
       "name": "Thebird",
       "icon": "🐦",
       "kind": "web",
-      "url": "{thebird}/",
+      "url": "{backend}/",
       "width": 980,
       "height": 620
     },

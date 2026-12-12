@@ -28,11 +28,8 @@ export const loadConfig = async () => {
     const file = await fetch("config/apps.json").then(json);
     return {
       live: false,
-      thebirdUrl: file.thebirdUrl,
-      craft: file.craft,
-      apps: file.apps
-        .filter((app) => !app.local)
-        .map((app) => ({ ...app, url: app.url?.replaceAll("{thebird}", file.thebirdUrl) })),
+      backend: file.backend,
+      apps: file.apps.filter((app) => !app.local),
     };
   }
 };

@@ -52,10 +52,10 @@ const formatBytes = (bytes) => {
 };
 
 export class CraftLoader extends EventTarget {
-  constructor({ thebirdUrl, templates, fetchImpl = (...args) => fetch(...args), EventSourceImpl = globalThis.EventSource }) {
+  constructor({ backend, fetchImpl = (...args) => fetch(...args), EventSourceImpl = globalThis.EventSource }) {
     super();
-    this.thebirdUrl = thebirdUrl;
-    this.templates = templates ?? {};
+    this.backend = backend;
+    this.templates = backend?.craft ?? {};
     this.fetchImpl = fetchImpl;
     this.EventSourceImpl = EventSourceImpl;
     this.statuses = new Map();
@@ -65,7 +65,7 @@ export class CraftLoader extends EventTarget {
   }
 
   url(template, vars = {}) {
-    return String(template).replaceAll("{thebird}", this.thebirdUrl).replace(/\{(\w+)\}/g, (match, key) => vars[key] ?? match);
+    return this.backend.resolve(template).replace(/\{(\w+)\}/g, (match, key) => vars[key] ?? match);
   }
 
   status(id) {

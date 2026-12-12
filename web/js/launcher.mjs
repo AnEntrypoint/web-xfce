@@ -6,11 +6,11 @@ import { craftStatusText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
 
 export class Launcher {
-  constructor({ manager, apps, live, thebirdUrl, craft = null }) {
+  constructor({ manager, apps, live, backend, craft = null }) {
     this.manager = manager;
     this.apps = apps;
     this.live = live;
-    this.thebirdUrl = thebirdUrl;
+    this.backend = backend;
     this.craft = craft;
   }
 
@@ -19,6 +19,16 @@ export class Launcher {
     if (!app) return null;
     this.open(app.id, { file: name, content });
     return app;
+  }
+
+  openUrl({ title = "Window", url, width = 800, height = 560, icon = "🪟" }) {
+    return this.manager.open({
+      title,
+      icon,
+      width,
+      height,
+      render: (body) => body.append(el("iframe", { class: "web-frame", src: url, title, allow: "clipboard-read; clipboard-write; fullscreen" })),
+    });
   }
 
   openEditor(app, { file = "", content = "" } = {}) {
@@ -38,7 +48,7 @@ export class Launcher {
 
   openCraft(app, { file } = {}) {
     const query = file ? "?file=" + encodeURIComponent(file) : "";
-    const src = app.url.replaceAll("{thebird}", this.thebirdUrl) + query;
+    const src = this.backend.appUrl(app, query);
     const footer = el("div", { class: "craft-status" });
     const paint = (status) => {
       footer.textContent = this.craft ? craftStatusText(app.name, status) : app.name + ": loader not connected";
@@ -102,7 +112,7 @@ export class Launcher {
         body.append(
           el("iframe", {
             class: "web-frame",
-            src: app.url,
+            src: this.backend.appUrl(app),
             title: app.name,
             allow: "clipboard-read; clipboard-write; fullscreen",
           }),
@@ -215,7 +225,7 @@ export class Launcher {
     const script = await fetch("xclient/xclient.cjs").then((response) => response.text());
     const encoded = await this.gzipBase64(script);
     const command = `node -e "require('fs').writeFileSync('/workspace/xclient.cjs', require('zlib').gunzipSync(Buffer.from('${encoded}', 'base64')))"; DISPLAY='${info.xDisplay}' XCOOKIE='${info.cookie}' HOLD_MS=${app.holdMs ?? 600000} node /workspace/xclient.cjs`;
-    return this.thebirdUrl + "/?" + new URLSearchParams({ run: command }).toString();
+    return this.backend.terminalUrl(command);
   }
 
   socketUrl(id, token) {

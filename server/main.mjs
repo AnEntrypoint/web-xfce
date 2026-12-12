@@ -12,7 +12,7 @@ const webRoot = path.join(root, "web");
 const config = JSON.parse(fs.readFileSync(path.join(webRoot, "config", "apps.json"), "utf8"));
 const host = process.env.HOST ?? "127.0.0.1";
 const port = Number(process.env.PORT ?? 8800);
-const thebirdUrl = (process.env.THEBIRD_URL ?? "http://127.0.0.1:4173").replace(/\/$/, "");
+const backend = { ...config.backend, url: (process.env.BACKEND_URL ?? process.env.THEBIRD_URL ?? config.backend?.url ?? "").replace(/\/$/, "") };
 const displays = new Displays({ root });
 const OPEN = 1;
 const wss = new WebSocketServer({
@@ -41,8 +41,7 @@ const readJson = async (req) => {
   return text ? JSON.parse(text) : {};
 };
 
-const clientApps = () =>
-  config.apps.map((app) => ({ ...app, url: app.url?.replaceAll("{thebird}", thebirdUrl) }));
+const clientApps = () => config.apps;
 
 const dimension = (value, fallback) => {
   const number = Number(value);
@@ -70,7 +69,7 @@ const authorized = (token, session) => Boolean(session && session.token) && type
 const handleApi = async (req, res, url) => {
 
   if (req.method === "GET" && url.pathname === "/api/config") {
-    return send(res, 200, { apps: clientApps(), displays: displays.list(), thebirdUrl, craft: config.craft ?? null });
+    return send(res, 200, { apps: clientApps(), displays: displays.list(), backend });
   }
   if (req.method === "POST" && url.pathname === "/api/displays") {
     if (!trusted(req)) return send(res, 403, { error: "untrusted request" });

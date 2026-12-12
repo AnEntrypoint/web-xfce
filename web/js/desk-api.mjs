@@ -109,6 +109,7 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null })
     },
     craft: () => (craft ? craft.all() : []),
     notifications: () => (shell ? shell.log.slice() : []),
+    openUrl: (spec) => launcher.openUrl(spec).id,
     craftSwitch: (id) => (craft ? craft.switch(id).then(() => true) : Promise.resolve(false)),
     runExec: (exec) => (shell ? shell.runExec(exec) : null),
     notify: (text) => {
