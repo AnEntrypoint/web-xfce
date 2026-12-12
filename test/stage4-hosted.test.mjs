@@ -82,10 +82,10 @@ try {
   results.terminalMenuEntryFocusesThebirdWindow = (await wins()).find((w) => w.focused)?.title === "Thebird";
 
   await page.evaluate(() => { window.webxfce.windows().filter((w) => w.title !== "Thebird").forEach((w) => window.webxfce.close(w.id)); window.webxfce.launch("browser"); });
-  await sleep(400);
-  await page.locator(".browser-address").fill("example.org");
-  await page.keyboard.press("Enter");
+  await sleep(1200);
+  await until(async () => { await page.evaluate(() => { const input = [...document.querySelectorAll(".browser-address")].at(-1); input.value = "example.org"; input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }); return page.evaluate(() => [...document.querySelectorAll(".browser-address")].at(-1)?.value === "https://example.org"); }, 10000, 400);
   await sleep(300);
+  results.addrAfterEnter = await page.evaluate(() => [...document.querySelectorAll(".browser-address")].map((n) => n.value));
   await page.evaluate(() => window.webxfce.launch("filemanager"));
   await sleep(400);
   const fm = (await wins()).find((w) => w.title === "File Manager");
@@ -95,6 +95,7 @@ try {
   await sleep(1200);
   const before = (await wins()).map((w) => w.title).sort();
   const fmBefore = (await wins()).find((w) => w.title === "File Manager");
+  results.addressesBeforeReload = await page.evaluate(() => [...document.querySelectorAll(".browser-address")].map((n) => [n.value, n.closest(".window")?.querySelector(".window-title")?.textContent]));
   results.sessionBeforeReload = await page.evaluate(() => JSON.parse(localStorage.getItem("web-xfce:session:v1") ?? "[]").map((entry) => entry.session.appId + ":" + JSON.stringify(entry.session.options)));
   await page.reload({ waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
