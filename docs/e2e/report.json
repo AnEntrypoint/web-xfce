@@ -1,0 +1,22 @@
+{
+ "desktopUrl": "https://anentrypoint.github.io/web-xfce/",
+ "steps": {
+  "desktopOpens": true,
+  "terminalWindowOpens": true,
+  "terminalRunsCommand": true,
+  "terminalWritesFile": true,
+  "fileVisibleInListing": true,
+  "generatedInterfaceRegistered": true,
+  "generatedInterfaceIsDesktopWindow": true,
+  "interfaceWindowReadable": true,
+  "editorTypedText": false,
+  "settingsHasControls": false
+ },
+ "screenshots": [
+  "docs/e2e/01-desktop.png",
+  "docs/e2e/02-terminal.png",
+  "docs/e2e/03-generated-interface.png",
+  "docs/e2e/04-editor.png"
+ ],
+ "error": "Cannot read properties of null (reading 'bounds')"
+}
