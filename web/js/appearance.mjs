@@ -38,6 +38,11 @@ export const wmOptions = (settings) => {
     cycleDrawFrame: flag("cycle_draw_frame", "true"),
     cyclePreview: flag("cycle_preview", "true"),
     cycleTabwinMode: Number(wm("cycle_tabwin_mode", 0)),
+    preventFocusStealing: flag("prevent_focus_stealing", "false"),
+    focusHint: flag("focus_hint", "true"),
+    urgentBlink: flag("urgent_blink", "false"),
+    repeatUrgentBlink: flag("repeat_urgent_blink", "false"),
+    activateAction: wm("activate_action", "bring"),
   };
 };
 
@@ -47,7 +52,8 @@ export const installAppearance = ({ settings, manager, root = document.documentE
   const px = (value) => Number(value) + "px";
 
   const backdrop = () => {
-    const prefix = "backdrop/screen0/monitordefault/workspace" + manager.currentWorkspace + "/";
+    const monitor = new URLSearchParams(location.search).get("monitor") ?? "default";
+    const prefix = "backdrop/screen0/monitor" + monitor + "/workspace" + manager.currentWorkspace + "/";
     const desktop = document.getElementById("desktop");
     const rgba = valueOf(settings, "xfce4-desktop", prefix + "rgba1", null);
     const colorStyle = Number(valueOf(settings, "xfce4-desktop", prefix + "color-style", 0));
@@ -85,9 +91,17 @@ export const installAppearance = ({ settings, manager, root = document.documentE
     root.dataset.wmTheme = wm("theme", "Default");
     set("--panel-icon-size", px(valueOf(settings, "xfce4-panel", "panels/panel-1/icon-size", 16)));
     manager.configure(wmOptions(settings));
+    manager.changed();
     backdrop();
   };
 
+  let zoom = 1;
+  window.addEventListener("wheel", (event) => {
+    if (!event.altKey || !bool(wm("use_compositing", "false")) || !bool(wm("zoom_desktop", "true"))) return;
+    event.preventDefault();
+    zoom = Math.min(8, Math.max(1, zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1)));
+    root.style.zoom = String(zoom);
+  }, { capture: true, passive: false });
   settings.onChange(apply);
   manager.addEventListener("change", backdrop);
   apply();

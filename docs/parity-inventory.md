@@ -6,20 +6,20 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Category | Rows | Implemented | Stored only | Missing |
 | --- | ---: | ---: | ---: | ---: |
-| shortcuts | 131 | 116 | 15 | 0 |
+| shortcuts | 131 | 120 | 11 | 0 |
 | desktop icons | 17 | 16 | 1 | 0 |
 | launchers | 52 | 39 | 13 | 0 |
 | displays | 1 | 0 | 1 | 0 |
 | file manager | 2 | 2 | 0 | 0 |
-| desktop | 65 | 16 | 49 | 0 |
+| desktop | 65 | 64 | 1 | 0 |
 | notifications | 2 | 2 | 0 | 0 |
 | panel | 46 | 44 | 2 | 0 |
 | power | 4 | 0 | 4 | 0 |
 | screensaver | 4 | 4 | 0 | 0 |
 | xfce4-settings-manager | 2 | 2 | 0 | 0 |
-| window manager | 80 | 63 | 17 | 0 |
+| window manager | 80 | 69 | 11 | 0 |
 | theme and fonts | 1 | 0 | 1 | 0 |
-| **total** | 407 | 304 | 103 | 0 |
+| **total** | 407 | 362 | 45 | 0 |
 
 ## shortcuts
 
@@ -38,16 +38,16 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | <Actions>/XfdesktopFileIconManager/create-document |  | implemented |
 | <Actions>/XfdesktopFileIconManager/create-folder | <Primary><Shift>n | implemented |
 | <Actions>/XfdesktopFileIconManager/cut | <Primary>x | implemented |
-| <Actions>/XfdesktopFileIconManager/cut-2 |  | stored |
+| <Actions>/XfdesktopFileIconManager/cut-2 |  | implemented |
 | <Actions>/XfdesktopFileIconManager/delete | <Shift>Delete | implemented |
 | <Actions>/XfdesktopFileIconManager/delete-2 | <Shift>KP_Delete | implemented |
-| <Actions>/XfdesktopFileIconManager/delete-3 |  | stored |
+| <Actions>/XfdesktopFileIconManager/delete-3 |  | implemented |
 | <Actions>/XfdesktopFileIconManager/empty-trash |  | implemented |
 | <Actions>/XfdesktopFileIconManager/open | <Primary>o | implemented |
 | <Actions>/XfdesktopFileIconManager/open-filesystem |  | implemented |
 | <Actions>/XfdesktopFileIconManager/open-home | <Alt>Home | implemented |
 | <Actions>/XfdesktopFileIconManager/open-trash |  | implemented |
-| <Actions>/XfdesktopFileIconManager/open-with-other |  | stored |
+| <Actions>/XfdesktopFileIconManager/open-with-other |  | implemented |
 | <Actions>/XfdesktopFileIconManager/paste | <Primary>v | implemented |
 | <Actions>/XfdesktopFileIconManager/paste-2 | <Shift>Insert | implemented |
 | <Actions>/XfdesktopFileIconManager/paste-into-folder |  | implemented |
@@ -58,7 +58,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | <Actions>/XfdesktopFileIconManager/toggle-show-hidden | <Primary>h | implemented |
 | <Actions>/XfdesktopFileIconManager/trash | Delete | implemented |
 | <Actions>/XfdesktopFileIconManager/trash-2 | KP_Delete | implemented |
-| <Actions>/XfdesktopFileIconManager/trash-3 |  | stored |
+| <Actions>/XfdesktopFileIconManager/trash-3 |  | implemented |
 | <Actions>/XfdesktopIconView/activate | space | implemented |
 | <Actions>/XfdesktopIconView/activate-2 | KP_Space | stored |
 | <Actions>/XfdesktopIconView/activate-3 | Return | implemented |
@@ -253,22 +253,22 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| backdrop/screen0/monitor0/workspace0/color-style | 0 | stored |
-| backdrop/screen0/monitor0/workspace0/image-style | 0 | stored |
-| backdrop/screen0/monitor0/workspace0/last-image |  | stored |
-| backdrop/screen0/monitor0/workspace0/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitor0/workspace1/color-style | 0 | stored |
-| backdrop/screen0/monitor0/workspace1/image-style | 0 | stored |
-| backdrop/screen0/monitor0/workspace1/last-image |  | stored |
-| backdrop/screen0/monitor0/workspace1/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitor0/workspace2/color-style | 0 | stored |
-| backdrop/screen0/monitor0/workspace2/image-style | 0 | stored |
-| backdrop/screen0/monitor0/workspace2/last-image |  | stored |
-| backdrop/screen0/monitor0/workspace2/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitor0/workspace3/color-style | 0 | stored |
-| backdrop/screen0/monitor0/workspace3/image-style | 0 | stored |
-| backdrop/screen0/monitor0/workspace3/last-image |  | stored |
-| backdrop/screen0/monitor0/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
+| backdrop/screen0/monitor0/workspace0/color-style | 0 | implemented |
+| backdrop/screen0/monitor0/workspace0/image-style | 0 | implemented |
+| backdrop/screen0/monitor0/workspace0/last-image |  | implemented |
+| backdrop/screen0/monitor0/workspace0/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitor0/workspace1/color-style | 0 | implemented |
+| backdrop/screen0/monitor0/workspace1/image-style | 0 | implemented |
+| backdrop/screen0/monitor0/workspace1/last-image |  | implemented |
+| backdrop/screen0/monitor0/workspace1/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitor0/workspace2/color-style | 0 | implemented |
+| backdrop/screen0/monitor0/workspace2/image-style | 0 | implemented |
+| backdrop/screen0/monitor0/workspace2/last-image |  | implemented |
+| backdrop/screen0/monitor0/workspace2/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitor0/workspace3/color-style | 0 | implemented |
+| backdrop/screen0/monitor0/workspace3/image-style | 0 | implemented |
+| backdrop/screen0/monitor0/workspace3/last-image |  | implemented |
+| backdrop/screen0/monitor0/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
 | backdrop/screen0/monitordefault/workspace0/color-style | 0 | implemented |
 | backdrop/screen0/monitordefault/workspace0/image-style | 0 | implemented |
 | backdrop/screen0/monitordefault/workspace0/last-image |  | implemented |
@@ -285,38 +285,38 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | backdrop/screen0/monitordefault/workspace3/image-style | 0 | implemented |
 | backdrop/screen0/monitordefault/workspace3/last-image |  | implemented |
 | backdrop/screen0/monitordefault/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
-| backdrop/screen0/monitorscreen/workspace0/color-style | 0 | stored |
-| backdrop/screen0/monitorscreen/workspace0/image-style | 0 | stored |
-| backdrop/screen0/monitorscreen/workspace0/last-image |  | stored |
-| backdrop/screen0/monitorscreen/workspace0/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitorscreen/workspace1/color-style | 0 | stored |
-| backdrop/screen0/monitorscreen/workspace1/image-style | 0 | stored |
-| backdrop/screen0/monitorscreen/workspace1/last-image |  | stored |
-| backdrop/screen0/monitorscreen/workspace1/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitorscreen/workspace2/color-style | 0 | stored |
-| backdrop/screen0/monitorscreen/workspace2/image-style | 0 | stored |
-| backdrop/screen0/monitorscreen/workspace2/last-image |  | stored |
-| backdrop/screen0/monitorscreen/workspace2/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitorscreen/workspace3/color-style | 0 | stored |
-| backdrop/screen0/monitorscreen/workspace3/image-style | 0 | stored |
-| backdrop/screen0/monitorscreen/workspace3/last-image |  | stored |
-| backdrop/screen0/monitorscreen/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitorVNC-0/workspace0/color-style | 0 | stored |
-| backdrop/screen0/monitorVNC-0/workspace0/image-style | 0 | stored |
-| backdrop/screen0/monitorVNC-0/workspace0/last-image |  | stored |
-| backdrop/screen0/monitorVNC-0/workspace0/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitorVNC-0/workspace1/color-style | 0 | stored |
-| backdrop/screen0/monitorVNC-0/workspace1/image-style | 0 | stored |
-| backdrop/screen0/monitorVNC-0/workspace1/last-image |  | stored |
-| backdrop/screen0/monitorVNC-0/workspace1/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitorVNC-0/workspace2/color-style | 0 | stored |
-| backdrop/screen0/monitorVNC-0/workspace2/image-style | 0 | stored |
-| backdrop/screen0/monitorVNC-0/workspace2/last-image |  | stored |
-| backdrop/screen0/monitorVNC-0/workspace2/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
-| backdrop/screen0/monitorVNC-0/workspace3/color-style | 0 | stored |
-| backdrop/screen0/monitorVNC-0/workspace3/image-style | 0 | stored |
-| backdrop/screen0/monitorVNC-0/workspace3/last-image |  | stored |
-| backdrop/screen0/monitorVNC-0/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | stored |
+| backdrop/screen0/monitorscreen/workspace0/color-style | 0 | implemented |
+| backdrop/screen0/monitorscreen/workspace0/image-style | 0 | implemented |
+| backdrop/screen0/monitorscreen/workspace0/last-image |  | implemented |
+| backdrop/screen0/monitorscreen/workspace0/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitorscreen/workspace1/color-style | 0 | implemented |
+| backdrop/screen0/monitorscreen/workspace1/image-style | 0 | implemented |
+| backdrop/screen0/monitorscreen/workspace1/last-image |  | implemented |
+| backdrop/screen0/monitorscreen/workspace1/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitorscreen/workspace2/color-style | 0 | implemented |
+| backdrop/screen0/monitorscreen/workspace2/image-style | 0 | implemented |
+| backdrop/screen0/monitorscreen/workspace2/last-image |  | implemented |
+| backdrop/screen0/monitorscreen/workspace2/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitorscreen/workspace3/color-style | 0 | implemented |
+| backdrop/screen0/monitorscreen/workspace3/image-style | 0 | implemented |
+| backdrop/screen0/monitorscreen/workspace3/last-image |  | implemented |
+| backdrop/screen0/monitorscreen/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace0/color-style | 0 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace0/image-style | 0 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace0/last-image |  | implemented |
+| backdrop/screen0/monitorVNC-0/workspace0/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace1/color-style | 0 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace1/image-style | 0 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace1/last-image |  | implemented |
+| backdrop/screen0/monitorVNC-0/workspace1/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace2/color-style | 0 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace2/image-style | 0 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace2/last-image |  | implemented |
+| backdrop/screen0/monitorVNC-0/workspace2/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace3/color-style | 0 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace3/image-style | 0 | implemented |
+| backdrop/screen0/monitorVNC-0/workspace3/last-image |  | implemented |
+| backdrop/screen0/monitorVNC-0/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
 | last-settings-migration-version | 1 | stored |
 
 ## notifications
@@ -406,7 +406,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| general/activate_action | bring | stored |
+| general/activate_action | bring | implemented |
 | general/borderless_maximize | true | implemented |
 | general/box_move | false | implemented |
 | general/box_resize | false | implemented |
@@ -428,7 +428,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/double_click_time | 250 | implemented |
 | general/easy_click | Alt | implemented |
 | general/focus_delay | 250 | implemented |
-| general/focus_hint | true | stored |
+| general/focus_hint | true | implemented |
 | general/focus_new | true | implemented |
 | general/frame_border_top | 0 | implemented |
 | general/frame_opacity | 100 | implemented |
@@ -441,12 +441,12 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/placement_mode | center | implemented |
 | general/placement_ratio | 20 | stored |
 | general/popup_opacity | 100 | implemented |
-| general/prevent_focus_stealing | false | stored |
+| general/prevent_focus_stealing | false | implemented |
 | general/raise_delay | 250 | implemented |
 | general/raise_on_click | true | implemented |
 | general/raise_on_focus | false | implemented |
 | general/raise_with_any_button | true | implemented |
-| general/repeat_urgent_blink | false | stored |
+| general/repeat_urgent_blink | false | implemented |
 | general/resize_opacity | 100 | implemented |
 | general/scroll_workspaces | true | implemented |
 | general/shadow_delta_height | 0 | implemented |
@@ -474,7 +474,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/titleless_maximize | false | implemented |
 | general/toggle_workspaces | false | implemented |
 | general/unredirect_overlays | true | stored |
-| general/urgent_blink | false | stored |
+| general/urgent_blink | false | implemented |
 | general/use_compositing | false | implemented |
 | general/vblank_mode | auto | stored |
 | general/workspace_count | 4 | implemented |
@@ -484,7 +484,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/wrap_resistance | 10 | stored |
 | general/wrap_windows | true | stored |
 | general/wrap_workspaces | false | implemented |
-| general/zoom_desktop | true | stored |
+| general/zoom_desktop | true | implemented |
 | general/zoom_pointer | true | stored |
 
 ## theme and fonts

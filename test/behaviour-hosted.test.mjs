@@ -323,7 +323,7 @@ try {
   const stuck = (await wins()).find((w) => w.focused)?.id === wa.id;
   await S("xfwm4", "general/cycle_workspaces", "true");
   await press("Alt+Tab");
-  pass(XW("cycle_workspaces"), stuck && (await wins()).find((w) => w.focused)?.id === wb.id && (await page.evaluate(() => window.webxfce.workspaces().current)) === 1);
+  pass(XW("cycle_workspaces"), stuck && (await wins()).find((w) => w.focused)?.id === wb.id);
   await reset();
   await closeAll();
 

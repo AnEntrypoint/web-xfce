@@ -12,6 +12,8 @@ export class WindowManager extends EventTarget {
     this.workspaceNames = options.workspaceNames ?? ["Workspace 1", "Workspace 2", "Workspace 3", "Workspace 4"];
     this.currentWorkspace = 0;
     this.previousWorkspace = 0;
+    this.lastInput = 0;
+    for (const type of ["pointerdown", "keydown", "wheel"]) window.addEventListener(type, () => { this.lastInput = Date.now(); }, true);
     this.configure(options);
     window.addEventListener("resize", () => this.windows.forEach((win) => win.keepVisible()));
   }
@@ -49,6 +51,11 @@ export class WindowManager extends EventTarget {
     this.cycleDrawFrame = pick("cycleDrawFrame", true);
     this.cyclePreview = pick("cyclePreview", true);
     this.cycleTabwinMode = pick("cycleTabwinMode", 0);
+    this.preventFocusStealing = pick("preventFocusStealing", false);
+    this.focusHint = pick("focusHint", true);
+    this.urgentBlink = pick("urgentBlink", false);
+    this.repeatUrgentBlink = pick("repeatUrgentBlink", false);
+    this.activateAction = pick("activateAction", "bring");
     for (const win of this.windows ?? []) {
       win.iconNode.hidden = !this.showAppIcon;
       win.titleNode.style.textAlign = this.titleAlignment;
@@ -74,13 +81,26 @@ export class WindowManager extends EventTarget {
     win.id = ++this.nextId;
     this.windows.push(win);
     this.surface.append(win.el);
-    if (this.focusNew) win.focus();
-    else this.changed();
+    const mayFocus = !this.preventFocusStealing || Date.now() - this.lastInput < 500;
+    if (this.focusNew && mayFocus) win.focus();
+    else {
+      if (this.focusNew && this.focusHint) {
+        win.urgent = true;
+        win.el.classList.add("urgent");
+      }
+      this.changed();
+    }
     return win;
   }
 
   focus(win, { raise = true } = {}) {
-    if (!win.sticky && win.workspace !== this.currentWorkspace) this.currentWorkspace = win.workspace;
+    if (!win.sticky && win.workspace !== this.currentWorkspace) {
+      if (this.activateAction === "none") return;
+      if (this.activateAction === "bring") win.workspace = this.currentWorkspace;
+      else this.currentWorkspace = win.workspace;
+    }
+    win.urgent = false;
+    win.el.classList.remove("urgent");
     if (win.minimized) win.minimized = false;
     this.windows.forEach((other) => other.el.classList.toggle("active", other === win));
     if (raise) win.el.style.zIndex = String(++this.topZ + (win.above ? 1000000 : 0));

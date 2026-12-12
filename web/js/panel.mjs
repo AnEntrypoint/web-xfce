@@ -181,6 +181,11 @@ export class Panels {
         const classes = ["task"];
         if (group.includes(this.manager.active) && !lead.minimized) classes.push("task-active");
         if (group.every((win) => win.minimized)) classes.push("task-minimized");
+        if (group.some((win) => win.urgent)) {
+          classes.push("task-urgent");
+          if (this.manager.urgentBlink) classes.push("task-blink");
+          if (this.manager.repeatUrgentBlink) classes.push("task-blink-repeat");
+        }
         const label = (lead.icon ? lead.icon + " " : "") + lead.title + (group.length > 1 ? " (" + group.length + ")" : "");
         const button = el("button", { class: classes.join(" "), title: lead.title, text: label });
         button.addEventListener("click", () => this.toggle(group));

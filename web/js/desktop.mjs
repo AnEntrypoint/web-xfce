@@ -330,6 +330,14 @@ export class Desktop {
         { label: "Create Folder", action: () => this.createOnDesktop("dir") },
         { label: "Create Document", action: () => this.createOnDesktop("file") },
         { label: "Paste Into Folder", action: () => this.paste(true) },
+        ...(this.fileSelection().length
+          ? [
+              { label: "Cut", action: () => this.copySelected(true) },
+              { label: "Move to Trash", action: () => this.trashSelected(false) },
+              { label: "Delete", action: () => this.trashSelected(true) },
+              { label: "Open With Other Application...", action: () => this.launcher.open("appfinder") },
+            ]
+          : []),
         { label: "Open Trash", action: () => this.launcher.open("filemanager", { path: TRASH }) },
         { label: "Empty Trash", action: () => { for (const entry of this.vfs.list(TRASH)) this.vfs.remove(entry.path); } },
         { label: "Open File System", action: () => this.launcher.open("filemanager", { path: "/" }) },

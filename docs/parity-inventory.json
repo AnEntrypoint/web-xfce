@@ -124,7 +124,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/cut-2",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/delete",
@@ -151,7 +151,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/delete-3",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/empty-trash",
@@ -205,7 +205,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/open-with-other",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/paste",
@@ -304,7 +304,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/trash-3",
       "value": "",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/activate",
@@ -1051,7 +1051,7 @@
       "setting": "backdrop/screen0/monitor0/workspace0/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace0/image-style",
@@ -1060,7 +1060,7 @@
       "setting": "backdrop/screen0/monitor0/workspace0/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace0/last-image",
@@ -1069,7 +1069,7 @@
       "setting": "backdrop/screen0/monitor0/workspace0/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace0/rgba1",
@@ -1078,7 +1078,7 @@
       "setting": "backdrop/screen0/monitor0/workspace0/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace1/color-style",
@@ -1087,7 +1087,7 @@
       "setting": "backdrop/screen0/monitor0/workspace1/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace1/image-style",
@@ -1096,7 +1096,7 @@
       "setting": "backdrop/screen0/monitor0/workspace1/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace1/last-image",
@@ -1105,7 +1105,7 @@
       "setting": "backdrop/screen0/monitor0/workspace1/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace1/rgba1",
@@ -1114,7 +1114,7 @@
       "setting": "backdrop/screen0/monitor0/workspace1/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace2/color-style",
@@ -1123,7 +1123,7 @@
       "setting": "backdrop/screen0/monitor0/workspace2/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace2/image-style",
@@ -1132,7 +1132,7 @@
       "setting": "backdrop/screen0/monitor0/workspace2/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace2/last-image",
@@ -1141,7 +1141,7 @@
       "setting": "backdrop/screen0/monitor0/workspace2/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace2/rgba1",
@@ -1150,7 +1150,7 @@
       "setting": "backdrop/screen0/monitor0/workspace2/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace3/color-style",
@@ -1159,7 +1159,7 @@
       "setting": "backdrop/screen0/monitor0/workspace3/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace3/image-style",
@@ -1168,7 +1168,7 @@
       "setting": "backdrop/screen0/monitor0/workspace3/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace3/last-image",
@@ -1177,7 +1177,7 @@
       "setting": "backdrop/screen0/monitor0/workspace3/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitor0/workspace3/rgba1",
@@ -1186,7 +1186,7 @@
       "setting": "backdrop/screen0/monitor0/workspace3/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitordefault/workspace0/color-style",
@@ -1339,7 +1339,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace0/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace0/image-style",
@@ -1348,7 +1348,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace0/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace0/last-image",
@@ -1357,7 +1357,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace0/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace0/rgba1",
@@ -1366,7 +1366,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace0/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace1/color-style",
@@ -1375,7 +1375,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace1/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace1/image-style",
@@ -1384,7 +1384,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace1/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace1/last-image",
@@ -1393,7 +1393,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace1/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace1/rgba1",
@@ -1402,7 +1402,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace1/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace2/color-style",
@@ -1411,7 +1411,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace2/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace2/image-style",
@@ -1420,7 +1420,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace2/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace2/last-image",
@@ -1429,7 +1429,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace2/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace2/rgba1",
@@ -1438,7 +1438,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace2/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace3/color-style",
@@ -1447,7 +1447,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace3/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace3/image-style",
@@ -1456,7 +1456,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace3/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace3/last-image",
@@ -1465,7 +1465,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace3/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorscreen/workspace3/rgba1",
@@ -1474,7 +1474,7 @@
       "setting": "backdrop/screen0/monitorscreen/workspace3/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace0/color-style",
@@ -1483,7 +1483,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace0/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace0/image-style",
@@ -1492,7 +1492,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace0/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace0/last-image",
@@ -1501,7 +1501,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace0/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace0/rgba1",
@@ -1510,7 +1510,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace0/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace1/color-style",
@@ -1519,7 +1519,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace1/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace1/image-style",
@@ -1528,7 +1528,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace1/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace1/last-image",
@@ -1537,7 +1537,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace1/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace1/rgba1",
@@ -1546,7 +1546,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace1/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace2/color-style",
@@ -1555,7 +1555,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace2/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace2/image-style",
@@ -1564,7 +1564,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace2/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace2/last-image",
@@ -1573,7 +1573,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace2/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace2/rgba1",
@@ -1582,7 +1582,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace2/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace3/color-style",
@@ -1591,7 +1591,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace3/color-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace3/image-style",
@@ -1600,7 +1600,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace3/image-style",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace3/last-image",
@@ -1609,7 +1609,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace3/last-image",
       "value": "",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:backdrop/screen0/monitorVNC-0/workspace3/rgba1",
@@ -1618,7 +1618,7 @@
       "setting": "backdrop/screen0/monitorVNC-0/workspace3/rgba1",
       "value": "0.1216, 0.2392, 0.43140000000000001, 1",
       "type": "array",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-desktop:last-settings-migration-version",
@@ -2941,7 +2941,7 @@
       "setting": "general/activate_action",
       "value": "bring",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/borderless_maximize",
@@ -3139,7 +3139,7 @@
       "setting": "general/focus_hint",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/focus_new",
@@ -3256,7 +3256,7 @@
       "setting": "general/prevent_focus_stealing",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/raise_delay",
@@ -3301,7 +3301,7 @@
       "setting": "general/repeat_urgent_blink",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/resize_opacity",
@@ -3553,7 +3553,7 @@
       "setting": "general/urgent_blink",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/use_compositing",
@@ -3643,7 +3643,7 @@
       "setting": "general/zoom_desktop",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/zoom_pointer",

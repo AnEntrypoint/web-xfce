@@ -230,3 +230,8 @@ html:not(.full-width-title) .window-title { flex: 0 1 auto; margin: 0 auto; }
 #properties-dialog { z-index: 260000; }
 
 .popup { max-height: calc(100vh - 16px); overflow-y: auto; }
+
+.task-urgent { background: #d6a14f; color: #111; }
+.task-blink { animation: task-blink 0.8s ease-in-out 3; }
+.task-blink-repeat { animation-iteration-count: infinite; }
+@keyframes task-blink { 50% { opacity: 0.35; } }
