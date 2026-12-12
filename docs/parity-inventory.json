@@ -1690,7 +1690,7 @@
       "setting": "commands/custom/<Alt>Print",
       "value": "xfce4-screenshooter -w",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Primary><Alt>Delete",
@@ -1762,7 +1762,7 @@
       "setting": "commands/custom/<Shift>Print",
       "value": "xfce4-screenshooter -r",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Super>e",
@@ -1825,7 +1825,7 @@
       "setting": "commands/custom/Print",
       "value": "xfce4-screenshooter",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/XF86Display",
@@ -2869,7 +2869,7 @@
       "setting": "xfce4-power-manager/lock-screen-sleep",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-power-manager:xfce4-power-manager/lock-screen-suspend-hibernate",
@@ -2878,7 +2878,7 @@
       "setting": "xfce4-power-manager/lock-screen-suspend-hibernate",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-screensaver:lock/enabled",

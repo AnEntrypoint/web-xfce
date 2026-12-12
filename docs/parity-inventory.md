@@ -6,7 +6,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Category | Rows | Implemented | Stored only | Missing |
 | --- | ---: | ---: | ---: | ---: |
-| shortcuts | 131 | 120 | 11 | 0 |
+| shortcuts | 131 | 123 | 8 | 0 |
 | desktop icons | 17 | 16 | 1 | 0 |
 | launchers | 52 | 39 | 13 | 0 |
 | displays | 1 | 0 | 1 | 0 |
@@ -14,12 +14,12 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | desktop | 65 | 64 | 1 | 0 |
 | notifications | 2 | 2 | 0 | 0 |
 | panel | 46 | 44 | 2 | 0 |
-| power | 4 | 0 | 4 | 0 |
+| power | 4 | 2 | 2 | 0 |
 | screensaver | 4 | 4 | 0 | 0 |
 | xfce4-settings-manager | 2 | 2 | 0 | 0 |
 | window manager | 80 | 69 | 11 | 0 |
 | theme and fonts | 1 | 0 | 1 | 0 |
-| **total** | 407 | 362 | 45 | 0 |
+| **total** | 407 | 367 | 40 | 0 |
 
 ## shortcuts
 
@@ -75,7 +75,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | commands/custom/<Alt>F2/startup-notify | true | implemented |
 | commands/custom/<Alt>F3 | xfce4-appfinder | implemented |
 | commands/custom/<Alt>F3/startup-notify | true | implemented |
-| commands/custom/<Alt>Print | xfce4-screenshooter -w | stored |
+| commands/custom/<Alt>Print | xfce4-screenshooter -w | implemented |
 | commands/custom/<Primary><Alt>Delete | xfce4-session-logout | implemented |
 | commands/custom/<Primary><Alt>Escape | xkill | implemented |
 | commands/custom/<Primary><Alt>f | thunar | implemented |
@@ -83,14 +83,14 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | commands/custom/<Primary><Alt>t | exo-open --launch TerminalEmulator | implemented |
 | commands/custom/<Primary><Shift>Escape | xfce4-taskmanager | implemented |
 | commands/custom/<Primary>Escape | xfdesktop --menu | implemented |
-| commands/custom/<Shift>Print | xfce4-screenshooter -r | stored |
+| commands/custom/<Shift>Print | xfce4-screenshooter -r | implemented |
 | commands/custom/<Super>e | thunar | implemented |
 | commands/custom/<Super>p | xfce4-display-settings --minimal | implemented |
 | commands/custom/<Super>r | xfce4-appfinder -c | implemented |
 | commands/custom/<Super>r/startup-notify | true | implemented |
 | commands/custom/HomePage | exo-open --launch WebBrowser | implemented |
 | commands/custom/override | true | stored |
-| commands/custom/Print | xfce4-screenshooter | stored |
+| commands/custom/Print | xfce4-screenshooter | implemented |
 | commands/custom/XF86Display | xfce4-display-settings --minimal | implemented |
 | commands/custom/XF86Mail | exo-open --launch MailReader | stored |
 | commands/custom/XF86WWW | exo-open --launch WebBrowser | implemented |
@@ -383,8 +383,8 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | --- | --- | --- |
 | xfce4-power-manager/brightness-switch | 0 | stored |
 | xfce4-power-manager/brightness-switch-restore-on-exit | 0 | stored |
-| xfce4-power-manager/lock-screen-sleep | false | stored |
-| xfce4-power-manager/lock-screen-suspend-hibernate | false | stored |
+| xfce4-power-manager/lock-screen-sleep | false | implemented |
+| xfce4-power-manager/lock-screen-suspend-hibernate | false | implemented |
 
 ## screensaver
 

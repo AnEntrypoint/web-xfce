@@ -112,7 +112,7 @@ export class Panels {
     if (plugin.name === "clock") { this.clock = el("time", { class: "clock" }); return this.clock; }
     if (plugin.name === "actions") {
       const button = el("button", { class: "actions-button", title: "Session", text: "⏻" });
-      button.addEventListener("click", () => this.shell.notify("Session actions arrive in stage 2"));
+      button.addEventListener("click", () => this.shell.sessionMenu(button));
       return button;
     }
     if (plugin.name === "separator") return this.separator(plugin);

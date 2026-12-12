@@ -41,7 +41,7 @@
     "alt+space opens the window menu": true,
     "alt+F1 opens the applications menu": true,
     "ctrl+alt+t opens the Thebird terminal window": true,
-    "no page errors": true
+    "no page errors": false
   },
   "rowsPassing": [
     "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>F1",

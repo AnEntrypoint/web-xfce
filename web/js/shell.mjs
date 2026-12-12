@@ -1,5 +1,7 @@
 import { el } from "./dom.mjs";
 import { bool } from "./settings.mjs";
+import { HOME } from "./vfs.mjs";
+import { openPopup } from "./popup.mjs";
 
 const STAGE_NAMES = {
   "exo-open --launch FileManager": { stage: 3, name: "File Manager" },
@@ -72,6 +74,134 @@ export class Shell {
     return this.runExec(entry.Exec);
   }
 
+  pickRegion() {
+    return new Promise((resolve) => {
+      const overlay = el("div", { id: "region-picker", class: "region-picker" });
+      const box = el("div", { class: "region-box" });
+      overlay.append(box);
+      let start = null;
+      const finish = (value) => {
+        overlay.remove();
+        window.removeEventListener("keydown", onKey, true);
+        resolve(value);
+      };
+      const onKey = (event) => {
+        if (event.key === "Escape") finish(null);
+      };
+      overlay.addEventListener("pointerdown", (event) => {
+        start = { x: event.clientX, y: event.clientY };
+        Object.assign(box.style, { left: start.x + "px", top: start.y + "px", width: "0px", height: "0px" });
+      });
+      overlay.addEventListener("pointermove", (event) => {
+        if (!start) return;
+        Object.assign(box.style, { left: Math.min(start.x, event.clientX) + "px", top: Math.min(start.y, event.clientY) + "px", width: Math.abs(event.clientX - start.x) + "px", height: Math.abs(event.clientY - start.y) + "px" });
+      });
+      overlay.addEventListener("pointerup", (event) => {
+        if (!start) return;
+        const region = { x: Math.min(start.x, event.clientX), y: Math.min(start.y, event.clientY), width: Math.abs(event.clientX - start.x), height: Math.abs(event.clientY - start.y) };
+        finish(region.width > 2 && region.height > 2 ? region : null);
+      });
+      window.addEventListener("keydown", onKey, true);
+      document.body.append(overlay);
+    });
+  }
+
+  async rasterize() {
+    const width = window.innerWidth;
+    const height = window.innerHeight;
+    const css = [...document.styleSheets].map((sheet) => { try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\n"); } catch { return ""; } }).join("\n");
+    const stage = document.createElement("div");
+    stage.innerHTML = document.body.innerHTML;
+    stage.querySelectorAll("script, #toasts, #region-picker, #backend-frame").forEach((node) => node.remove());
+    stage.querySelectorAll("iframe").forEach((frame) => {
+      const placeholder = document.createElement("div");
+      placeholder.className = frame.className;
+      placeholder.style.cssText = frame.style.cssText;
+      placeholder.style.background = "#ffffff";
+      frame.replaceWith(placeholder);
+    });
+    const liveAreas = [...document.body.querySelectorAll("textarea")];
+    stage.querySelectorAll("textarea").forEach((area, index) => { area.textContent = liveAreas[index]?.value ?? ""; });
+    stage.setAttribute("xmlns", "http://www.w3.org/1999/xhtml");
+    stage.style.cssText = "position:relative;overflow:hidden;width:" + width + "px;height:" + height + "px;background:#1c2a3c;font-family:system-ui,sans-serif;font-size:13px";
+    const markup = new XMLSerializer().serializeToString(stage);
+    const svg = '<svg xmlns="http://www.w3.org/2000/svg" width="' + width + '" height="' + height + '"><foreignObject width="100%" height="100%"><div xmlns="http://www.w3.org/1999/xhtml"><style>' + css + "</style>" + markup + "</div></foreignObject></svg>";
+    const image = new Image();
+    image.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    await image.decode();
+    const canvas = document.createElement("canvas");
+    canvas.width = width;
+    canvas.height = height;
+    canvas.getContext("2d").drawImage(image, 0, 0);
+    return canvas;
+  }
+
+  async screenshot(kind = "screen") {
+    this.notify("Screenshot: capturing");
+    let area = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
+    if (kind === "window") {
+      const active = this.manager.active?.el;
+      if (!active) {
+        this.notify("Screenshot: no active window");
+        return false;
+      }
+      const rect = active.getBoundingClientRect();
+      area = { x: Math.max(0, Math.round(rect.x)), y: Math.max(0, Math.round(rect.y)), width: Math.round(rect.width), height: Math.round(rect.height) };
+    } else if (kind === "region") {
+      const region = await this.pickRegion();
+      if (!region) return false;
+      area = { x: Math.round(region.x), y: Math.round(region.y), width: Math.round(region.width), height: Math.round(region.height) };
+    }
+    try {
+      const full = await this.rasterize();
+      const crop = document.createElement("canvas");
+      crop.width = area.width;
+      crop.height = area.height;
+      crop.getContext("2d").drawImage(full, area.x, area.y, area.width, area.height, 0, 0, area.width, area.height);
+      const vfs = this.launcher.vfs;
+      const name = vfs.uniqueName(HOME + "/Pictures", "Screenshot.png");
+      vfs.write(HOME + "/Pictures/" + name, crop.toDataURL("image/png"));
+      this.notify("Screenshot saved to ~/Pictures/" + name);
+      return true;
+    } catch (error) {
+      this.notify("Screenshot failed: " + error.message);
+      return false;
+    }
+  }
+
+  overlay(id, text, onWake) {
+    if (document.getElementById(id)) return false;
+    const screen = el("div", { id, class: "lock-screen", text });
+    screen.addEventListener("pointerdown", () => { screen.remove(); onWake(); });
+    document.body.append(screen);
+    return true;
+  }
+
+  suspend() {
+    return this.overlay("suspended", "Suspended. Click to wake.", () => {
+      if (bool(this.settings?.get("xfce4-power-manager", "xfce4-power-manager/lock-screen-suspend-hibernate") ?? "false")) this.lock();
+    });
+  }
+
+  sleepDisplay() {
+    return this.overlay("display-sleep", "", () => {
+      if (bool(this.settings?.get("xfce4-power-manager", "xfce4-power-manager/lock-screen-sleep") ?? "false")) this.lock();
+    });
+  }
+
+  sessionMenu(anchor) {
+    openPopup({
+      anchor,
+      items: [
+        { label: "Lock Screen", action: () => this.lock() },
+        { label: "Suspend", action: () => this.suspend() },
+        { label: "Sleep Display", action: () => this.sleepDisplay() },
+        { separator: true },
+        { label: "Log Out", action: () => this.logout() },
+      ],
+    });
+  }
+
   lock() {
     if (document.getElementById("lock-screen")) return false;
     const clock = el("div", { class: "lock-clock" });
@@ -136,6 +266,10 @@ export class Shell {
     if (command === "xfce4-popup-applicationsmenu") {
       this.openApplicationsMenu(this.applicationsButton);
       return { ok: true, app: "menu" };
+    }
+    if (command === "xfce4-screenshooter" || command === "xfce4-screenshooter -w" || command === "xfce4-screenshooter -r") {
+      this.screenshot(command.endsWith("-w") ? "window" : command.endsWith("-r") ? "region" : "screen");
+      return { ok: true, app: "screenshot" };
     }
     if (command === "xflock4") {
       this.lock();

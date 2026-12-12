@@ -49,14 +49,21 @@ try {
     const status = await page.evaluate((id) => window.webxfce.craft().find((entry) => entry.id === id), app);
     results.footerShowsVersion = (await page.evaluate(() => document.querySelector(".craft-status")?.textContent ?? "")).includes(status?.version ?? "?");
     results.stepsVerified = Boolean(status?.steps?.some((step) => step.step === "verify"));
-    await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
-    await sleep(300);
-    const before = await page.evaluate((id) => window.webxfce.craft().find((entry) => entry.id === id)?.steps.filter((step) => step.step === "download").length ?? 0, app);
-    await page.evaluate((id) => window.webxfce.launch(id), app);
-    await sleep(6000);
-    const after = await page.evaluate((id) => ({ downloads: window.webxfce.craft().find((entry) => entry.id === id)?.steps.filter((step) => step.step === "download").length ?? 0, steps: window.webxfce.craft().find((entry) => entry.id === id)?.steps.map((step) => step.step).slice(-6) }), app);
-    results.secondOpenFromCache = after.downloads === before && after.steps.includes("cache-hit");
-    results.secondOpenSteps = after.steps;
+    const mirrorRequests = [];
+    page.on("request", (request) => { if (request.url().includes("/craft/" + app + "/")) mirrorRequests.push(request.url()); });
+    await page.reload({ waitUntil: "load" });
+    await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
+    await sleep(500);
+    await page.locator('.desk-icon[data-app="' + app + '"]').dblclick();
+    let secondSrc = "";
+    const secondStarted = Date.now();
+    while (Date.now() - secondStarted < 180000 && !secondSrc) {
+      secondSrc = await page.evaluate(() => document.querySelector(".craft-frame")?.getAttribute("src") ?? "");
+      await sleep(500);
+    }
+    await sleep(3000);
+    results.secondOpenAfterReloadFromCache = secondSrc === src && mirrorRequests.length === 0;
+    results.secondOpenMirrorRequests = mirrorRequests.length;
   }
   results.noPageErrors = errors.length === 0;
   if (errors.length) results.pageErrors = errors.slice(0, 3);
