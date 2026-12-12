@@ -14,7 +14,10 @@ const wins = () => page.evaluate(() => window.webxfce.windows());
 const until = async (probe, ms = 60000, step = 500) => { const start = Date.now(); while (Date.now() - start < ms) { const value = await probe(); if (value) return value; await sleep(step); } return null; };
 const thebirdFrame = () => page.frames().find((frame) => frame.url().startsWith("https://anentrypoint.github.io/thebird-almostnode") && frame !== page.mainFrame());
 const typeIntoTerminal = async (text) => {
-  const box = await page.locator(".window").filter({ has: page.locator("iframe.web-frame") }).first().boundingBox();
+  const target = (await wins()).find((w) => w.title === "Thebird");
+  await page.evaluate((id) => window.webxfce.focus(id), target.id);
+  await sleep(200);
+  const box = await page.locator(".window").filter({ has: page.locator(".window-title", { hasText: /^Thebird$/ }) }).first().boundingBox();
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await sleep(300);
   await page.keyboard.type(text);
@@ -78,14 +81,21 @@ try {
   await sleep(500);
   results.terminalMenuEntryFocusesThebirdWindow = (await wins()).find((w) => w.focused)?.title === "Thebird";
 
-  await page.evaluate(() => { window.webxfce.launch("filemanager"); });
+  await page.evaluate(() => { window.webxfce.windows().filter((w) => w.title !== "Thebird").forEach((w) => window.webxfce.close(w.id)); window.webxfce.launch("browser"); });
+  await sleep(400);
+  await page.locator(".browser-address").fill("example.org");
+  await page.keyboard.press("Enter");
   await sleep(300);
-  await page.locator(".fm-place", { hasText: "Documents" }).click();
+  await page.evaluate(() => window.webxfce.launch("filemanager"));
+  await sleep(400);
   const fm = (await wins()).find((w) => w.title === "File Manager");
   await page.evaluate(([id]) => window.webxfce.move(id, 120, 90), [fm.id]);
+  await sleep(300);
+  await page.locator(".fm-place", { hasText: "Documents" }).click({ force: true });
   await sleep(500);
   const before = (await wins()).map((w) => w.title).sort();
   const fmBefore = (await wins()).find((w) => w.title === "File Manager");
+  results.sessionBeforeReload = await page.evaluate(() => JSON.parse(localStorage.getItem("web-xfce:session:v1") ?? "[]").map((entry) => entry.session.appId + ":" + JSON.stringify(entry.session.options)));
   await page.reload({ waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await sleep(1500);
@@ -93,7 +103,8 @@ try {
   const fmAfter = (await wins()).find((w) => w.title === "File Manager");
   results.sessionRestoresWindows = ["File Manager", "Thebird", "Web Browser"].every((title) => after.includes(title));
   results.sessionRestoresGeometryAndFolder = Boolean(fmAfter) && fmAfter.x === fmBefore.x && fmAfter.y === fmBefore.y && (await page.evaluate(() => document.querySelector(".fm-path")?.textContent)) === "/home/user/Documents";
-  results.restoredBrowserKeepsAddress = (await page.evaluate(() => document.querySelector(".browser-address")?.value ?? "")).includes("/port/3100/");
+  results.restoredBrowserWindows = await page.evaluate(() => [...document.querySelectorAll(".window")].map((node) => [node.querySelector(".window-title")?.textContent, node.querySelector(".browser-address")?.value ?? null]));
+  results.restoredBrowserKeepsAddress = (await page.evaluate(() => [...document.querySelectorAll(".window")].find((node) => node.querySelector(".window-title")?.textContent === "Web Browser")?.querySelector(".browser-address")?.value ?? "")) === "https://example.org";
   results.restoredPanelReturnsAfterThebirdRegistersAgain = Boolean(await until(async () => (await wins()).some((w) => w.title === panelTitle), 90000));
   results.noPageErrors = errors.length === 0;
   if (errors.length) results.pageErrors = errors.slice(0, 3);

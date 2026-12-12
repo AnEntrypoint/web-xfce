@@ -8,9 +8,11 @@ export const installSession = ({ manager, launcher, thebird, storage = globalThi
       .filter((win) => win.session)
       .map((win) => ({ session: win.session, rect: { ...win.rect }, workspace: win.workspace, minimized: win.minimized, maximized: win.maximized, shaded: win.shaded, active: manager.active === win }));
   const save = () => {
-    if (restoring) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => storage.setItem(KEY, JSON.stringify(snapshot())), 150);
+    if (restoring || timer) return;
+    timer = setTimeout(() => {
+      timer = null;
+      storage.setItem(KEY, JSON.stringify(snapshot()));
+    }, 200);
   };
   manager.addEventListener("change", save);
   window.addEventListener("pagehide", () => { if (!restoring) storage.setItem(KEY, JSON.stringify(snapshot())); });
