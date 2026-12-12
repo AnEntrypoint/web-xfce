@@ -85,20 +85,20 @@ const watch = (uri) => {
   subscriptions.set(uri, timer);
 };
 
-const findFrameSrc = (node) => {
+const findFrame = (node) => {
   if (!node || typeof node !== "object") return null;
-  if (node.role === "frame" && node.src) return node.src;
+  if (node.role === "frame" && node.src) return node;
   for (const child of node.children ?? []) {
-    const hit = findFrameSrc(child);
+    const hit = findFrame(child);
     if (hit) return hit;
   }
   return null;
 };
 
-const frameText = async (src) => {
+const frameText = async (node) => {
   const { page } = await ensureSession();
-  const wanted = new URL(src, page.url()).href;
-  const frame = page.frames().find((candidate) => candidate.url() === wanted);
+  const handle = node.frameId ? await page.$('iframe[data-frame-id="' + node.frameId + '"]') : null;
+  const frame = (handle && (await handle.contentFrame())) ?? page.frames().find((candidate) => candidate.url() === new URL(node.src, page.url()).href);
   if (!frame) return null;
   return frame.evaluate(() => document.body?.innerText ?? "").catch((error) => "frame unreadable: " + error.message);
 };
@@ -135,9 +135,9 @@ const callTool = async (name, args) => {
   if (name === "desktop_read_window") {
     const tree = await api("tree", args.id);
     if (!tree) return failureContent("no window " + args.id);
-    const src = findFrameSrc(tree);
-    if (!src) return textContent(tree);
-    return textContent({ ...tree, frameText: await frameText(src) });
+    const framed = findFrame(tree);
+    if (!framed) return textContent(tree);
+    return textContent({ ...tree, frameText: await frameText(framed) });
   }
   if (name === "desktop_click") {
     const { page } = await ensureSession();

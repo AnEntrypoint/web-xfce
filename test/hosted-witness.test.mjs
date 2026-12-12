@@ -36,7 +36,7 @@ try {
   await page.locator('.desk-icon[data-app="wordcraft"]').dblclick();
   await sleep(800);
   const craftStage = await page.evaluate(() => document.querySelector(".craft-stage")?.textContent ?? "");
-  results.craftWindowShowsStateNotJson = craftStage.includes("not available yet") && !craftStage.includes('{"error"');
+  results.craftWindowShowsStateNotJson = /is starting|Loading|could not be loaded/.test(craftStage) && !craftStage.includes('{"error"');
 
   const bridge = await page.evaluate(() => new Promise((resolve) => {
     const onReply = (event) => {

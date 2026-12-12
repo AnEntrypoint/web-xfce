@@ -1,3 +1,5 @@
+let frameCounter = 0;
+
 const ROLE_BY_TAG = { button: "button", textarea: "textbox", select: "combobox", a: "link", img: "image", iframe: "frame", h1: "heading", h2: "heading", h3: "heading", h4: "heading", h5: "heading", h6: "heading" };
 
 const roleOf = (node) => {
@@ -16,7 +18,11 @@ const uiNodes = (node) => {
   const name = node.getAttribute("aria-label") ?? node.getAttribute("title") ?? "";
   if (name) entry.name = name;
   if (node.tagName === "TEXTAREA" || node.tagName === "INPUT") entry.value = node.value;
-  if (node.tagName === "IFRAME") entry.src = node.getAttribute("src") ?? "";
+  if (node.tagName === "IFRAME") {
+    entry.src = node.getAttribute("src") ?? "";
+    node.dataset.frameId ||= "f" + ++frameCounter;
+    entry.frameId = node.dataset.frameId;
+  }
   if (node.tagName === "IMG") entry.name = node.getAttribute("alt") ?? "";
   const children = [...node.childNodes].flatMap((child) => uiNodes(child));
   if (children.length && role !== "textbox") entry.children = children;
