@@ -103,6 +103,7 @@ try {
   await api("move", writer.id, 560, 30);
   await api("resize", writer.id, 780, 560);
   await craftCall(writer.id, "execute", "file.new", {});
+  for (const w of (await wins()).filter((candidate) => candidate.appId === "thebird")) await api("minimize", w.id);
   await page.evaluate((id) => window.webxfce.focus(id), fm.id);
   await page.locator(".window:has(.fm-list) .fm-place", { hasText: "Workspace" }).click({ force: true });
   const source = page.locator('.window:has(.fm-list) .fm-item[data-name="tigers-agent.docx"]');
@@ -114,10 +115,13 @@ try {
   await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 12 });
   notes.overlayShownDuringDrag = await page.evaluate(() => document.body.classList.contains("desktop-file-drag"));
   await page.mouse.up();
+  await sleep(3000);
   results.dragFromFileManagerOpensIt = Boolean(await until(async () => (await api("craftDocument", writer.id)).path === "/workspace/tigers-agent.docx" && (await docText(writer.id)).includes("Tigers are big cats."), 30000, 1000));
 
   await run("printf 'animal,count\\ntiger,3\\n' > /workspace/zoo.csv && echo csv-$((40+2))", /csv-42/);
   await until(async () => (await page.locator('.window:has(.fm-list) .fm-item[data-name="zoo.csv"]').count()) === 1, 15000);
+  for (const w of (await wins()).filter((candidate) => candidate.appId === "thebird")) await api("minimize", w.id);
+  await api("focus", fm.id);
   await page.locator('.window:has(.fm-list) .fm-item[data-name="zoo.csv"]').dblclick({ force: true });
   const grid = await until(async () => (await wins()).find((w) => w.appId === "gridcraft"), 10000);
   results.gridcraftOpensCsvFromFileManager = Boolean(await until(() => page.evaluate(async (id) => {

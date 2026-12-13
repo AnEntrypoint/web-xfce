@@ -17,11 +17,12 @@
   "wordcraftOpenOpensIt": true,
   "saveWritesBackWithoutAsking": true,
   "backendSeesTheEdit": true,
-  "dragFromFileManagerOpensIt": false,
-  "gridcraftOpensCsvFromFileManager": false,
+  "dragFromFileManagerOpensIt": true,
+  "gridcraftOpensCsvFromFileManager": true,
   "noPageErrors": true
  },
  "notes": {
-  "overlayShownDuringDrag": true
+  "overlayShownDuringDrag": true,
+  "gridcraftWindow": "GridCraft"
  }
 }
