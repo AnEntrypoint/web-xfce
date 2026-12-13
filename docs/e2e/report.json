@@ -6,6 +6,7 @@
   "terminalRunsCommand": true,
   "terminalWritesFile": true,
   "fileVisibleInListing": true,
+  "agentInstallsAToolThroughTheDesktop": true,
   "generatedInterfaceRegistered": true,
   "generatedInterfaceIsDesktopWindow": true,
   "interfaceWindowReadable": true,

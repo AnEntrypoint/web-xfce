@@ -49,6 +49,9 @@ try {
   step("terminalWritesFile", Boolean(written));
   const listing = await runInTerminal(terminal, "ls /workspace", /e2e\.txt/);
   step("fileVisibleInListing", Boolean(listing));
+  const installed = await runInTerminal(terminal, "cd /workspace && npm install left-pad && node -e \"console.log('pad:' + require('left-pad')('7', 3, '0'))\"", /^pad:007$/m, 180000);
+  step("agentInstallsAToolThroughTheDesktop", Boolean(installed));
+  if (!installed) report.installTail = ((await json("desktop_read_window", { id: terminal.id })).frameText ?? "").split("\n").slice(-8);
 
   await runInTerminal(terminal, "mkdir -p /workspace/panels/e2epanel && echo '<h1>E2E panel</h1>' > /workspace/panels/e2epanel/index.html", /\$|>/);
   const iface = await until(async () => (await resource("desktop://interfaces")).find((entry) => entry.id === "panel:e2epanel" && entry.window), 60000);

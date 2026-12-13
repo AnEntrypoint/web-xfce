@@ -24,7 +24,7 @@ let browser;
 try {
   for (let i = 0; i < 50; i++) { if (await fetch("http://127.0.0.1:" + port + "/api/config").then((r) => r.ok, () => false)) break; await sleep(200); }
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
-  const page = await browser.newPage({ viewport: { width: 1536, height: 799 } });
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto("http://127.0.0.1:" + port + "/", { waitUntil: "load" });
