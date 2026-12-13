@@ -18,6 +18,7 @@
   "saveWritesBackWithoutAsking": true,
   "backendSeesTheEdit": true,
   "dragFromFileManagerOpensIt": true,
+  "terminalWritesCsv": true,
   "gridcraftOpensCsvFromFileManager": true,
   "noPageErrors": true
  },

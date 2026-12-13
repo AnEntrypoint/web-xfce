@@ -20,7 +20,9 @@ const thebirdFrame = () => page.frames().find((frame) => frame.url().startsWith(
 const terminalText = async () => (await thebirdFrame()?.evaluate(() => document.body.innerText).catch(() => "")) ?? "";
 const run = async (command, expect, ms = 30000) => {
   const term = (await wins()).find((w) => w.title === "Thebird");
+  await api("restore", term.id);
   await api("focus", term.id);
+  await sleep(300);
   const box = await api("box", term.id);
   await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   await page.keyboard.type(command);
@@ -118,7 +120,7 @@ try {
   await sleep(3000);
   results.dragFromFileManagerOpensIt = Boolean(await until(async () => (await api("craftDocument", writer.id)).path === "/workspace/tigers-agent.docx" && (await docText(writer.id)).includes("Tigers are big cats."), 30000, 1000));
 
-  await run("printf 'animal,count\\ntiger,3\\n' > /workspace/zoo.csv && echo csv-$((40+2))", /csv-42/);
+  results.terminalWritesCsv = Boolean(await run("printf 'animal,count\\ntiger,3\\n' > /workspace/zoo.csv && echo csv-$((40+2))", /csv-42/));
   await until(async () => (await page.locator('.window:has(.fm-list) .fm-item[data-name="zoo.csv"]').count()) === 1, 15000);
   for (const w of (await wins()).filter((candidate) => candidate.appId === "thebird")) await api("minimize", w.id);
   await api("focus", fm.id);
