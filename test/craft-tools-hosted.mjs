@@ -1,0 +1,44 @@
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { Client } from "@modelcontextprotocol/sdk/client/index.js";
+import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js";
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const desktopUrl = process.env.DESKTOP_URL ?? "https://anentrypoint.github.io/web-xfce/";
+const only = process.env.APPS ? process.env.APPS.split(",") : ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
+const outFile = path.join(root, "web", "parity", "craft-tools.json");
+const client = new Client({ name: "craft-tools", version: "1.0.0" });
+await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(root, "mcp", "desktop-mcp.mjs")], env: { ...process.env, DESKTOP_URL: desktopUrl, CHROME_BIN: process.env.CHROME_BIN ?? "/data/cache/bin/chromium" }, stderr: "ignore" }));
+const call = async (name, args = {}) => { const r = await client.callTool({ name, arguments: args }); const text = r.content[0].text; return { error: r.isError === true, value: r.isError ? text : JSON.parse(text) }; };
+const listed = (await client.listTools()).tools.map((t) => t.name);
+const report = { desktopUrl, toolsExposed: listed.filter((n) => /_(commands|execute|inspect)$/.test(n)).length, apps: {} };
+for (const app of only) {
+  const entry = (report.apps[app] = {});
+  const started = Date.now();
+  try {
+    const commands = await call(app + "_commands");
+    entry.commands = Array.isArray(commands.value) ? commands.value.length : commands.value;
+    const doc = await call(app + "_inspect");
+    entry.docInspect = !doc.error && typeof doc.value === "object";
+    const ui = await call(app + "_inspect", { ui: true });
+    entry.uiInspect = !ui.error && typeof ui.value === "object";
+    entry.ok = entry.commands > 5 && entry.docInspect && entry.uiInspect;
+  } catch (error) {
+    entry.error = String(error.message ?? error).slice(0, 200);
+    entry.ok = false;
+  }
+  entry.seconds = Math.round((Date.now() - started) / 1000);
+  console.log(app, JSON.stringify(entry));
+  await call("desktop_list_windows").then(async (w) => { for (const win of w.value) await call("desktop_close", { id: win.id }); }).catch(() => {});
+  fs.mkdirSync(path.dirname(outFile), { recursive: true });
+  fs.writeFileSync(outFile, JSON.stringify(report, null, 1));
+}
+const craft = await call("thebird_craft", { action: "list" });
+report.thebirdCraftListsApps = Array.isArray(craft.value?.apps) && craft.value.apps.length === 13;
+console.log("thebird_craft", report.thebirdCraftListsApps);
+fs.writeFileSync(outFile, JSON.stringify(report, null, 1));
+await client.close();
+const bad = Object.entries(report.apps).filter(([, v]) => !v.ok);
+console.log(bad.length ? "FAILED " + bad.map(([k]) => k).join(",") : "ALL OK");
+process.exit(bad.length || !report.thebirdCraftListsApps ? 1 : 0);

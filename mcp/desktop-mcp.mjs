@@ -57,6 +57,14 @@ const TOOLS = [
   { name: "desktop_open_file", description: "Open a file in the desktop app for its type: craft apps for their document types, the text editor for source and text files. content, when given, is the file's text (the workspace file system arrives with thebird in stage 4).", inputSchema: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path"] } },
 ];
 
+const CRAFT_APPS = ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
+TOOLS.push({ name: "thebird_craft", description: "The thebird-almostnode agent tool thebird_craft: action list, status, load, open, switch or native-tools for a craft app.", inputSchema: { type: "object", properties: { action: { type: "string", enum: ["list", "status", "load", "open", "switch", "native-tools"] }, app: { type: "string" } }, required: ["action"] } });
+for (const app of CRAFT_APPS) {
+  TOOLS.push({ name: app + "_commands", description: "List the commands of " + app + " (opens its desktop window and loads the app when needed).", inputSchema: { type: "object", properties: {} } });
+  TOOLS.push({ name: app + "_execute", description: "Run a " + app + " command by id with params; ids come from " + app + "_commands.", inputSchema: { type: "object", properties: { id: { type: "string" }, params: { type: "object" } }, required: ["id"] } });
+  TOOLS.push({ name: app + "_inspect", description: "Inspect the open " + app + " document, or its user interface when ui is true.", inputSchema: { type: "object", properties: { ui: { type: "boolean" } } } });
+}
+
 const RESOURCES = [
   { uri: "desktop://windows", name: "windows", description: "Open windows", mimeType: "application/json" },
   { uri: "desktop://apps", name: "apps", description: "Launcher registry", mimeType: "application/json" },
@@ -170,6 +178,18 @@ const callTool = async (name, args) => {
   if (name === "desktop_open_file") {
     const app = await api("openFile", args.path, args.content ?? "");
     return app ? textContent({ opened: args.path, app }) : failureContent("no desktop application opens " + args.path);
+  }
+  if (name === "thebird_craft") return textContent(await api("craftTool", args));
+  const perApp = name.match(/^([a-z]+)_(commands|execute|inspect)$/);
+  if (perApp && CRAFT_APPS.includes(perApp[1])) {
+    const [, app, verb] = perApp;
+    try {
+      if (verb === "commands") return textContent(await api("craftCall", app, "commands"));
+      if (verb === "execute") return textContent(await api("craftCall", app, "execute", args.id, args.params ?? {}));
+      return textContent(await api("craftCall", app, args.ui ? "uiInspect" : "docInspect"));
+    } catch (error) {
+      return failureContent(String(error.message ?? error));
+    }
   }
   return failureContent("unknown tool " + name);
 };

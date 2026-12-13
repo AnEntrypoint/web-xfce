@@ -144,6 +144,20 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
     openUrl: (spec) => launcher.openUrl(spec).id,
     craftSwitch: (id) => (craft ? craft.switch(id).then(() => true) : Promise.resolve(false)),
     craftAttach: (loader) => { craft?.attach(loader); return true; },
+    craftCall: async (id, method, ...args) => {
+      const allowed = ["commands", "execute", "docInspect", "uiInspect", "screenshot", "request"];
+      if (!allowed.includes(method)) throw new Error("unknown craft method " + method);
+      const appApi = () => manager.windows.filter((win) => win.appId === id).map((win) => win.body.querySelector("iframe.craft-frame")?.contentWindow?.[id]).find((candidate) => typeof candidate?.[method] === "function");
+      if (!appApi() && !manager.windows.some((win) => win.appId === id)) launcher.open(id);
+      const deadline = Date.now() + 150000;
+      while (!appApi() && Date.now() < deadline) await new Promise((done) => setTimeout(done, 400));
+      if (!appApi()) throw new Error(id + " did not come up");
+      return JSON.parse(JSON.stringify((await appApi()[method](...args)) ?? null));
+    },
+    craftTool: async (input) => {
+      await craft.connect();
+      return JSON.parse(await craft.loader.tool().execute(input));
+    },
     craftOpen: (id) => (craft ? craft.open(id).then((info) => info.url) : Promise.resolve(null)),
     runExec: (exec) => (shell ? shell.runExec(exec) : null),
     notify: (text, app = null) => {
