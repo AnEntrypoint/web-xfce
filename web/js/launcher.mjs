@@ -9,11 +9,12 @@ import { WORKSPACE } from "./workspace-fs.mjs";
 import { ICON_GLYPH, launcherEntries, showsInXfce } from "./launchers.mjs";
 
 export class Launcher {
-  constructor({ manager, apps, live, backend, craft = null }) {
+  constructor({ manager, apps, live, backend, freddie, craft = null }) {
     this.manager = manager;
     this.apps = apps;
     this.live = live;
     this.backend = backend;
+    this.freddie = freddie;
     this.craft = craft;
   }
 
@@ -586,11 +587,31 @@ export class Launcher {
     else if (app.kind === "finder") this.openFinder(app);
     else if (app.kind === "taskmanager") this.openTaskManager(app);
     else if (app.kind === "browser") this.openBrowser(app, options);
+    else if (app.kind === "freddie") this.openFreddie(app);
     else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane });
     else if (app.kind === "filemanager") this.openFileManager(app, options);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else this.openWeb(app, options);
     this.manager.nextSession = null;
+  }
+
+  openFreddie(app) {
+    const frame = () => el("iframe", { class: "web-frame", src: this.freddie.appUrl(app), title: app.name, allow: "clipboard-read; clipboard-write; fullscreen" });
+    const missing = () =>
+      el("div", { class: "app-unavailable freddie-missing" },
+        el("h3", { text: "Freddie is not running" }),
+        el("p", { class: "app-unavailable-detail", text: "No Freddie host answered at " + this.freddie.url + ". Start one, then reopen this window:" }),
+        el("pre", { class: "app-unavailable-detail", text: this.freddie.start }));
+    this.manager.open({
+      appId: app.id,
+      title: app.name,
+      icon: app.icon,
+      width: app.width,
+      height: app.height,
+      render: (body) => {
+        this.freddie.reachable().then((up) => body.append(up ? frame() : missing()));
+      },
+    });
   }
 
   openWeb(app, options = {}) {

@@ -26,6 +26,7 @@ export const loadConfig = async () => {
   return {
     live: false,
     backend: file.backend,
+    freddie: file.freddie,
     apps: file.apps.filter((app) => !app.local),
   };
 };
