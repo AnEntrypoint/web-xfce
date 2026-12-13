@@ -231,7 +231,7 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
             return value;
           } catch (error) {
             failure = error;
-            if (!/wbindgen|undefined|not ready|memory access|initiali|draw a frame/i.test(String(error.message ?? error))) {
+            if (!/wbindgen|undefined|not ready|memory access|initiali|draw a frame|not running yet/i.test(String(error.message ?? error))) {
               clearInterval(waking);
               throw error;
             }

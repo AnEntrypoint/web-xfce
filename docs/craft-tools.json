@@ -2,14 +2,67 @@
  "desktopUrl": "https://anentrypoint.github.io/web-xfce/",
  "toolsExposed": 39,
  "apps": {
-  "pdfcraft": {
+  "cadcraft": {
    "icon": true,
    "iconOpensWindow": true,
-   "commands": 238,
-   "docInspect": "page.evaluate: Error: pdfcraft docInspect did not answer within 30 s\n    at https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:200:78",
-   "uiInspect": "page.evaluate: Error: pdfcraft uiInspect did not answer within 30 s\n    at https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:200:78",
+   "commands": 543,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 2
+  },
+  "deckcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 383,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 1
+  },
+  "designcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": "page.evaluate: Error: designcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:210:13)\n    a",
    "ok": false,
-   "seconds": 64
+   "seconds": 241
+  },
+  "effectcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": "page.evaluate: EffectCraft is not running yet",
+   "ok": false,
+   "seconds": 1
+  },
+  "figcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 710,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 1
+  },
+  "filmcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 748,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 2
+  },
+  "gridcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 414,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 1
   },
   "lightcraft": {
    "icon": true,
@@ -18,7 +71,16 @@
    "docInspect": true,
    "uiInspect": true,
    "ok": true,
-   "seconds": 8
+   "seconds": 3
+  },
+  "pdfcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 238,
+   "docInspect": "page.evaluate: Error: pdfcraft docInspect did not answer within 30 s\n    at https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:200:78",
+   "uiInspect": "page.evaluate: Error: pdfcraft uiInspect did not answer within 30 s\n    at https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:200:78",
+   "ok": false,
+   "seconds": 62
   },
   "photocraft": {
    "icon": true,
@@ -27,12 +89,34 @@
    "ok": false,
    "seconds": 241
   },
-  "designcraft": {
+  "soundcraft": {
    "icon": true,
    "iconOpensWindow": true,
-   "commands": "page.evaluate: Error: designcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:210:13)\n    a",
-   "ok": false,
-   "seconds": 241
+   "commands": 558,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 2
+  },
+  "vectorcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 1684,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 5
+  },
+  "wordcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 690,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 3
   }
  },
  "thebirdCraftListsApps": true

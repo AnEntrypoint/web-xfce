@@ -21,6 +21,7 @@ const ensureSession = async () => {
   const context = profile ? await chromium.launchPersistentContext(profile, { ...launchArgs, viewport: { width: 1366, height: 800 } }) : await (await chromium.launch(launchArgs)).newContext({ viewport: { width: 1366, height: 800 } });
   const browser = profile ? context : context.browser();
   const page = profile ? context.pages()[0] ?? (await context.newPage()) : await context.newPage();
+  if (profile) await (await context.newCDPSession(page)).send("Network.clearBrowserCache");
   await page.goto(DESKTOP_URL, { waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   session = { browser, page };
