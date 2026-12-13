@@ -115,8 +115,38 @@ export class Vfs {
     return target;
   }
 
+  move(path, targetDir) {
+    if (!this.exists(path) || path === "/" || targetDir === path || targetDir.startsWith(path + "/")) return null;
+    const name = this.uniqueName(targetDir, baseName(path));
+    const target = joinPath(targetDir, name);
+    const moved = {};
+    for (const key of Object.keys(this.entries)) {
+      if (key === path || key.startsWith(path + "/")) {
+        moved[target + key.slice(path.length)] = this.entries[key];
+        delete this.entries[key];
+      }
+    }
+    Object.assign(this.entries, moved);
+    this.save();
+    return target;
+  }
+
+  restore(path) {
+    const origin = this.entries[path]?.trashedFrom ?? HOME;
+    const target = this.move(path, this.isDir(parentOf(origin)) ? parentOf(origin) : HOME);
+    if (target) delete this.entries[target].trashedFrom;
+    this.save();
+    return target;
+  }
+
+  emptyTrash() {
+    for (const entry of this.list(TRASH)) this.remove(entry.path);
+    return true;
+  }
+
   trash(path) {
     if (!this.exists(path) || path === "/" || path === TRASH) return false;
+    const origin = path;
     const target = joinPath(TRASH, this.uniqueName(TRASH, baseName(path)));
     const moved = {};
     for (const key of Object.keys(this.entries)) {
@@ -126,6 +156,7 @@ export class Vfs {
       }
     }
     Object.assign(this.entries, moved);
+    this.entries[target].trashedFrom = origin;
     this.save();
     return true;
   }

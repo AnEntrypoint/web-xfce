@@ -2,7 +2,7 @@ import { el } from "./dom.mjs";
 import { openPopup } from "./popup.mjs";
 import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
-import { HOME, TRASH, joinPath, parentOf } from "./vfs.mjs";
+import { HOME, TRASH, joinPath, parentOf, baseName } from "./vfs.mjs";
 import { openSettingsManager } from "./settings-app.mjs";
 import { ICON_GLYPH, launcherEntries, showsInXfce } from "./launchers.mjs";
 
@@ -90,32 +90,76 @@ export class Launcher {
 
   openEditor(app, { file = "", content = "", path = null } = {}) {
     if (!content && path && this.vfs) content = this.vfs.read(path) ?? "";
-    this.manager.open({
+    let editorWindow = null;
+    let savedPath = path;
+    let savedText = content;
+    const name = () => (savedPath ? baseName(savedPath) : file || app.name);
+    const area = el("textarea", { class: "editor", "aria-label": "Editor", spellcheck: "false" });
+    area.value = content;
+    const mark = () => editorWindow?.setTitle(name() + (area.value !== savedText ? " *" : ""));
+    const saveTo = (target) => {
+      try {
+        this.vfs.write(target, area.value);
+      } catch (error) {
+        this.announce(error.message);
+        return false;
+      }
+      savedPath = target;
+      savedText = area.value;
+      if (editorWindow?.session) editorWindow.session.options.path = target;
+      this.announce("Saved " + target);
+      mark();
+      return true;
+    };
+    const saveBar = el("div", { class: "editor-save-bar", hidden: "" });
+    const saveInput = el("input", { class: "editor-save-path", type: "text", "aria-label": "Save as" });
+    const closeBar = () => {
+      saveBar.hidden = true;
+      area.focus();
+    };
+    saveInput.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") closeBar();
+      if (event.key !== "Enter") return;
+      event.preventDefault();
+      if (saveInput.value.trim() && saveTo(saveInput.value.trim())) closeBar();
+    });
+    saveBar.append(el("span", { text: "Save as " }), saveInput, el("button", { class: "editor-save-confirm", text: "Save", on: { click: () => saveInput.value.trim() && saveTo(saveInput.value.trim()) && closeBar() } }));
+    const saveAs = () => {
+      saveInput.value = savedPath ?? HOME + "/Documents/" + (file || "untitled.txt");
+      saveBar.hidden = false;
+      saveInput.focus();
+      saveInput.select();
+    };
+    const save = () => (savedPath && this.vfs ? saveTo(savedPath) : saveAs());
+    area.addEventListener("input", mark);
+    area.addEventListener("keydown", (event) => {
+      if (!(event.ctrlKey && event.key.toLowerCase() === "s")) return;
+      event.preventDefault();
+      if (event.shiftKey) saveAs();
+      else save();
+    });
+    const toolbar = el("div", { class: "editor-toolbar" },
+      el("button", { class: "editor-save", text: "Save", on: { click: save } }),
+      el("button", { class: "editor-save-as", text: "Save As…", on: { click: saveAs } }),
+    );
+    editorWindow = this.manager.open({
       appId: app.id,
       title: file || app.name,
       icon: app.icon,
       width: app.width,
       height: app.height,
       render: (body) => {
-        const area = el("textarea", { class: "editor", "aria-label": "Editor", spellcheck: "false" });
-        area.value = content;
-        area.addEventListener("keydown", (event) => {
-          if (!(event.ctrlKey && event.key.toLowerCase() === "s")) return;
-          event.preventDefault();
-          if (path && this.vfs) {
-            this.vfs.write(path, area.value);
-            this.announce("Saved " + path);
-          } else {
-            this.announce("This document has no file to save to");
-          }
-        });
-        body.append(area);
+        body.append(toolbar, saveBar, area);
         area.focus();
       },
     });
+    editorWindow.saveEditor = save;
+    return editorWindow;
   }
 
   openBrowser(app, options = {}) {
+    const readBookmarks = () => JSON.parse(localStorage.getItem("web-xfce:bookmarks") ?? "[]");
+    const writeBookmarks = (marks) => localStorage.setItem("web-xfce:bookmarks", JSON.stringify(marks));
     let browserWindow = null;
     const address = el("input", { class: "browser-address", type: "text", "aria-label": "Address", placeholder: "Enter a web address" });
     const frame = el("iframe", { class: "web-frame browser-frame", title: "Page", allow: "clipboard-read; clipboard-write; fullscreen" });
@@ -138,6 +182,9 @@ export class Launcher {
       el("button", { class: "browser-reload", title: "Reload", text: "⟳", on: { click: () => { if (frame.src) frame.src = frame.src; } } }),
       address,
       el("button", { class: "browser-go", title: "Go", text: "Go", on: { click: () => address.value.trim() && load(address.value.trim()) } }),
+      el("button", { class: "browser-bookmark", title: "Bookmark this page", text: "★", on: { click: () => { if (address.value) { const marks = readBookmarks(); if (!marks.includes(address.value)) writeBookmarks([...marks, address.value]); this.announce("Bookmarked " + address.value); } } } }),
+      el("button", { class: "browser-bookmarks", title: "Bookmarks", text: "☰", on: { click: (event) => { const marks = readBookmarks(); openPopup({ anchor: event.currentTarget, items: marks.length ? marks.map((mark) => ({ label: mark, action: () => load(mark) })) : [{ label: "No bookmarks yet", action: () => {} }] }); } } }),
+      el("button", { class: "browser-external", title: "Open in a browser tab", text: "↗", on: { click: () => address.value && window.open(address.value, "_blank", "noopener") } }),
     );
     address.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && address.value.trim()) load(address.value.trim());
@@ -184,6 +231,7 @@ export class Launcher {
               el("span", { class: "taskman-title", text: candidate.title }),
               el("span", { class: "taskman-workspace", text: this.manager.workspaceNames[candidate.workspace] ?? "" }),
               el("span", { class: "taskman-state", text: candidate.minimized ? "minimized" : "running" }),
+              el("button", { class: "taskman-switch", text: "Switch To", on: { click: () => this.manager.focus(candidate) } }),
               el("button", { class: "taskman-end", text: "End Task", on: { click: () => candidate.close() } }),
             ),
           ),
@@ -245,6 +293,92 @@ export class Launcher {
       input.focus();
       input.select();
     };
+    const inTrash = () => cwd === TRASH || cwd.startsWith(TRASH + "/");
+    const failing = (action) => {
+      try {
+        return action();
+      } catch (error) {
+        this.announce(error.message);
+        return null;
+      }
+    };
+    const removeSelected = (permanent = false) => {
+      if (!selected) return;
+      if (inTrash() || permanent) vfs.remove(selected);
+      else vfs.trash(selected);
+      selected = null;
+      paint();
+    };
+    const stash = (cut) => {
+      if (!selected) return;
+      this.fileClipboard = { path: selected, cut };
+      this.announce((cut ? "Cut " : "Copied ") + baseName(selected));
+    };
+    const paste = () => {
+      const board = this.fileClipboard;
+      if (!board || !vfs.exists(board.path)) return;
+      const target = failing(() => (board.cut ? vfs.move(board.path, cwd) : vfs.copy(board.path, cwd)));
+      if (board.cut && target) this.fileClipboard = null;
+      selected = target ?? selected;
+      paint();
+    };
+    const restore = () => {
+      if (!selected || !inTrash()) return;
+      failing(() => vfs.restore(selected));
+      selected = null;
+      paint();
+    };
+    const rename = () => {
+      const node = selected && [...list.querySelectorAll(".fm-item")].find((item) => item.dataset.name === baseName(selected));
+      if (!node) return;
+      const name = node.querySelector(".fm-name");
+      const input = el("input", { class: "fm-rename-input", type: "text", "aria-label": "New name", value: baseName(selected) });
+      const commit = () => {
+        const next = input.value.trim();
+        if (next && next !== baseName(selected)) selected = failing(() => vfs.rename(selected, next)) ?? selected;
+        paint();
+      };
+      input.addEventListener("keydown", (event) => {
+        event.stopPropagation();
+        if (event.key === "Enter") commit();
+        if (event.key === "Escape") paint();
+      });
+      input.addEventListener("click", (event) => event.stopPropagation());
+      name.replaceWith(input);
+      input.focus();
+      input.select();
+    };
+    const keys = (event) => {
+      if (event.target.closest?.("input")) return;
+      const key = event.key.toLowerCase();
+      if (event.key === "F2") rename();
+      else if (event.ctrlKey && key === "c") stash(false);
+      else if (event.ctrlKey && key === "x") stash(true);
+      else if (event.ctrlKey && key === "v") paste();
+      else if (event.key === "Delete") removeSelected(event.shiftKey);
+      else if (event.key === "Backspace") go(parentOf(cwd));
+      else return;
+      event.preventDefault();
+    };
+    const itemMenu = (event, entry) => {
+      event.preventDefault();
+      event.stopPropagation();
+      selected = entry.path;
+      paint();
+      openPopup({
+        x: event.clientX,
+        y: event.clientY,
+        items: [
+          { label: "Open", action: () => openEntry(entry) },
+          { label: "Rename", action: () => rename() },
+          { label: "Copy", action: () => stash(false) },
+          { label: "Cut", action: () => stash(true) },
+          { label: "Paste", action: () => paste() },
+          { separator: true },
+          ...(inTrash() ? [{ label: "Restore", action: () => restore() }, { label: "Delete Permanently", action: () => removeSelected(true) }] : [{ label: "Move to Trash", action: () => removeSelected() }]),
+        ],
+      });
+    };
     const ZOOM = [25, 38, 50, 75, 100, 150, 200, 400];
     const settingsRef = this.settings;
     const zoomOf = () => Number(/(\d+)_PERCENT/.exec(String(settingsRef?.get("thunar", "last-icon-view-zoom-level") ?? ""))?.[1] ?? 100);
@@ -271,7 +405,13 @@ export class Launcher {
       el("button", { class: "fm-home", title: "Home", text: "⌂", on: { click: () => go(HOME) } }),
       el("button", { class: "fm-new-folder", title: "New Folder", text: "New Folder", on: { click: () => create("dir") } }),
       el("button", { class: "fm-new-file", title: "New File", text: "New File", on: { click: () => create("file") } }),
-      el("button", { class: "fm-delete", title: "Move to Trash", text: "Move to Trash", on: { click: () => { if (selected && vfs.trash(selected)) { selected = null; paint(); } } } }),
+      el("button", { class: "fm-delete", title: "Move to Trash", text: "Move to Trash", on: { click: () => removeSelected() } }),
+      el("button", { class: "fm-rename", title: "Rename (F2)", text: "Rename", on: { click: () => rename() } }),
+      el("button", { class: "fm-copy", title: "Copy (Ctrl+C)", text: "Copy", on: { click: () => stash(false) } }),
+      el("button", { class: "fm-cut", title: "Cut (Ctrl+X)", text: "Cut", on: { click: () => stash(true) } }),
+      el("button", { class: "fm-paste", title: "Paste (Ctrl+V)", text: "Paste", on: { click: () => paste() } }),
+      el("button", { class: "fm-restore", title: "Restore", text: "Restore", on: { click: () => restore() } }),
+      el("button", { class: "fm-empty-trash", title: "Empty Trash", text: "Empty Trash", on: { click: () => { vfs.emptyTrash(); go(cwd); } } }),
       pathBar,
     );
     const places = [["Home", HOME], ["Documents", HOME + "/Documents"], ["Music", HOME + "/Music"], ["Pictures", HOME + "/Pictures"], ["Videos", HOME + "/Videos"], ["Downloads", HOME + "/Downloads"], ["Trash", TRASH], ["File System", "/"]];
@@ -284,11 +424,14 @@ export class Launcher {
           el("button", {
             class: "fm-item" + (entry.type === "dir" ? " fm-dir" : "") + (entry.path === selected ? " selected" : ""),
             "data-name": entry.name,
-            on: { click: () => { selected = entry.path; list.querySelectorAll(".fm-item").forEach((node) => node.classList.toggle("selected", node.dataset.name === entry.name)); }, dblclick: () => openEntry(entry) },
+            on: { contextmenu: (event) => itemMenu(event, entry), click: () => { selected = entry.path; list.querySelectorAll(".fm-item").forEach((node) => node.classList.toggle("selected", node.dataset.name === entry.name)); }, dblclick: () => openEntry(entry) },
           }, el("span", { class: "fm-glyph", text: entry.type === "dir" ? "📁" : "📄" }), el("span", { class: "fm-name", text: entry.name })),
         ),
       );
       status.textContent = entries.length + " items";
+      toolbar.querySelector(".fm-restore").hidden = !inTrash();
+      toolbar.querySelector(".fm-empty-trash").hidden = !inTrash();
+      toolbar.querySelector(".fm-delete").textContent = inTrash() ? "Delete Permanently" : "Move to Trash";
     };
     managerWindow = this.manager.open({
       appId: app.id,
@@ -296,7 +439,11 @@ export class Launcher {
       icon: app.icon ?? "📁",
       width: 720,
       height: 460,
-      render: (body) => body.append(toolbar, el("div", { class: "fm-main" }, sidebar, list), status),
+      render: (body) => {
+        const main = el("div", { class: "fm-main", tabindex: "0" }, sidebar, list);
+        main.addEventListener("keydown", keys);
+        body.append(toolbar, main, status);
+      },
     });
     applyView();
     paint();

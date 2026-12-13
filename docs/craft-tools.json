@@ -1,0 +1,41 @@
+{
+ "desktopUrl": "https://anentrypoint.github.io/web-xfce/",
+ "toolsExposed": 39,
+ "apps": {
+  "cadcraft": {
+   "commands": 543,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 41
+  },
+  "deckcraft": {
+   "commands": 383,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 33
+  },
+  "designcraft": {
+   "commands": "page.evaluate: Error: designcraft did not come up\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:167:28)\n    at async <anonymous>:381:23",
+   "docInspect": false,
+   "uiInspect": false,
+   "ok": false,
+   "seconds": 450
+  },
+  "effectcraft": {
+   "commands": "page.evaluate: TypeError: Cannot read properties of undefined (reading '__wbindgen_malloc_command_export')\n    at Module.request (https://anentrypoint.github.io/thebird-almostnode/craft-live/effectcraft/0.26.0/effectcraft_web.js:119:49)\n    at Object.commands (https://anentrypoint.github.io/thebird-almostnode/craft-live/effectcraft/0.26.0/index.html:53:26)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:168:63)\n    at async <anonymous>:381:23",
+   "docInspect": false,
+   "uiInspect": false,
+   "ok": false,
+   "seconds": 360
+  },
+  "figcraft": {
+   "commands": "page.evaluate: Error: figcraft did not come up\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:167:28)\n    at async <anonymous>:381:23",
+   "docInspect": false,
+   "uiInspect": false,
+   "ok": false,
+   "seconds": 450
+  }
+ }
+}

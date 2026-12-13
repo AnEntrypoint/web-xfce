@@ -162,10 +162,23 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       if (!allowed.includes(method)) throw new Error("unknown craft method " + method);
       const appApi = () => manager.windows.filter((win) => win.appId === id).map((win) => win.body.querySelector("iframe.craft-frame")?.contentWindow?.[id]).find((candidate) => typeof candidate?.[method] === "function");
       if (!appApi() && !manager.windows.some((win) => win.appId === id)) launcher.open(id);
-      const deadline = Date.now() + 150000;
-      while (!appApi() && Date.now() < deadline) await new Promise((done) => setTimeout(done, 400));
-      if (!appApi()) throw new Error(id + " did not come up");
-      return JSON.parse(JSON.stringify((await appApi()[method](...args)) ?? null));
+      const deadline = Date.now() + 240000;
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+      let failure = null;
+      while (Date.now() < deadline) {
+        const target = appApi();
+        if (target) {
+          try {
+            return JSON.parse(JSON.stringify((await target[method](...args)) ?? null));
+          } catch (error) {
+            failure = error;
+            if (!/wbindgen|undefined|not ready|memory access|initiali/i.test(String(error.message ?? error))) throw error;
+          }
+        }
+        await wait(1000);
+      }
+      const status = craft?.status(id);
+      throw new Error(id + " did not come up" + (failure ? ": " + failure.message : "") + (status ? " (loader: " + status.state + (status.error ? ", " + status.error : "") + ")" : ""));
     },
     craftTool: async (input) => {
       await craft.connect();
