@@ -202,6 +202,7 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       };
       const waking = setInterval(wake, 150);
       let canvasSince = null;
+      let frameWaitSince = null;
       const noApi = () => {
         const view = manager.windows.filter((win) => win.appId === id).map((win) => win.body.querySelector("iframe.craft-frame")?.contentWindow).find(Boolean);
         let painted = false;
@@ -231,7 +232,9 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
             return value;
           } catch (error) {
             failure = error;
-            if (!/wbindgen|undefined|not ready|memory access|initiali|draw a frame|not running yet/i.test(String(error.message ?? error))) {
+            const frameless = /draw a frame/i.test(String(error.message ?? error));
+            if (frameless) frameWaitSince ??= Date.now();
+            if ((frameless && Date.now() - frameWaitSince > 20000) || !/wbindgen|undefined|not ready|memory access|initiali|draw a frame|not running yet/i.test(String(error.message ?? error))) {
               clearInterval(waking);
               throw error;
             }

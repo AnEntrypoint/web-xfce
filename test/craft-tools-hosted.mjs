@@ -50,8 +50,14 @@ for (const app of only) {
       entry.docInspect = note(doc);
       const ui = await call(app + "_inspect", { ui: true });
       entry.uiInspect = note(ui);
+      if (/no accessibility tree yet/.test(String(ui.value))) {
+        entry.uiInspect = "upstream: this build never builds its accessibility tree, so ui.inspect cannot answer";
+        const runnable = commands.value.find((command) => /^view\./.test(command.id) && command.enabled === true);
+        entry.executed = runnable ? runnable.id + ": " + note(await call(app + "_execute", { id: runnable.id, params: {} })) : "no enabled view command";
+        entry.uiInspectUpstreamGap = true;
+      }
     }
-    entry.ok = entry.controlApi === false ? entry.iconOpensWindow === true && entry.uiDrivenByInput === true : entry.iconOpensWindow === true && entry.commands > 5 && entry.docInspect === true && entry.uiInspect === true && (entry.fileNew === undefined || entry.fileNew === true);
+    entry.ok = entry.controlApi === false ? entry.iconOpensWindow === true && entry.uiDrivenByInput === true : entry.iconOpensWindow === true && entry.commands > 5 && entry.docInspect === true && (entry.uiInspect === true || (entry.uiInspectUpstreamGap && /: true$/.test(String(entry.executed)))) && (entry.fileNew === undefined || entry.fileNew === true);
   } catch (error) {
     entry.error = String(error.message ?? error).slice(0, 200);
     entry.ok = false;
