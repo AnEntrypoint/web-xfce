@@ -1,0 +1,22 @@
+{
+ "base": "http://127.0.0.1:8971/",
+ "results": {
+  "catalogHasEverySource": true,
+  "windowOpenedFires": true,
+  "windowFocusedFires": true,
+  "windowClosedFires": true,
+  "notificationFires": true,
+  "workspaceSwitchFires": true,
+  "clipboardFires": true,
+  "shortcutFires": true,
+  "fileCreatedFires": true,
+  "iconLaunchFires": true,
+  "mcpCallFires": true,
+  "recentReadableOverMcp": true,
+  "catalogReadableOverMcp": true,
+  "exampleFileFilterMatches": true,
+  "exampleCloseFilterMatches": true,
+  "noPageErrors": true
+ },
+ "note": "gm-lib's bus (on/off/list, run-code and notify actions) is not in the gm-lib version thebird-almostnode pins; the desktop sources emit { type, value } for the bus to take when it lands"
+}

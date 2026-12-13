@@ -36,7 +36,7 @@ const uiNodes = (node) => {
   return [entry];
 };
 
-export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null, thebird = null, migrations = [], handlerFor = () => null, workspace = null }) => {
+export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null, thebird = null, migrations = [], handlerFor = () => null, workspace = null, events = null }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
     id: win.id,
@@ -136,6 +136,7 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       exists: (path) => launcher.vfs.exists(path),
       read: (path) => launcher.vfs.read(path),
       write: (path, content) => launcher.vfs.write(path, content),
+      remove: (path) => launcher.vfs.remove(path),
     },
     settings: {
       get: (channel, path) => settings?.get(channel, path),
@@ -150,6 +151,15 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
     craftSwitch: (id) => (craft ? craft.switch(id).then(() => true) : Promise.resolve(false)),
     craftAttach: (loader) => { craft?.attach(loader); return true; },
     showDesktop: () => { manager.showDesktop(); return true; },
+    events: {
+      catalog: () => (events ? events.catalog() : []),
+      recent: (limit) => (events ? events.recent(limit) : []),
+    },
+    eventEmit: (type, value = "") => {
+      if (type !== "mcp.call" || !events) return false;
+      events.emit(type, value);
+      return true;
+    },
     fullscreen: (id) => { const win = manager.windows.find((w) => w.id === id); win?.toggleFullscreen(); return Boolean(win); },
     fs: {
       scan: async () => [...(await workspace.scan()).keys()],

@@ -96,7 +96,10 @@ export const bindingsFrom = (settings) => {
 
 const WORKSPACE = /^workspace_(\d+)_key$/;
 
-export const installKeyboard = ({ settings, manager, shell }) => {
+const CHORD_NAMES = { Primary: "Control", Alt: "Alt", Shift: "Shift", Super: "Super" };
+const chordText = (parsed) => [...Object.keys(CHORD_NAMES).filter((mod) => parsed.mods.has(mod)).map((mod) => CHORD_NAMES[mod])].concat(parsed.key).join("+");
+
+export const installKeyboard = ({ settings, manager, shell, events = null }) => {
   let modal = null;
   const endModal = (cancel) => {
     if (!modal) return;
@@ -231,6 +234,7 @@ export const installKeyboard = ({ settings, manager, shell }) => {
       }
       if (!run) return false;
       event.preventDefault();
+      events?.emit("shortcut.pressed", chordText(binding.parsed));
       run();
       return true;
     }

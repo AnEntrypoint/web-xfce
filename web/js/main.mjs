@@ -18,6 +18,7 @@ import { installBackendBridge } from "./backend-bridge.mjs";
 import { ThebirdHost } from "./thebird-host.mjs";
 import { installSession } from "./session.mjs";
 import { runMigrations } from "./migrations.mjs";
+import { createAgentEvents, watchFiles, watchWindows } from "./agent-events.mjs";
 import { handlerFor } from "./launchers.mjs";
 
 const { apps, live, backend: backendConfig } = await loadConfig();
@@ -53,6 +54,7 @@ const thebird = new ThebirdHost({ backend, manager, launcher, shell, craft });
 launcher.thebird = thebird;
 const workspace = new WorkspaceFs({ thebird });
 launcher.vfs.setMount(workspace);
+const agentEvents = createAgentEvents();
 const desktop = new Desktop({
   root: document.getElementById("desktop"),
   iconsElement: document.getElementById("icons"),
@@ -61,12 +63,30 @@ const desktop = new Desktop({
   layout: settings.desktopIcons ?? [],
   manager,
   settings,
+  events: agentEvents,
 });
+watchWindows(manager, agentEvents);
+watchFiles(launcher.vfs, agentEvents);
+{
+  const notifyOriginal = shell.notify.bind(shell);
+  shell.notify = (text, action = null, timeout = 4000, app = null) => {
+    agentEvents.emit("notification", String(text));
+    return notifyOriginal(text, action, timeout, app);
+  };
+  document.addEventListener("copy", () => {
+    const text = String(window.getSelection?.() ?? "");
+    if (text) agentEvents.emit("clipboard.changed", text);
+  });
+  document.addEventListener("cut", () => {
+    const text = String(window.getSelection?.() ?? "");
+    if (text) agentEvents.emit("clipboard.changed", text);
+  });
+}
 launcher.desktopMenu = () => desktop.menuAt(220, 160);
 launcher.shell = shell;
-installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird, migrations, handlerFor, workspace });
+installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird, migrations, handlerFor, workspace, events: agentEvents });
 installBackendBridge({ backend });
-installKeyboard({ settings, manager, shell });
+installKeyboard({ settings, manager, shell, events: agentEvents });
 installAppearance({ settings, manager });
 installScreensaver({ settings, shell });
 const session = installSession({ manager, launcher, thebird });

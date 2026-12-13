@@ -9,7 +9,8 @@ const ROW = 108;
 const ORIGIN = { x: 8, y: 0 };
 
 export class Desktop {
-  constructor({ root, iconsElement, launcher, apps, layout = [], manager = null, settings = null }) {
+  constructor({ root, iconsElement, launcher, apps, layout = [], manager = null, settings = null, events = null }) {
+    this.events = events;
     this.root = root;
     this.iconsElement = iconsElement;
     this.launcher = launcher;
@@ -86,7 +87,10 @@ export class Desktop {
                 event.stopPropagation();
                 this.select(app.id);
               },
-              dblclick: () => this.launcher.open(app.id),
+              dblclick: () => {
+                this.events?.emit("icon.launched", app.id);
+                this.launcher.open(app.id);
+              },
             },
           },
           el("span", { class: "desk-glyph", text: app.icon }),

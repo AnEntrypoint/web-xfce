@@ -29,7 +29,12 @@ const ensureSession = async () => {
 };
 const api = async (name, ...args) => {
   const { page } = await ensureSession();
-  return page.evaluate(([fn, values]) => window.webxfce[fn](...values), [name, args]);
+  return page.evaluate(([fn, values]) => {
+    const parts = fn.split(".");
+    let target = window.webxfce;
+    for (const part of parts.slice(0, -1)) target = target[part];
+    return target[parts.at(-1)](...values);
+  }, [name, args]);
 };
 
 const page_ = async (what) => {
@@ -57,6 +62,8 @@ const TOOLS = [
   { name: "desktop_read_window", description: "A window's UI tree: roles, names, text, text field values and frame sources.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
   { name: "desktop_click", description: "Click at desktop coordinates, or at coordinates inside a window when window is given; count 2 double-clicks.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, window: { type: "integer" }, count: { type: "integer" }, inFrame: { type: "boolean", description: "x, y are inside the window's app frame rather than the whole window" } }, required: ["x", "y"] } },
   { name: "desktop_window_screenshot", description: "Screenshot of one window as PNG.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
+  { name: "desktop_events_catalog", description: "The desktop event sources an agent can subscribe to, with each source's value and an example trigger ({ type, match }).", inputSchema: { type: "object", properties: {} } },
+  { name: "desktop_events_recent", description: "The most recent desktop events ({ seq, type, value, at }), newest last.", inputSchema: { type: "object", properties: { limit: { type: "integer" } } } },
   { name: "desktop_list_icons", description: "Desktop icons with the app each launches and its centre in desktop coordinates (double-click to launch).", inputSchema: { type: "object", properties: {} } },
   { name: "desktop_type", description: "Type text into the focused element, or into a window when window is given (the window is focused first).", inputSchema: { type: "object", properties: { text: { type: "string" }, window: { type: "integer" } }, required: ["text"] } },
   { name: "desktop_key", description: "Press a key or chord, e.g. Enter, Control+Alt+t; sent to a window when window is given.", inputSchema: { type: "object", properties: { key: { type: "string" }, window: { type: "integer" } }, required: ["key"] } },
@@ -192,6 +199,8 @@ const callTool = async (name, args) => {
     const data = (await page.screenshot({ type: "png", clip: { x: box.x, y: box.y, width: box.width, height: box.height } })).toString("base64");
     return { content: [{ type: "image", data, mimeType: "image/png" }] };
   }
+  if (name === "desktop_events_catalog") return textContent(await api("events.catalog"));
+  if (name === "desktop_events_recent") return textContent(await api("events.recent", args.limit ?? 50));
   if (name === "desktop_list_icons") return textContent(await api("icons"));
   if (name === "thebird_craft") return textContent(await api("craftTool", args));
   const perApp = name.match(/^([a-z]+)_(commands|execute|inspect)$/);
@@ -215,7 +224,10 @@ const handle = async (message) => {
   if (method === "ping") return result(id, {});
   if (method === "tools/list") return result(id, { tools: TOOLS });
   if (method === "tools/call") {
-    try { return result(id, await callTool(params.name, params.arguments ?? {})); }
+    try {
+      if (params.name !== "desktop_events_recent") await api("eventEmit", "mcp.call", params.name).catch(() => {});
+      return result(id, await callTool(params.name, params.arguments ?? {}));
+    }
     catch (error) { return result(id, failureContent(String(error.message ?? error))); }
   }
   if (method === "resources/list") return result(id, { resources: RESOURCES });
