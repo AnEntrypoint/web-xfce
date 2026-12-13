@@ -93,6 +93,7 @@ export class WindowManager extends EventTarget {
     const y = centered ? Math.max(0, Math.round((area.height - height) / 2)) + offset : 30 + offset;
     const win = new AppWindow(this, { ...options, width, height, x, y, workspace: this.currentWorkspace });
     win.id = ++this.nextId;
+    win.el.dataset.id = String(win.id);
     win.session = this.nextSession ?? options.session ?? null;
     this.nextSession = null;
     this.windows.push(win);
