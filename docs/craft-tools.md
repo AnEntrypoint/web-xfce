@@ -2,16 +2,32 @@
 
 The desktop MCP server (mcp/desktop-mcp.mjs) exposes, for each of cadcraft, deckcraft, designcraft, effectcraft, figcraft, filmcraft, gridcraft, lightcraft, pdfcraft, photocraft, soundcraft, vectorcraft and wordcraft:
 
-- `<app>_commands`: the app's command list;
-- `<app>_execute {id, params}`: run one command;
-- `<app>_inspect {ui?}`: the open document, or the user interface.
+- `<app>_commands`, `<app>_execute {id, params}`, `<app>_inspect {ui?}`
+- `thebird_craft {action, app}`: the thebird-almostnode agent tool of that name, called through the loader on the backend page.
 
-`thebird_craft {action, app}` is the thebird-almostnode agent tool of that name, called through the loader on the backend page.
+Each desktop icon opens its app's window (desktop_list_icons, then desktop_click with count 2). Craft windows load the build with `?control`, which makes every craft-web-api app publish `window.<app>` (request, execute, commands, docInspect, uiInspect, screenshot). The tools call that object, falling back to its `request` channel (`ui.commands`, `ui.command`, `ui.state`, `ui.inspect`). While a call is pending the desktop sends pointer moves to the app's canvas, because apps that render only on input (pdfcraft) answer only after a frame.
 
-Each per-app tool opens the app's desktop window when it is not open (loaded by thebird's craft loader) and calls the `window.<app>` object the app publishes (`commands`, `execute`, `docInspect`, `uiInspect`, `screenshot`, `request`). The desktop icons and the Applications menu open the same windows. The witness is test/craft-tools-hosted.mjs; its result is docs/craft-tools.json.
+## Witness (test/craft-tools-hosted.mjs, result docs/craft-tools.json)
 
-## Witnessed state (hosted page, headless Chromium with software GL)
+Hosted page, headed Chromium on the host's GPU (Vulkan, WebGPU; Radeon 680M, or the RTX 3060 with VK_ICD_FILENAMES=/usr/share/vulkan/icd.d/nvidia_icd.json), persistent profile so the craft cache is reused. Every app is launched from its desktop icon.
 
-docs/craft-tools.json. cadcraft, deckcraft, gridcraft, soundcraft and wordcraft answer commands and inspect calls and run file.new. vectorcraft and effectcraft list commands but their document calls do not complete without a GPU. designcraft, figcraft, filmcraft, pdfcraft and photocraft publish no command API in this environment. lightcraft fails to load: thebird's mirror returns HTTP 404 for lightcraft_web_bg.wasm.
+| App | Control | Witnessed |
+|---|---|---|
+| cadcraft, deckcraft, effectcraft, figcraft, filmcraft, gridcraft, soundcraft, vectorcraft, wordcraft | window.<app> | commands, document and UI inspect; file.new where enabled |
+| lightcraft | window.lightcraft.command(id, paramsJson) only | execute; inspect is library.info and develop.controls; commands lists the read-only list and info ids that answer |
+| pdfcraft | window.pdfcraft | commands, document inspect, an enabled view command executed; ui.inspect never answers in 0.23.2 (no accessibility tree is built) |
+| designcraft 0.22.0, photocraft 0.24.6 | none published (wasm exports only default and initSync) | the tools say so and point to the desktop input tools; the witness opens each File menu by clicking in the window (docs/craft-designcraft-menu.png, docs/craft-photocraft-menu.png) |
 
-Hook wanted from thebird-almostnode: register the same per-app tools in its own agent (thebird_craft today lists, loads, opens and switches; native-tools needs a Node host). The desktop-side implementation is desk-api craftCall in web/js/desk-api.mjs.
+Headless Chromium does not capture WebGPU canvases in screenshots, so the witness runs headed (DESKTOP_HEADED=1, the default in the witness) on the host display. The hosted desktop itself needs no display.
+
+## Fixed in thebird-almostnode for this
+
+- scripts/mirror-craft.mjs: a brotli copy no longer takes the name of a file the release ships (lightcraft 404).
+- web/package-sw.js: craft-live serves a build file whatever its query (`?control`), and serves wasm-bindgen snippets asked for below the build root from the root (photocraft).
+- web/thebird-base.js, web/terminal.js: the service worker registers with updateViaCache none, so an update never installs a stale cached package-sw.js.
+
+## Upstream gaps (storytold apps)
+
+- designcraft 0.22.0 and photocraft 0.24.6 web builds publish no control API.
+- pdfcraft 0.23.2: ui.inspect answers "no accessibility tree yet" forever.
+- lightcraft 0.22.0: no command listing; only command(id, params).
