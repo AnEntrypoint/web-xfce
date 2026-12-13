@@ -1,5 +1,5 @@
 {
- "base": "http://127.0.0.1:8971/",
+ "base": "https://anentrypoint.github.io/web-xfce/",
  "results": {
   "catalogHasEverySource": true,
   "windowOpenedFires": true,
