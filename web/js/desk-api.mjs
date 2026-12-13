@@ -40,6 +40,7 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
     id: win.id,
+    appId: win.appId ?? null,
     title: win.title,
     icon: win.icon,
     workspace: win.workspace,
@@ -160,7 +161,17 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
     craftCall: async (id, method, ...args) => {
       const allowed = ["commands", "execute", "docInspect", "uiInspect", "screenshot", "request"];
       if (!allowed.includes(method)) throw new Error("unknown craft method " + method);
-      const appApi = () => manager.windows.filter((win) => win.appId === id).map((win) => win.body.querySelector("iframe.craft-frame")?.contentWindow?.[id]).find((candidate) => typeof candidate?.[method] === "function");
+      const CHANNEL = { commands: ["ui.commands"], execute: ["ui.command", (command, params = {}) => ({ id: command, params })], docInspect: ["ui.state"], uiInspect: ["ui.inspect"], screenshot: ["ui.screenshot"] };
+      const ALIAS = { docInspect: ["inspect"], uiInspect: [] };
+      const callable = (candidate) => {
+        if (!candidate) return null;
+        if (typeof candidate[method] === "function") return (...values) => candidate[method](...values);
+        for (const name of ALIAS[method] ?? []) if (typeof candidate[name] === "function") return (...values) => candidate[name](...values);
+        const channel = CHANNEL[method];
+        if (channel && typeof candidate.request === "function") return (...values) => candidate.request(channel[0], channel[1] ? channel[1](...values) : values[0] ?? {});
+        return null;
+      };
+      const appApi = () => manager.windows.filter((win) => win.appId === id).map((win) => callable(win.body.querySelector("iframe.craft-frame")?.contentWindow?.[id])).find(Boolean);
       if (!appApi() && !manager.windows.some((win) => win.appId === id)) launcher.open(id);
       const deadline = Date.now() + 240000;
       const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -170,7 +181,7 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
         if (target) {
           try {
             const limit = new Promise((_, reject) => setTimeout(() => reject(new Error(id + " " + method + " did not answer within 30 s")), 30000));
-            return JSON.parse(JSON.stringify((await Promise.race([target[method](...args), limit])) ?? null));
+            return JSON.parse(JSON.stringify((await Promise.race([target(...args), limit])) ?? null));
           } catch (error) {
             failure = error;
             if (!/wbindgen|undefined|not ready|memory access|initiali/i.test(String(error.message ?? error))) throw error;
@@ -181,6 +192,7 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       const status = craft?.status(id);
       throw new Error(id + " did not come up" + (failure ? ": " + failure.message : "") + (status ? " (loader: " + status.state + (status.error ? ", " + status.error : "") + ")" : ""));
     },
+    icons: () => [...document.querySelectorAll(".desk-icon[data-app]")].map((node) => { const box = node.getBoundingClientRect(); return { app: node.dataset.app, label: node.textContent.trim(), x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) }; }),
     craftTool: async (input) => {
       await craft.connect();
       return JSON.parse(await craft.loader.tool().execute(input));

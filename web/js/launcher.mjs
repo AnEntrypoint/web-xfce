@@ -450,7 +450,7 @@ export class Launcher {
   }
 
   openCraft(app, { file } = {}) {
-    const query = file ? "?file=" + encodeURIComponent(file) : "";
+    const query = "?control" + (file ? "&file=" + encodeURIComponent(file) : "");
     const stage = el("div", { class: "craft-stage" });
     const footer = el("div", { class: "craft-status" });
     let frame = null;

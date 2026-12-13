@@ -15,9 +15,12 @@ let session = null;
 const ensureSession = async () => {
   if (session) return session;
   const { chromium } = require("playwright-core");
-  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-unsafe-webgpu"] });
-  const context = await browser.newContext({ viewport: { width: 1366, height: 800 } });
-  const page = await context.newPage();
+  const gpuArgs = process.env.DESKTOP_GPU === "0" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan"];
+  const launchArgs = { executablePath: CHROME, headless: true, args: ["--no-sandbox", "--enable-unsafe-webgpu", ...gpuArgs] };
+  const profile = process.env.DESKTOP_PROFILE;
+  const context = profile ? await chromium.launchPersistentContext(profile, { ...launchArgs, viewport: { width: 1366, height: 800 } }) : await (await chromium.launch(launchArgs)).newContext({ viewport: { width: 1366, height: 800 } });
+  const browser = profile ? context : context.browser();
+  const page = profile ? context.pages()[0] ?? (await context.newPage()) : await context.newPage();
   await page.goto(DESKTOP_URL, { waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   session = { browser, page };
@@ -51,7 +54,8 @@ const TOOLS = [
   { name: "desktop_move", description: "Move a window to x, y (desktop coordinates).", inputSchema: { type: "object", properties: { ...windowProp, x: { type: "integer" }, y: { type: "integer" } }, required: ["id", "x", "y"] } },
   { name: "desktop_resize", description: "Resize a window.", inputSchema: { type: "object", properties: { ...windowProp, width: { type: "integer" }, height: { type: "integer" } }, required: ["id", "width", "height"] } },
   { name: "desktop_read_window", description: "A window's UI tree: roles, names, text, text field values and frame sources.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_click", description: "Click at desktop coordinates, or at coordinates inside a window when window is given.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, window: { type: "integer" } }, required: ["x", "y"] } },
+  { name: "desktop_click", description: "Click at desktop coordinates, or at coordinates inside a window when window is given; count 2 double-clicks.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, window: { type: "integer" }, count: { type: "integer" } }, required: ["x", "y"] } },
+  { name: "desktop_list_icons", description: "Desktop icons with the app each launches and its centre in desktop coordinates (double-click to launch).", inputSchema: { type: "object", properties: {} } },
   { name: "desktop_type", description: "Type text into the focused element, or into a window when window is given (the window is focused first).", inputSchema: { type: "object", properties: { text: { type: "string" }, window: { type: "integer" } }, required: ["text"] } },
   { name: "desktop_key", description: "Press a key or chord, e.g. Enter, Control+Alt+t; sent to a window when window is given.", inputSchema: { type: "object", properties: { key: { type: "string" }, window: { type: "integer" } }, required: ["key"] } },
   { name: "desktop_open_file", description: "Open a file in the desktop app for its type: craft apps for their document types, the text editor for source and text files. content, when given, is the file's text (the workspace file system arrives with thebird in stage 4).", inputSchema: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path"] } },
@@ -160,7 +164,7 @@ const callTool = async (name, args) => {
     const { page } = await ensureSession();
     const origin = args.window === undefined ? { x: 0, y: 0 } : await windowOrigin(args.window);
     if (!origin) return failureContent("no window " + args.window);
-    await page.mouse.click(origin.x + args.x, origin.y + args.y);
+    await page.mouse.click(origin.x + args.x, origin.y + args.y, { clickCount: args.count ?? 1 });
     return textContent({ ok: true, at: [origin.x + args.x, origin.y + args.y] });
   }
   if (name === "desktop_type") {
@@ -179,6 +183,7 @@ const callTool = async (name, args) => {
     const app = await api("openFile", args.path, args.content ?? "");
     return app ? textContent({ opened: args.path, app }) : failureContent("no desktop application opens " + args.path);
   }
+  if (name === "desktop_list_icons") return textContent(await api("icons"));
   if (name === "thebird_craft") return textContent(await api("craftTool", args));
   const perApp = name.match(/^([a-z]+)_(commands|execute|inspect)$/);
   if (perApp && CRAFT_APPS.includes(perApp[1])) {

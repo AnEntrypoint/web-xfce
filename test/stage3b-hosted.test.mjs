@@ -115,6 +115,17 @@ try {
   await page.locator(".browser-external").click();
   results.openInRealTab = Boolean(await popupPromise);
 
+  await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
+  const iconFolder = async (app) => {
+    await page.locator('.desk-icon[data-app="' + app + '"]').dblclick();
+    await sleep(300);
+    const path = await page.locator(".window:has(.fm-list) .fm-path").last().textContent();
+    await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
+    return path;
+  };
+  results.homeIconOpensHome = (await iconFolder("home")) === "/home/user";
+  results.fileSystemIconOpensRoot = (await iconFolder("filesystem")) === "/";
+  results.trashIconOpensTrash = (await iconFolder("trash")) === "/.trash";
   results.noPageErrors = errors.filter((message) => !message.includes("localStorage")).length === 0;
 } catch (error) {
   results.error = String(error.message ?? error).slice(0, 300);

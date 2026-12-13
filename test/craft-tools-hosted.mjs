@@ -9,13 +9,20 @@ const desktopUrl = process.env.DESKTOP_URL ?? "https://anentrypoint.github.io/we
 const only = process.env.APPS ? process.env.APPS.split(",") : ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
 const outFile = path.join(root, "docs", "craft-tools.json");
 const client = new Client({ name: "craft-tools", version: "1.0.0" });
-await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(root, "mcp", "desktop-mcp.mjs")], env: { ...process.env, DESKTOP_URL: desktopUrl, CHROME_BIN: process.env.CHROME_BIN ?? "/data/cache/bin/chromium" }, stderr: "ignore" }));
+await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(root, "mcp", "desktop-mcp.mjs")], env: { ...process.env, DESKTOP_PROFILE: process.env.DESKTOP_PROFILE ?? "/config/.cache/web-xfce-gpu-profile", DESKTOP_URL: desktopUrl, CHROME_BIN: process.env.CHROME_BIN ?? "/data/cache/bin/chromium" }, stderr: "ignore" }));
 const call = async (name, args = {}) => { const r = await client.callTool({ name, arguments: args }, undefined, { timeout: 300000 }); const text = r.content[0].text; return { error: r.isError === true, value: r.isError ? text : JSON.parse(text) }; };
 const listed = (await client.listTools()).tools.map((t) => t.name);
 const report = { desktopUrl, toolsExposed: listed.filter((n) => /_(commands|execute|inspect)$/.test(n)).length, apps: {} };
 for (const app of only) {
   const entry = (report.apps[app] = {});
   const started = Date.now();
+  const icon = (await call("desktop_list_icons")).value.find((candidate) => candidate.app === app);
+  entry.icon = Boolean(icon);
+  if (icon) {
+    await call("desktop_click", { x: icon.x, y: icon.y, count: 2 });
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    entry.iconOpensWindow = (await call("desktop_list_windows")).value.some((win) => win.appId === app);
+  }
   const note = (r) => (r.error ? String(r.value).slice(0, 160) : true);
   try {
     const commands = await call(app + "_commands");
@@ -28,7 +35,7 @@ for (const app of only) {
       const ui = await call(app + "_inspect", { ui: true });
       entry.uiInspect = note(ui);
     }
-    entry.ok = entry.commands > 5 && entry.docInspect === true && entry.uiInspect === true && entry.fileNew !== undefined ? entry.fileNew === true : entry.commands > 5 && entry.docInspect === true && entry.uiInspect === true;
+    entry.ok = entry.iconOpensWindow === true && entry.commands > 5 && entry.docInspect === true && entry.uiInspect === true && (entry.fileNew === undefined || entry.fileNew === true);
   } catch (error) {
     entry.error = String(error.message ?? error).slice(0, 200);
     entry.ok = false;
