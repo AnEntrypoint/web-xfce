@@ -13,7 +13,9 @@
     "test:edge-x": "node test/edge-x.mjs",
     "test:edge-app": "node test/edge-app.mjs",
     "test:x-view": "node test/x-view.mjs",
-    "test:x-scope": "node test/x-scope.mjs"
+    "test:x-scope": "node test/x-scope.mjs",
+    "test:birdman-relay": "node --test test/birdman-relay.test.mjs",
+    "test:birdman-embedded": "node test/birdman-embedded.test.mjs"
   },
   "dependencies": {
     "agent-desktop": "^1.4.1",
