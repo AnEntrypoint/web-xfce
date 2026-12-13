@@ -9,9 +9,10 @@ const desktopUrl = process.env.DESKTOP_URL ?? "https://anentrypoint.github.io/we
 const only = process.env.APPS ? process.env.APPS.split(",") : ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
 const outFile = path.join(root, "docs", "craft-tools.json");
 const client = new Client({ name: "craft-tools", version: "1.0.0" });
-await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(root, "mcp", "desktop-mcp.mjs")], env: { ...process.env, DESKTOP_PROFILE: process.env.DESKTOP_PROFILE ?? "/config/.cache/web-xfce-gpu-profile", DESKTOP_URL: desktopUrl, CHROME_BIN: process.env.CHROME_BIN ?? "/data/cache/bin/chromium" }, stderr: "ignore" }));
+await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(root, "mcp", "desktop-mcp.mjs")], env: { ...process.env, DESKTOP_PROFILE: process.env.DESKTOP_PROFILE ?? "/config/.cache/wx-fresh", DESKTOP_URL: desktopUrl, CHROME_BIN: process.env.CHROME_BIN ?? "/data/cache/bin/chromium" }, stderr: "ignore" }));
 const call = async (name, args = {}) => { const r = await client.callTool({ name, arguments: args }, undefined, { timeout: 300000 }); const text = r.content[0].text; return { error: r.isError === true, value: r.isError ? text : JSON.parse(text) }; };
 const listed = (await client.listTools()).tools.map((t) => t.name);
+for (const win of (await call("desktop_list_windows")).value) await call("desktop_close", { id: win.id });
 const report = { desktopUrl, toolsExposed: listed.filter((n) => /_(commands|execute|inspect)$/.test(n)).length, apps: {} };
 for (const app of only) {
   const entry = (report.apps[app] = {});
@@ -26,8 +27,11 @@ for (const app of only) {
   const note = (r) => (r.error ? String(r.value).slice(0, 160) : true);
   try {
     const commands = await call(app + "_commands");
-    entry.commands = Array.isArray(commands.value) ? commands.value.length : note(commands);
-    if (Array.isArray(commands.value)) {
+    const listOf = (value) => (Array.isArray(value) ? value : Array.isArray(value?.commands) ? value.commands : null);
+    const list = commands.error ? null : listOf(commands.value);
+    entry.commands = list ? list.length : commands.error ? note(commands) : "unrecognised shape: " + JSON.stringify(commands.value).slice(0, 160);
+    if (list) {
+      commands.value = list;
       const fresh = commands.value.find((command) => command.id === "file.new" && command.enabled !== false);
       if (fresh) entry.fileNew = note(await call(app + "_execute", { id: "file.new", params: {} }));
       const doc = await call(app + "_inspect");

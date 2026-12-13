@@ -163,8 +163,25 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       if (!allowed.includes(method)) throw new Error("unknown craft method " + method);
       const CHANNEL = { commands: ["ui.commands"], execute: ["ui.command", (command, params = {}) => ({ id: command, params })], docInspect: ["ui.state"], uiInspect: ["ui.inspect"], screenshot: ["ui.screenshot"] };
       const ALIAS = { docInspect: ["inspect"], uiInspect: [] };
+      const LIGHTCRAFT_LISTS = ["library.info", "library.folders", "develop.controls", "albums.list", "presets.list", "profiles.list", "history.list", "activity.list", "keyword.list", "models.list", "template.list", "templates.list"];
+      const commandOnly = (candidate) => {
+        const run = async (command, params = {}) => {
+          const text = await candidate.command(command, JSON.stringify(params ?? {}));
+          try {
+            return JSON.parse(text);
+          } catch {
+            return text;
+          }
+        };
+        if (method === "execute") return run;
+        if (method === "docInspect") return () => run("library.info");
+        if (method === "uiInspect") return () => run("develop.controls");
+        if (method === "commands") return async () => (await Promise.all(LIGHTCRAFT_LISTS.map((command) => run(command).then(() => command, () => null)))).filter(Boolean).map((command) => ({ id: command, enabled: true, readOnly: true }));
+        return null;
+      };
       const callable = (candidate) => {
         if (!candidate) return null;
+        if (typeof candidate.command === "function" && typeof candidate.request !== "function" && typeof candidate[method] !== "function") return commandOnly(candidate);
         if (typeof candidate[method] === "function") return (...values) => candidate[method](...values);
         for (const name of ALIAS[method] ?? []) if (typeof candidate[name] === "function") return (...values) => candidate[name](...values);
         const channel = CHANNEL[method];

@@ -1,66 +1,121 @@
 {
  "desktopUrl": "https://anentrypoint.github.io/web-xfce/",
- "environment": "headless Chromium with software GL (swiftshader), no GPU or WebGPU adapter",
  "toolsExposed": 39,
- "thebirdCraftListsApps": true,
  "apps": {
   "cadcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 543,
+   "docInspect": true,
+   "uiInspect": true,
    "ok": true,
-   "commands": 543
+   "seconds": 3
   },
   "deckcraft": {
-   "ok": true,
+   "icon": true,
+   "iconOpensWindow": true,
    "commands": 383,
-   "fileNew": true
-  },
-  "gridcraft": {
-   "ok": true,
-   "commands": 414,
-   "fileNew": true
-  },
-  "soundcraft": {
-   "ok": true,
-   "commands": 558
-  },
-  "wordcraft": {
-   "ok": true,
-   "commands": 690,
-   "fileNew": true
-  },
-  "vectorcraft": {
-   "ok": false,
-   "commands": 1684,
    "fileNew": true,
-   "cause": "document and ui inspect: request dropped / not running yet (render loop does not start without a GPU)"
-  },
-  "effectcraft": {
-   "ok": false,
-   "commands": 766,
-   "cause": "app did not finish starting (needs a GPU)"
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 1
   },
   "designcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": "page.evaluate: Error: designcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:193:13)\n    a",
    "ok": false,
-   "cause": "window.designcraft is never published; canvas stays empty (needs a GPU)"
+   "seconds": 241
+  },
+  "effectcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 766,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 2
   },
   "figcraft": {
-   "ok": false,
-   "cause": "only wasmBindings is published; no command API"
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 710,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 46
   },
   "filmcraft": {
-   "ok": false,
-   "cause": "no command API published within 240 s"
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 748,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 2
   },
-  "pdfcraft": {
-   "ok": false,
-   "cause": "no command API published within 240 s"
-  },
-  "photocraft": {
-   "ok": false,
-   "cause": "no command API published within 240 s"
+  "gridcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 414,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 1
   },
   "lightcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": "page.evaluate: Error: lightcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:193:13)\n    at",
    "ok": false,
-   "cause": "thebird mirror serves HTTP 404 for lightcraft_web_bg.wasm"
+   "seconds": 241
+  },
+  "pdfcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": true,
+   "ok": false,
+   "seconds": 2
+  },
+  "photocraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": "page.evaluate: Error: photocraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:193:13)\n    at",
+   "ok": false,
+   "seconds": 241
+  },
+  "soundcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 558,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 2
+  },
+  "vectorcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 1684,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 6
+  },
+  "wordcraft": {
+   "icon": true,
+   "iconOpensWindow": true,
+   "commands": 690,
+   "fileNew": true,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 3
   }
- }
+ },
+ "thebirdCraftListsApps": true
 }
