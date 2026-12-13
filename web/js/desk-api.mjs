@@ -189,6 +189,34 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
         return null;
       };
       const appApi = () => manager.windows.filter((win) => win.appId === id).map((win) => callable(win.body.querySelector("iframe.craft-frame")?.contentWindow?.[id])).find(Boolean);
+      const wake = () => {
+        for (const win of manager.windows.filter((candidate) => candidate.appId === id)) {
+          const view = win.body.querySelector("iframe.craft-frame")?.contentWindow;
+          const canvas = view?.document?.querySelector("canvas");
+          if (!canvas) continue;
+          const box = canvas.getBoundingClientRect();
+          const at = { clientX: box.left + box.width / 2 + Math.random() * 4, clientY: box.top + box.height / 2 + Math.random() * 4, bubbles: true, pointerType: "mouse" };
+          canvas.dispatchEvent(new view.PointerEvent("pointermove", at));
+          canvas.dispatchEvent(new view.MouseEvent("mousemove", at));
+        }
+      };
+      const waking = setInterval(wake, 150);
+      let canvasSince = null;
+      const noApi = () => {
+        const view = manager.windows.filter((win) => win.appId === id).map((win) => win.body.querySelector("iframe.craft-frame")?.contentWindow).find(Boolean);
+        let painted = false;
+        try {
+          painted = Boolean(view?.document?.querySelector("canvas")) && !view[id]?.request && !view[id]?.command && Boolean(view.wasmBindings);
+        } catch {
+          painted = false;
+        }
+        if (!painted) {
+          canvasSince = null;
+          return false;
+        }
+        canvasSince ??= Date.now();
+        return Date.now() - canvasSince > 60000;
+      };
       if (!appApi() && !manager.windows.some((win) => win.appId === id)) launcher.open(id);
       const deadline = Date.now() + 240000;
       const wait = (ms) => new Promise((done) => setTimeout(done, ms));
@@ -198,14 +226,24 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
         if (target) {
           try {
             const limit = new Promise((_, reject) => setTimeout(() => reject(new Error(id + " " + method + " did not answer within 30 s")), 30000));
-            return JSON.parse(JSON.stringify((await Promise.race([target(...args), limit])) ?? null));
+            const value = JSON.parse(JSON.stringify((await Promise.race([target(...args), limit])) ?? null));
+            clearInterval(waking);
+            return value;
           } catch (error) {
             failure = error;
-            if (!/wbindgen|undefined|not ready|memory access|initiali/i.test(String(error.message ?? error))) throw error;
+            if (!/wbindgen|undefined|not ready|memory access|initiali|draw a frame/i.test(String(error.message ?? error))) {
+              clearInterval(waking);
+              throw error;
+            }
           }
+        }
+        if (noApi()) {
+          clearInterval(waking);
+          throw new Error(id + " is running but this build publishes no control API (no window." + id + ".request); drive its window with desktop_click, desktop_type, desktop_key and desktop_screenshot");
         }
         await wait(1000);
       }
+      clearInterval(waking);
       const status = craft?.status(id);
       throw new Error(id + " did not come up" + (failure ? ": " + failure.message : "") + (status ? " (loader: " + status.state + (status.error ? ", " + status.error : "") + ")" : ""));
     },

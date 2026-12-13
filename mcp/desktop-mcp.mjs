@@ -55,6 +55,7 @@ const TOOLS = [
   { name: "desktop_resize", description: "Resize a window.", inputSchema: { type: "object", properties: { ...windowProp, width: { type: "integer" }, height: { type: "integer" } }, required: ["id", "width", "height"] } },
   { name: "desktop_read_window", description: "A window's UI tree: roles, names, text, text field values and frame sources.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
   { name: "desktop_click", description: "Click at desktop coordinates, or at coordinates inside a window when window is given; count 2 double-clicks.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, window: { type: "integer" }, count: { type: "integer" } }, required: ["x", "y"] } },
+  { name: "desktop_window_screenshot", description: "Screenshot of one window as PNG.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
   { name: "desktop_list_icons", description: "Desktop icons with the app each launches and its centre in desktop coordinates (double-click to launch).", inputSchema: { type: "object", properties: {} } },
   { name: "desktop_type", description: "Type text into the focused element, or into a window when window is given (the window is focused first).", inputSchema: { type: "object", properties: { text: { type: "string" }, window: { type: "integer" } }, required: ["text"] } },
   { name: "desktop_key", description: "Press a key or chord, e.g. Enter, Control+Alt+t; sent to a window when window is given.", inputSchema: { type: "object", properties: { key: { type: "string" }, window: { type: "integer" } }, required: ["key"] } },
@@ -182,6 +183,13 @@ const callTool = async (name, args) => {
   if (name === "desktop_open_file") {
     const app = await api("openFile", args.path, args.content ?? "");
     return app ? textContent({ opened: args.path, app }) : failureContent("no desktop application opens " + args.path);
+  }
+  if (name === "desktop_window_screenshot") {
+    const { page } = await ensureSession();
+    const box = await api("box", args.id);
+    if (!box) return failureContent("no window " + args.id);
+    const data = (await page.screenshot({ type: "png", clip: { x: box.x, y: box.y, width: box.width, height: box.height } })).toString("base64");
+    return { content: [{ type: "image", data, mimeType: "image/png" }] };
   }
   if (name === "desktop_list_icons") return textContent(await api("icons"));
   if (name === "thebird_craft") return textContent(await api("craftTool", args));

@@ -30,6 +30,17 @@ for (const app of only) {
     const listOf = (value) => (Array.isArray(value) ? value : Array.isArray(value?.commands) ? value.commands : null);
     const list = commands.error ? null : listOf(commands.value);
     entry.commands = list ? list.length : commands.error ? note(commands) : "unrecognised shape: " + JSON.stringify(commands.value).slice(0, 160);
+    if (!list && /publishes no control API/.test(String(commands.value))) {
+      entry.controlApi = false;
+      const win = (await call("desktop_list_windows")).value.find((candidate) => candidate.appId === app);
+      const shot = async () => (await client.callTool({ name: "desktop_window_screenshot", arguments: { id: win.id } })).content[0].data;
+      const before = await shot();
+      await call("desktop_click", { window: win.id, x: Math.round(win.width / 2), y: Math.round(win.height / 2) });
+      await call("desktop_key", { window: win.id, key: "Control+n" });
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+      const after = await shot();
+      entry.uiDrivenByInput = before !== after;
+    }
     if (list) {
       commands.value = list;
       const fresh = commands.value.find((command) => command.id === "file.new" && command.enabled !== false);
@@ -39,7 +50,7 @@ for (const app of only) {
       const ui = await call(app + "_inspect", { ui: true });
       entry.uiInspect = note(ui);
     }
-    entry.ok = entry.iconOpensWindow === true && entry.commands > 5 && entry.docInspect === true && entry.uiInspect === true && (entry.fileNew === undefined || entry.fileNew === true);
+    entry.ok = entry.controlApi === false ? entry.iconOpensWindow === true && entry.uiDrivenByInput === true : entry.iconOpensWindow === true && entry.commands > 5 && entry.docInspect === true && entry.uiInspect === true && (entry.fileNew === undefined || entry.fileNew === true);
   } catch (error) {
     entry.error = String(error.message ?? error).slice(0, 200);
     entry.ok = false;
