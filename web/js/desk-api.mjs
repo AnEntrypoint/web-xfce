@@ -247,6 +247,12 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       const status = craft?.status(id);
       throw new Error(id + " did not come up" + (failure ? ": " + failure.message : "") + (status ? " (loader: " + status.state + (status.error ? ", " + status.error : "") + ")" : ""));
     },
+    frameBox: (id) => {
+      const frame = manager.windows.find((win) => win.id === id)?.body.querySelector("iframe");
+      if (!frame) return null;
+      const box = frame.getBoundingClientRect();
+      return { x: Math.round(box.x), y: Math.round(box.y), width: Math.round(box.width), height: Math.round(box.height) };
+    },
     icons: () => [...document.querySelectorAll(".desk-icon[data-app]")].map((node) => { const box = node.getBoundingClientRect(); return { app: node.dataset.app, label: node.textContent.trim(), x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) }; }),
     craftTool: async (input) => {
       await craft.connect();

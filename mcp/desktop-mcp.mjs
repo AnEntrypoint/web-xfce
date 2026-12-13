@@ -16,7 +16,7 @@ const ensureSession = async () => {
   if (session) return session;
   const { chromium } = require("playwright-core");
   const gpuArgs = process.env.DESKTOP_GPU === "0" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan"];
-  const launchArgs = { executablePath: CHROME, headless: true, args: ["--no-sandbox", "--enable-unsafe-webgpu", ...gpuArgs] };
+  const launchArgs = { executablePath: CHROME, headless: process.env.DESKTOP_HEADED !== "1", args: ["--no-sandbox", "--enable-unsafe-webgpu", ...gpuArgs] };
   const profile = process.env.DESKTOP_PROFILE;
   const context = profile ? await chromium.launchPersistentContext(profile, { ...launchArgs, viewport: { width: 1366, height: 800 } }) : await (await chromium.launch(launchArgs)).newContext({ viewport: { width: 1366, height: 800 } });
   const browser = profile ? context : context.browser();
@@ -55,7 +55,7 @@ const TOOLS = [
   { name: "desktop_move", description: "Move a window to x, y (desktop coordinates).", inputSchema: { type: "object", properties: { ...windowProp, x: { type: "integer" }, y: { type: "integer" } }, required: ["id", "x", "y"] } },
   { name: "desktop_resize", description: "Resize a window.", inputSchema: { type: "object", properties: { ...windowProp, width: { type: "integer" }, height: { type: "integer" } }, required: ["id", "width", "height"] } },
   { name: "desktop_read_window", description: "A window's UI tree: roles, names, text, text field values and frame sources.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_click", description: "Click at desktop coordinates, or at coordinates inside a window when window is given; count 2 double-clicks.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, window: { type: "integer" }, count: { type: "integer" } }, required: ["x", "y"] } },
+  { name: "desktop_click", description: "Click at desktop coordinates, or at coordinates inside a window when window is given; count 2 double-clicks.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, window: { type: "integer" }, count: { type: "integer" }, inFrame: { type: "boolean", description: "x, y are inside the window's app frame rather than the whole window" } }, required: ["x", "y"] } },
   { name: "desktop_window_screenshot", description: "Screenshot of one window as PNG.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
   { name: "desktop_list_icons", description: "Desktop icons with the app each launches and its centre in desktop coordinates (double-click to launch).", inputSchema: { type: "object", properties: {} } },
   { name: "desktop_type", description: "Type text into the focused element, or into a window when window is given (the window is focused first).", inputSchema: { type: "object", properties: { text: { type: "string" }, window: { type: "integer" } }, required: ["text"] } },
@@ -164,7 +164,7 @@ const callTool = async (name, args) => {
   }
   if (name === "desktop_click") {
     const { page } = await ensureSession();
-    const origin = args.window === undefined ? { x: 0, y: 0 } : await windowOrigin(args.window);
+    const origin = args.window === undefined ? { x: 0, y: 0 } : args.inFrame ? await api("frameBox", args.window) : await windowOrigin(args.window);
     if (!origin) return failureContent("no window " + args.window);
     await page.mouse.click(origin.x + args.x, origin.y + args.y, { clickCount: args.count ?? 1 });
     return textContent({ ok: true, at: [origin.x + args.x, origin.y + args.y] });

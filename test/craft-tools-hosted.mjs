@@ -9,7 +9,7 @@ const desktopUrl = process.env.DESKTOP_URL ?? "https://anentrypoint.github.io/we
 const only = process.env.APPS ? process.env.APPS.split(",") : ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
 const outFile = path.join(root, "docs", "craft-tools.json");
 const client = new Client({ name: "craft-tools", version: "1.0.0" });
-await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(root, "mcp", "desktop-mcp.mjs")], env: { ...process.env, DESKTOP_PROFILE: process.env.DESKTOP_PROFILE ?? "/config/.cache/wx-fresh", DESKTOP_URL: desktopUrl, CHROME_BIN: process.env.CHROME_BIN ?? "/data/cache/bin/chromium" }, stderr: "ignore" }));
+await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(root, "mcp", "desktop-mcp.mjs")], env: { ...process.env, DESKTOP_HEADED: process.env.DESKTOP_HEADED ?? "1", DESKTOP_PROFILE: process.env.DESKTOP_PROFILE ?? "/config/.cache/wx-fresh", DESKTOP_URL: desktopUrl, CHROME_BIN: process.env.CHROME_BIN ?? "/data/cache/bin/chromium" }, stderr: "ignore" }));
 const call = async (name, args = {}) => { const r = await client.callTool({ name, arguments: args }, undefined, { timeout: 300000 }); const text = r.content[0].text; return { error: r.isError === true, value: r.isError ? text : JSON.parse(text) }; };
 const listed = (await client.listTools()).tools.map((t) => t.name);
 for (const win of (await call("desktop_list_windows")).value) await call("desktop_close", { id: win.id });
@@ -35,11 +35,12 @@ for (const app of only) {
       const win = (await call("desktop_list_windows")).value.find((candidate) => candidate.appId === app);
       const shot = async () => (await client.callTool({ name: "desktop_window_screenshot", arguments: { id: win.id } })).content[0].data;
       const before = await shot();
-      await call("desktop_click", { window: win.id, x: Math.round(win.width / 2), y: Math.round(win.height / 2) });
-      await call("desktop_key", { window: win.id, key: "Control+n" });
+      await call("desktop_click", { window: win.id, inFrame: true, x: 60, y: 18 });
       await new Promise((resolve) => setTimeout(resolve, 2500));
       const after = await shot();
       entry.uiDrivenByInput = before !== after;
+      fs.writeFileSync(path.join(root, "docs", "craft-" + app + "-menu.png"), Buffer.from(after, "base64"));
+      await call("desktop_key", { window: win.id, key: "Escape" });
     }
     if (list) {
       commands.value = list;
