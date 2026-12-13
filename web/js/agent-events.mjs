@@ -43,12 +43,21 @@ export const createAgentEvents = ({ now = () => Date.now() } = {}) => {
     return event;
   };
 
+  const subscribe = (listener) => {
+    listeners.add(listener);
+    return () => listeners.delete(listener);
+  };
+
   return {
     catalog: () => SOURCES.map((source) => ({ ...source })),
     emit,
-    subscribe(listener) {
-      listeners.add(listener);
-      return () => listeners.delete(listener);
+    subscribe,
+    when(trigger, handler) {
+      if (!KNOWN.has(trigger.type)) throw new Error("unknown event source " + trigger.type);
+      const match = trigger.match ?? "";
+      return subscribe((event) => {
+        if (event.type === trigger.type && event.value.includes(match)) handler(event);
+      });
     },
     setSink(next) {
       sink = typeof next?.emit === "function" ? next : null;

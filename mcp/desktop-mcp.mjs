@@ -64,6 +64,9 @@ const TOOLS = [
   { name: "desktop_window_screenshot", description: "Screenshot of one window as PNG.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
   { name: "desktop_events_catalog", description: "The desktop event sources an agent can subscribe to, with each source's value and an example trigger ({ type, match }).", inputSchema: { type: "object", properties: {} } },
   { name: "desktop_events_recent", description: "The most recent desktop events ({ seq, type, value, at }), newest last.", inputSchema: { type: "object", properties: { limit: { type: "integer" } } } },
+  { name: "desktop_events_when", description: "When a desktop event arrives ({ type, match }: match is a substring of the event value), run an action: { do: \"open\" } opens the event value as a path in its app, { do: \"notify\", text } shows a notification (\"{value}\" in text is replaced by the event value). Returns the rule id.", inputSchema: { type: "object", properties: { trigger: { type: "object", properties: { type: { type: "string" }, match: { type: "string" } }, required: ["type"] }, action: { type: "object", properties: { do: { type: "string", enum: ["open", "notify"] }, text: { type: "string" } }, required: ["do"] } }, required: ["trigger", "action"] } },
+  { name: "desktop_events_rules", description: "The active event rules ({ id, trigger, action }).", inputSchema: { type: "object", properties: {} } },
+  { name: "desktop_events_off", description: "Remove an event rule by id.", inputSchema: { type: "object", properties: { id: { type: "integer" } }, required: ["id"] } },
   { name: "desktop_list_icons", description: "Desktop icons with the app each launches and its centre in desktop coordinates (double-click to launch).", inputSchema: { type: "object", properties: {} } },
   { name: "desktop_type", description: "Type text into the focused element, or into a window when window is given (the window is focused first).", inputSchema: { type: "object", properties: { text: { type: "string" }, window: { type: "integer" } }, required: ["text"] } },
   { name: "desktop_key", description: "Press a key or chord, e.g. Enter, Control+Alt+t; sent to a window when window is given.", inputSchema: { type: "object", properties: { key: { type: "string" }, window: { type: "integer" } }, required: ["key"] } },
@@ -201,6 +204,9 @@ const callTool = async (name, args) => {
   }
   if (name === "desktop_events_catalog") return textContent(await api("events.catalog"));
   if (name === "desktop_events_recent") return textContent(await api("events.recent", args.limit ?? 50));
+  if (name === "desktop_events_when") return textContent(await api("events.when", args.trigger, args.action));
+  if (name === "desktop_events_rules") return textContent(await api("events.rules"));
+  if (name === "desktop_events_off") return textContent(await api("events.off", args.id));
   if (name === "desktop_list_icons") return textContent(await api("icons"));
   if (name === "thebird_craft") return textContent(await api("craftTool", args));
   const perApp = name.match(/^([a-z]+)_(commands|execute|inspect)$/);
