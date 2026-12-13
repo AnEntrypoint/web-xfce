@@ -72,6 +72,7 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
 
   const open = async (path, bytes = null) => {
     if (state.ready && view()) return send(path, bytes);
+    if (state.frame && !state.hostBridge && state.loadedAt && Date.now() - state.loadedAt > 20000) return syntheticDrop(path);
     state.pending = { path, bytes };
     return null;
   };
@@ -186,7 +187,7 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     const path = event.dataTransfer.getData(DRAG_TYPE) || event.dataTransfer.getData("text/plain");
     if (!path || !vfs.exists(path) || vfs.isDir(path)) return;
     if (state.hostBridge) send(path);
-    else syntheticDrop(path);
+    else syntheticDrop(path).catch((error) => notify(app.name + ": " + error.message));
   });
 
   const adopt = (frame) => {
@@ -195,7 +196,15 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     state.ready = false;
     frame.addEventListener("load", () => {
       state.ready = false;
+      state.loadedAt = Date.now();
       install();
+      clearTimeout(state.fallback);
+      state.fallback = setTimeout(() => {
+        if (state.hostBridge || !state.pending) return;
+        const { path } = state.pending;
+        state.pending = null;
+        syntheticDrop(path).catch((error) => notify(app.name + ": " + error.message));
+      }, 20000);
     });
     install();
     if (!overlay.isConnected) (win.body ?? stage).append(overlay);

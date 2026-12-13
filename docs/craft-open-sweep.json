@@ -1,0 +1,107 @@
+{
+ "cadcraft": {
+  "hostBridge": true,
+  "pickerPatched": true,
+  "command": "ui.open",
+  "openUsesDesktopChooser": true,
+  "chooserShowsWorkspace": true,
+  "seconds": 5
+ },
+ "deckcraft": {
+  "hostBridge": true,
+  "pickerPatched": true,
+  "command": "file.open",
+  "error": "use file.openBytes in the browser",
+  "openUsesDesktopChooser": false,
+  "chooserShowsWorkspace": false,
+  "seconds": 11
+ },
+ "designcraft": {
+  "hostBridge": false,
+  "pickerPatched": true,
+  "command": null,
+  "reason": "no command API",
+  "seconds": 90
+ },
+ "effectcraft": {
+  "hostBridge": false,
+  "pickerPatched": true,
+  "command": "file.open",
+  "error": "undefined",
+  "openUsesDesktopChooser": false,
+  "chooserShowsWorkspace": false,
+  "seconds": 101
+ },
+ "figcraft": {
+  "hostBridge": true,
+  "pickerPatched": true,
+  "command": "file.open",
+  "error": "invalid parameters for `file.open`: `path` must be a string",
+  "openUsesDesktopChooser": false,
+  "chooserShowsWorkspace": false,
+  "seconds": 11
+ },
+ "filmcraft": {
+  "hostBridge": true,
+  "pickerPatched": true,
+  "command": "file.open",
+  "error": "invalid parameters for `file.open`: need `path`",
+  "openUsesDesktopChooser": false,
+  "chooserShowsWorkspace": false,
+  "seconds": 13
+ },
+ "gridcraft": {
+  "hostBridge": true,
+  "pickerPatched": true,
+  "command": "file.open",
+  "openUsesDesktopChooser": true,
+  "chooserShowsWorkspace": true,
+  "seconds": 2
+ },
+ "lightcraft": {
+  "hostBridge": true,
+  "pickerPatched": true,
+  "command": null,
+  "reason": "no command API",
+  "seconds": 2
+ },
+ "pdfcraft": {
+  "hostBridge": true,
+  "pickerPatched": true,
+  "command": null,
+  "error": "page.evaluate: Error: pdfcraft did not answer ui.commands within 30 s (a hidden tab answers when it is shown again)\n    ",
+  "seconds": 33
+ },
+ "photocraft": {
+  "hostBridge": false,
+  "pickerPatched": true,
+  "command": null,
+  "reason": "no command API",
+  "seconds": 91
+ },
+ "soundcraft": {
+  "hostBridge": false,
+  "pickerPatched": true,
+  "command": "session.open",
+  "error": "bad parameters for `session.open`: `path` required",
+  "openUsesDesktopChooser": false,
+  "chooserShowsWorkspace": false,
+  "seconds": 102
+ },
+ "vectorcraft": {
+  "hostBridge": false,
+  "pickerPatched": true,
+  "command": "file.open",
+  "openUsesDesktopChooser": true,
+  "chooserShowsWorkspace": true,
+  "seconds": 94
+ },
+ "wordcraft": {
+  "hostBridge": true,
+  "pickerPatched": true,
+  "command": "file.open",
+  "openUsesDesktopChooser": true,
+  "chooserShowsWorkspace": true,
+  "seconds": 5
+ }
+}
