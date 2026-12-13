@@ -169,7 +169,8 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
         const target = appApi();
         if (target) {
           try {
-            return JSON.parse(JSON.stringify((await target[method](...args)) ?? null));
+            const limit = new Promise((_, reject) => setTimeout(() => reject(new Error(id + " " + method + " did not answer within 30 s")), 30000));
+            return JSON.parse(JSON.stringify((await Promise.race([target[method](...args), limit])) ?? null));
           } catch (error) {
             failure = error;
             if (!/wbindgen|undefined|not ready|memory access|initiali/i.test(String(error.message ?? error))) throw error;

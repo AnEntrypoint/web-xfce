@@ -19,6 +19,7 @@ for (const app of only) {
   try {
     const commands = await call(app + "_commands");
     entry.commands = Array.isArray(commands.value) ? commands.value.length : commands.value;
+    if (!Array.isArray(commands.value)) throw new Error(String(commands.value).slice(0, 160));
     const doc = await call(app + "_inspect");
     entry.docInspect = !doc.error && typeof doc.value === "object";
     const ui = await call(app + "_inspect", { ui: true });

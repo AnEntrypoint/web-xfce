@@ -15,7 +15,7 @@ let session = null;
 const ensureSession = async () => {
   if (session) return session;
   const { chromium } = require("playwright-core");
-  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--disable-gpu"] });
+  const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ["--no-sandbox", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--enable-unsafe-webgpu"] });
   const context = await browser.newContext({ viewport: { width: 1366, height: 800 } });
   const page = await context.newPage();
   await page.goto(DESKTOP_URL, { waitUntil: "load" });

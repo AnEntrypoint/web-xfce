@@ -7,35 +7,86 @@
    "docInspect": true,
    "uiInspect": true,
    "ok": true,
-   "seconds": 41
+   "seconds": 64
   },
   "deckcraft": {
    "commands": 383,
    "docInspect": true,
    "uiInspect": true,
    "ok": true,
-   "seconds": 33
+   "seconds": 49
   },
   "designcraft": {
-   "commands": "page.evaluate: Error: designcraft did not come up\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:167:28)\n    at async <anonymous>:381:23",
-   "docInspect": false,
-   "uiInspect": false,
+   "commands": "page.evaluate: Error: designcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at async <anonymous>:381:23",
+   "error": "page.evaluate: Error: designcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    a",
    "ok": false,
-   "seconds": 450
+   "seconds": 241
   },
   "effectcraft": {
-   "commands": "page.evaluate: TypeError: Cannot read properties of undefined (reading '__wbindgen_malloc_command_export')\n    at Module.request (https://anentrypoint.github.io/thebird-almostnode/craft-live/effectcraft/0.26.0/effectcraft_web.js:119:49)\n    at Object.commands (https://anentrypoint.github.io/thebird-almostnode/craft-live/effectcraft/0.26.0/index.html:53:26)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:168:63)\n    at async <anonymous>:381:23",
+   "commands": 766,
    "docInspect": false,
    "uiInspect": false,
    "ok": false,
-   "seconds": 360
+   "seconds": 537
   },
   "figcraft": {
-   "commands": "page.evaluate: Error: figcraft did not come up\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:167:28)\n    at async <anonymous>:381:23",
-   "docInspect": false,
-   "uiInspect": false,
+   "commands": "page.evaluate: Error: figcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at async <anonymous>:381:23",
+   "error": "page.evaluate: Error: figcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at a",
    "ok": false,
-   "seconds": 450
+   "seconds": 241
+  },
+  "filmcraft": {
+   "commands": "page.evaluate: Error: filmcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at async <anonymous>:381:23",
+   "error": "page.evaluate: Error: filmcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at ",
+   "ok": false,
+   "seconds": 241
+  },
+  "gridcraft": {
+   "commands": 414,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 35
+  },
+  "lightcraft": {
+   "commands": "page.evaluate: Error: lightcraft did not come up (loader: error, lightcraft_web_bg.wasm: HTTP 404)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at async <anonymous>:381:23",
+   "error": "page.evaluate: Error: lightcraft did not come up (loader: error, lightcraft_web_bg.wasm: HTTP 404)\n    at Object.craftCall (https://anentrypoint.github.io/web-x",
+   "ok": false,
+   "seconds": 240
+  },
+  "pdfcraft": {
+   "commands": "page.evaluate: Error: pdfcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at async <anonymous>:381:23",
+   "error": "page.evaluate: Error: pdfcraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at a",
+   "ok": false,
+   "seconds": 241
+  },
+  "photocraft": {
+   "commands": "page.evaluate: Error: photocraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at async <anonymous>:381:23",
+   "error": "page.evaluate: Error: photocraft did not come up (loader: ready)\n    at Object.craftCall (https://anentrypoint.github.io/web-xfce/js/desk-api.mjs:181:13)\n    at",
+   "ok": false,
+   "seconds": 240
+  },
+  "soundcraft": {
+   "commands": 558,
+   "docInspect": true,
+   "uiInspect": true,
+   "ok": true,
+   "seconds": 35
+  },
+  "vectorcraft": {
+   "commands": 1684,
+   "docInspect": false,
+   "uiInspect": true,
+   "ok": false,
+   "seconds": 168
+  },
+  "wordcraft": {
+   "commands": 690,
+   "docInspect": false,
+   "uiInspect": true,
+   "ok": false,
+   "seconds": 96
   }
- }
+ },
+ "thebirdCraftListsApps": true
 }
