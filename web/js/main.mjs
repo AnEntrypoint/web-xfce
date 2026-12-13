@@ -18,7 +18,10 @@ import { ThebirdHost } from "./thebird-host.mjs";
 import { installSession } from "./session.mjs";
 
 const { apps, live, backend: backendConfig } = await loadConfig();
-const backend = createBackend(backendConfig);
+const loopback = (hostname) => hostname === "127.0.0.1" || hostname === "localhost";
+const override = new URLSearchParams(location.search).get("backend");
+const overridden = override && loopback(location.hostname) && loopback(new URL(override).hostname);
+const backend = createBackend(overridden ? { ...backendConfig, url: override } : backendConfig);
 const settings = await loadSettings();
 const layout = valueOf(settings, "xfwm4", "general/button_layout", "O|SHMC");
 const workspaceCount = Number(valueOf(settings, "xfwm4", "general/workspace_count", 4));

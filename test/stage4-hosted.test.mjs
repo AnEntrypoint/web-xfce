@@ -5,7 +5,9 @@ import { fileURLToPath } from "node:url";
 const require = createRequire(import.meta.url);
 const { chromium } = require("playwright-core");
 const base = process.env.BASE_URL ?? "https://anentrypoint.github.io/web-xfce/";
+const backendHost = process.env.BACKEND_URL ?? "https://anentrypoint.github.io/thebird-almostnode";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const entry = process.env.BACKEND_URL ? base + "?backend=" + encodeURIComponent(process.env.BACKEND_URL) : base;
 const results = {};
 let browser;
 let page;
@@ -13,7 +15,7 @@ const interfaces = () => page.evaluate(() => window.webxfce.thebird.interfaces()
 const wins = () => page.evaluate(() => window.webxfce.windows());
 const panelHas = async (text) => { for (const f of page.frames()) { if (f === page.mainFrame() || !f.url().includes("embed=panel") && !f.url().startsWith("about:")) continue; const hit = await f.evaluate((s) => document.documentElement.outerHTML.includes(s) || document.body.innerText.includes(s), text).catch(() => false); if (hit) return true; } return page.evaluate((s) => document.querySelector(".panel-frame")?.srcdoc?.includes(s) ?? false, text); };
 const until = async (probe, ms = 60000, step = 500) => { const start = Date.now(); while (Date.now() - start < ms) { const value = await probe(); if (value) return value; await sleep(step); } return null; };
-const thebirdFrame = () => page.frames().find((frame) => frame.url().startsWith("https://anentrypoint.github.io/thebird-almostnode") && frame !== page.mainFrame());
+const thebirdFrame = () => page.frames().find((frame) => frame.url().startsWith(backendHost) && frame !== page.mainFrame());
 const typeIntoTerminal = async (text) => {
   const target = (await wins()).find((w) => w.title === "Thebird");
   await page.evaluate((id) => window.webxfce.focus(id), target.id);
@@ -30,9 +32,9 @@ try {
   page = await browser.newPage({ viewport: { width: 1536, height: 799 } });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(base, { waitUntil: "load", timeout: 60000 });
+  await page.goto(entry, { waitUntil: "load", timeout: 60000 });
   await page.evaluate(() => localStorage.clear());
-  await page.goto(base, { waitUntil: "load", timeout: 60000 });
+  await page.goto(entry, { waitUntil: "load", timeout: 60000 });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await sleep(500);
 
