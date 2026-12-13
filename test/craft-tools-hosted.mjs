@@ -16,15 +16,19 @@ const report = { desktopUrl, toolsExposed: listed.filter((n) => /_(commands|exec
 for (const app of only) {
   const entry = (report.apps[app] = {});
   const started = Date.now();
+  const note = (r) => (r.error ? String(r.value).slice(0, 160) : true);
   try {
     const commands = await call(app + "_commands");
-    entry.commands = Array.isArray(commands.value) ? commands.value.length : commands.value;
-    if (!Array.isArray(commands.value)) throw new Error(String(commands.value).slice(0, 160));
-    const doc = await call(app + "_inspect");
-    entry.docInspect = !doc.error && typeof doc.value === "object";
-    const ui = await call(app + "_inspect", { ui: true });
-    entry.uiInspect = !ui.error && typeof ui.value === "object";
-    entry.ok = entry.commands > 5 && entry.docInspect && entry.uiInspect;
+    entry.commands = Array.isArray(commands.value) ? commands.value.length : note(commands);
+    if (Array.isArray(commands.value)) {
+      const fresh = commands.value.find((command) => command.id === "file.new" && command.enabled !== false);
+      if (fresh) entry.fileNew = note(await call(app + "_execute", { id: "file.new", params: {} }));
+      const doc = await call(app + "_inspect");
+      entry.docInspect = note(doc);
+      const ui = await call(app + "_inspect", { ui: true });
+      entry.uiInspect = note(ui);
+    }
+    entry.ok = entry.commands > 5 && entry.docInspect === true && entry.uiInspect === true && entry.fileNew !== undefined ? entry.fileNew === true : entry.commands > 5 && entry.docInspect === true && entry.uiInspect === true;
   } catch (error) {
     entry.error = String(error.message ?? error).slice(0, 200);
     entry.ok = false;
