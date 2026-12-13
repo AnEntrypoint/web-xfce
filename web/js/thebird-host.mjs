@@ -74,7 +74,7 @@ export class ThebirdHost extends EventTarget {
   }
 
   refresh(entry, win) {
-    if (entry.kind === "panel" && win.panelFrame && typeof entry.html === "string") win.panelFrame.srcdoc = entry.html;
+    if (entry.kind === "panel" && win.panelFrame && !entry.url && typeof entry.html === "string") win.panelFrame.srcdoc = entry.html;
     if (entry.title) win.setTitle(entry.title);
   }
 
@@ -161,10 +161,13 @@ export class ThebirdHost extends EventTarget {
   }
 
   menuItems() {
-    return [...this.interfaces.values()].map((entry) => ({
+    const terminal = [...this.interfaces.values()].find((entry) => entry.kind === "terminal" && entry.url);
+    const extra = terminal ? [{ label: "⌨  New terminal window", action: () => this.launcher.openTerminalWindow(terminal) }] : [];
+    const items = [...this.interfaces.values()].map((entry) => ({
       label: ({ panel: "▣", webserver: "🌐", terminal: "⌨", craft: "◆" }[entry.kind] ?? "□") + "  " + (entry.title ?? entry.id),
       action: () => this.openInterface(entry.id),
     }));
+    return [...extra, ...items];
   }
 
   summary() {

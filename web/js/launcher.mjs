@@ -22,6 +22,10 @@ export class Launcher {
     return app;
   }
 
+  openTerminalWindow(entry) {
+    return this.manager.open({ appId: "terminal-window", title: "Terminal", icon: "⌨", width: 720, height: 440, render: (body) => body.append(el("iframe", { class: "web-frame", src: entry.url, title: "Terminal", allow: "clipboard-read; clipboard-write" })) });
+  }
+
   openUrl({ title = "Window", url, width = 800, height = 560, icon = "🪟" }) {
     return this.manager.open({
       title,
@@ -149,7 +153,10 @@ export class Launcher {
       height: 420,
       render: (body) => {
         frame = el("iframe", { class: "web-frame panel-frame", title: entry.title ?? entry.id, sandbox: "allow-scripts" });
-        frame.srcdoc = entry.html ?? "";
+        if (entry.url) {
+          frame.removeAttribute("sandbox");
+          frame.src = entry.url;
+        } else frame.srcdoc = entry.html ?? "";
         body.append(frame);
       },
     });

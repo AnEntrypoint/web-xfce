@@ -46,6 +46,7 @@ try {
   const panelTitle = panel?.title ?? "deskdemo";
   results.panelOpensAsDesktopWindow = (await wins()).some((w) => w.title === panelTitle);
   results.panelHasTasklistEntry = (await page.locator(".tasks .task", { hasText: panelTitle }).count()) >= 1;
+  results.panelWindowUsesEmbedUrl = (await interfaces()).find((e) => e.id === "panel:deskdemo")?.url?.includes("embed=panel:deskdemo") ? await page.evaluate(() => document.querySelector(".panel-frame")?.src.includes("embed=panel:deskdemo")) : true;
   results.panelShowsGeneratedContent = Boolean(await until(() => page.evaluate(() => document.querySelector(".panel-frame")?.srcdoc.includes("Panel one") ?? false), 10000));
 
   await typeIntoTerminal("echo '<h1 id=\"x\">Panel two</h1>' > /workspace/panels/deskdemo/index.html");
@@ -77,10 +78,15 @@ try {
   await sleep(200);
   const menu = await page.evaluate(() => ({ header: [...document.querySelectorAll(".popup-header")].some((node) => node.textContent === "Thebird"), items: [...document.querySelectorAll(".popup-item")].map((node) => node.textContent) }));
   results.applicationsMenuListsInterfaces = menu.header && menu.items.some((text) => text.includes(panelTitle)) && menu.items.some((text) => text.includes("terminal"));
-  await page.locator(".popup-item", { hasText: "terminal" }).first().click();
+  await page.locator(".popup-item", { hasText: "terminal 1" }).first().click();
   await sleep(500);
   results.terminalMenuEntryFocusesThebirdWindow = (await wins()).find((w) => w.focused)?.title === "Thebird";
 
+  await page.click(".app-menu-button");
+  await sleep(200);
+  await page.locator(".popup-item", { hasText: "New terminal window" }).click();
+  await sleep(500);
+  results.newTerminalWindowUsesEmbedTerm = await page.evaluate(() => [...document.querySelectorAll(".window")].some((w) => w.querySelector(".window-title")?.textContent === "Terminal" && w.querySelector("iframe")?.src.includes("embed=term")));
   await page.evaluate(() => { window.webxfce.windows().filter((w) => w.title !== "Thebird").forEach((w) => window.webxfce.close(w.id)); window.webxfce.launch("browser"); });
   await sleep(1200);
   await until(async () => { await page.evaluate(() => { const input = [...document.querySelectorAll(".browser-address")].at(-1); input.value = "example.org"; input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }); return page.evaluate(() => [...document.querySelectorAll(".browser-address")].at(-1)?.value === "https://example.org"); }, 10000, 400);
