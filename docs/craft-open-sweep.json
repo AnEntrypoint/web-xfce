@@ -1,12 +1,4 @@
 {
- "cadcraft": {
-  "hostBridge": true,
-  "pickerPatched": true,
-  "command": "ui.open",
-  "openUsesDesktopChooser": true,
-  "chooserShowsWorkspace": true,
-  "seconds": 5
- },
  "deckcraft": {
   "hostBridge": true,
   "pickerPatched": true,
@@ -14,14 +6,18 @@
   "error": "use file.openBytes in the browser",
   "openUsesDesktopChooser": false,
   "chooserShowsWorkspace": false,
-  "seconds": 11
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 21
  },
  "designcraft": {
   "hostBridge": false,
   "pickerPatched": true,
   "command": null,
   "reason": "no command API",
-  "seconds": 90
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 99
  },
  "effectcraft": {
   "hostBridge": false,
@@ -30,7 +26,9 @@
   "error": "undefined",
   "openUsesDesktopChooser": false,
   "chooserShowsWorkspace": false,
-  "seconds": 101
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 110
  },
  "figcraft": {
   "hostBridge": true,
@@ -39,7 +37,9 @@
   "error": "invalid parameters for `file.open`: `path` must be a string",
   "openUsesDesktopChooser": false,
   "chooserShowsWorkspace": false,
-  "seconds": 11
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 20
  },
  "filmcraft": {
   "hostBridge": true,
@@ -48,36 +48,36 @@
   "error": "invalid parameters for `file.open`: need `path`",
   "openUsesDesktopChooser": false,
   "chooserShowsWorkspace": false,
-  "seconds": 13
- },
- "gridcraft": {
-  "hostBridge": true,
-  "pickerPatched": true,
-  "command": "file.open",
-  "openUsesDesktopChooser": true,
-  "chooserShowsWorkspace": true,
-  "seconds": 2
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 21
  },
  "lightcraft": {
   "hostBridge": true,
   "pickerPatched": true,
   "command": null,
   "reason": "no command API",
-  "seconds": 2
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 11
  },
  "pdfcraft": {
   "hostBridge": true,
   "pickerPatched": true,
   "command": null,
   "error": "page.evaluate: Error: pdfcraft did not answer ui.commands within 30 s (a hidden tab answers when it is shown again)\n    ",
-  "seconds": 33
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 42
  },
  "photocraft": {
   "hostBridge": false,
   "pickerPatched": true,
   "command": null,
   "reason": "no command API",
-  "seconds": 91
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 99
  },
  "soundcraft": {
   "hostBridge": false,
@@ -86,22 +86,8 @@
   "error": "bad parameters for `session.open`: `path` required",
   "openUsesDesktopChooser": false,
   "chooserShowsWorkspace": false,
-  "seconds": 102
- },
- "vectorcraft": {
-  "hostBridge": false,
-  "pickerPatched": true,
-  "command": "file.open",
-  "openUsesDesktopChooser": true,
-  "chooserShowsWorkspace": true,
-  "seconds": 94
- },
- "wordcraft": {
-  "hostBridge": true,
-  "pickerPatched": true,
-  "command": "file.open",
-  "openUsesDesktopChooser": true,
-  "chooserShowsWorkspace": true,
-  "seconds": 5
+  "ctrlOUsesDesktopChooser": false,
+  "ok": false,
+  "seconds": 111
  }
 }
