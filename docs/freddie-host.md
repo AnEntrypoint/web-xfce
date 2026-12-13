@@ -8,6 +8,8 @@ web/js/freddie.mjs and the `freddie` app (kind `freddie`) frame a Freddie host f
 
 Witnessed on the local desktop (`node server/main.mjs`) with `freddie web --port 3081` running: the window's frame loads the Freddie UI ("New Session", "Workspaces", "Choose workspace") with no page errors; with the host address pointing at a dead port the window shows "Freddie is not running" and the command.
 
+A real turn also ran: `freddie --profile headless "Create a file named hello.txt ... containing exactly the word FREDDIE, then reply with the single word done."` with `DEEPSEEK_BASE_URL=https://openrouter.ai/api/v1`, `DEEPSEEK_MODEL=meta/muse-ember-1.1:free` and the key in `DEEPSEEK_API_KEY` (the agent-gm route reads those three names; no repo change). It printed `done` and the file held `FREDDIE`. Other OpenAI-compatible endpoints take the same three variables.
+
 Running Freddie from a checkout needs Node 24, not 22: its source uses `using` declarations. `pnpm install` also fetches `github:AnEntrypoint/libsql-plugkit-client` (only `session-query-sqlite` uses it, and it is imported lazily on the first full-text search). Without access to that repo, link the package's workspace dependencies by hand (`packages/session-query/session-query-sqlite/node_modules/@freddie/*` pointing at the sibling workspaces) and install with `--filter '!@freddie/freddie-session-query-sqlite'`; the host then boots and serves everything except full-text search.
 
 ## Stage 2: what an in-page host needs (found by reading, not yet run)
