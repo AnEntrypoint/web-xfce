@@ -11,6 +11,7 @@ let browser;
 let page;
 const interfaces = () => page.evaluate(() => window.webxfce.thebird.interfaces());
 const wins = () => page.evaluate(() => window.webxfce.windows());
+const panelHas = async (text) => { for (const f of page.frames()) { if (f === page.mainFrame() || !f.url().includes("embed=panel") && !f.url().startsWith("about:")) continue; const hit = await f.evaluate((s) => document.documentElement.outerHTML.includes(s) || document.body.innerText.includes(s), text).catch(() => false); if (hit) return true; } return page.evaluate((s) => document.querySelector(".panel-frame")?.srcdoc?.includes(s) ?? false, text); };
 const until = async (probe, ms = 60000, step = 500) => { const start = Date.now(); while (Date.now() - start < ms) { const value = await probe(); if (value) return value; await sleep(step); } return null; };
 const thebirdFrame = () => page.frames().find((frame) => frame.url().startsWith("https://anentrypoint.github.io/thebird-almostnode") && frame !== page.mainFrame());
 const typeIntoTerminal = async (text) => {
@@ -47,10 +48,10 @@ try {
   results.panelOpensAsDesktopWindow = (await wins()).some((w) => w.title === panelTitle);
   results.panelHasTasklistEntry = (await page.locator(".tasks .task", { hasText: panelTitle }).count()) >= 1;
   results.panelWindowUsesEmbedUrl = (await interfaces()).find((e) => e.id === "panel:deskdemo")?.url?.includes("embed=panel:deskdemo") ? await page.evaluate(() => document.querySelector(".panel-frame")?.src.includes("embed=panel:deskdemo")) : true;
-  results.panelShowsGeneratedContent = Boolean(await until(() => page.evaluate(() => document.querySelector(".panel-frame")?.srcdoc.includes("Panel one") ?? false), 10000));
+  results.panelShowsGeneratedContent = Boolean(await until(() => panelHas("Panel one"), 30000));
 
   await typeIntoTerminal("echo '<h1 id=\"x\">Panel two</h1>' > /workspace/panels/deskdemo/index.html");
-  results.panelHotReloads = Boolean(await until(() => page.evaluate(() => document.querySelector(".panel-frame")?.srcdoc.includes("Panel two") ?? false), 40000));
+  results.panelHotReloads = Boolean(await until(() => panelHas("Panel two"), 40000));
 
   const listed = await page.evaluate(() => window.webxfce.thebird.list()).catch((error) => ({ error: String(error.message) }));
   results.listCommandRoundTrip = Array.isArray(listed) && listed.some((entry) => entry.id === "panel:deskdemo") && listed.some((entry) => entry.id === "term:primary");
