@@ -13,6 +13,7 @@ import { installScreensaver } from "./screensaver.mjs";
 import { CraftLoader } from "./craft-loader.mjs";
 import { createBackend } from "./backend.mjs";
 import { Vfs } from "./vfs.mjs";
+import { WorkspaceFs } from "./workspace-fs.mjs";
 import { installBackendBridge } from "./backend-bridge.mjs";
 import { ThebirdHost } from "./thebird-host.mjs";
 import { installSession } from "./session.mjs";
@@ -50,6 +51,8 @@ craft.addEventListener("change", (event) => {
 });
 const thebird = new ThebirdHost({ backend, manager, launcher, shell, craft });
 launcher.thebird = thebird;
+const workspace = new WorkspaceFs({ thebird });
+launcher.vfs.setMount(workspace);
 const desktop = new Desktop({
   root: document.getElementById("desktop"),
   iconsElement: document.getElementById("icons"),
@@ -61,7 +64,7 @@ const desktop = new Desktop({
 });
 launcher.desktopMenu = () => desktop.menuAt(220, 160);
 launcher.shell = shell;
-installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird, migrations, handlerFor });
+installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird, migrations, handlerFor, workspace });
 installBackendBridge({ backend });
 installKeyboard({ settings, manager, shell });
 installAppearance({ settings, manager });

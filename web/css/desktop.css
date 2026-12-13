@@ -251,3 +251,20 @@ html:not(.full-width-title) .window-title { flex: 0 1 auto; margin: 0 auto; }
 .editor-toolbar, .editor-save-bar { display: flex; gap: 6px; padding: 3px 6px; background: #ececec; border-bottom: 1px solid #c8c8c8; align-items: center; font-size: 12px; }
 .editor-save-bar[hidden] { display: none; }
 .editor-save-path { flex: 1; }
+.chooser-overlay { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.35); display: flex; align-items: center; justify-content: center; z-index: 3000000; }
+.chooser { width: 640px; max-width: 92vw; height: 440px; max-height: 86vh; display: flex; flex-direction: column; background: #f6f6f6; color: #222; border: 1px solid #888; border-radius: 6px; box-shadow: 0 10px 30px rgba(0,0,0,0.4); font-size: 13px; }
+.chooser-title { margin: 0; padding: 8px 12px; font-size: 13px; border-bottom: 1px solid #ccc; }
+.chooser-body { flex: 1; display: flex; min-height: 0; }
+.chooser-places { width: 130px; display: flex; flex-direction: column; border-right: 1px solid #ccc; padding: 4px; gap: 2px; }
+.chooser-place, .chooser-item { text-align: left; border: 0; background: transparent; padding: 4px 6px; border-radius: 3px; cursor: pointer; font: inherit; }
+.chooser-place:hover, .chooser-item:hover { background: #e2e8f0; }
+.chooser-item.selected { background: #3b82f6; color: #fff; }
+.chooser-main { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.chooser-path { padding: 4px 8px; border-bottom: 1px solid #ddd; color: #555; }
+.chooser-list { flex: 1; overflow: auto; display: flex; flex-direction: column; padding: 4px; }
+.chooser-footer { display: flex; gap: 6px; padding: 8px; border-top: 1px solid #ccc; align-items: center; }
+.chooser-name { flex: 1; }
+.chooser-filter { flex: 1; }
+.craft-stage { position: relative; }
+.craft-drop-overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(59,130,246,0.18); border: 2px dashed #3b82f6; color: #1e3a8a; font-weight: 600; z-index: 5; }
+body.desktop-file-drag .craft-drop-overlay { display: flex; }

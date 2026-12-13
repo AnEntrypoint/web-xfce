@@ -29,7 +29,7 @@ export class ThebirdHost extends EventTarget {
 
   onMessage(event) {
     const message = event.data;
-    if (!message || message[SIGN] !== 1 || !this.trusted(event) || this.fromBackendFrame(event)) return;
+    if (!message || message[SIGN] !== 1 || !this.trusted(event)) return;
     if (message.type === "reply") {
       const waiting = this.replies.get(message.replyTo);
       if (waiting) {
@@ -38,6 +38,7 @@ export class ThebirdHost extends EventTarget {
       }
       return;
     }
+    if (this.fromBackendFrame(event)) return;
     if (message.type === "notify" && message.notification) {
       const { title, body } = message.notification;
       this.shell.notify(body ? title + ": " + body : title, null, 4000, "thebird-almostnode");
@@ -149,6 +150,11 @@ export class ThebirdHost extends EventTarget {
       });
       target.postMessage({ [SIGN]: 1, replyTo, op, ...extra }, "*");
     });
+  }
+
+  fs(request) {
+    const target = this.anySource() ?? this.craft?.frame?.contentWindow ?? null;
+    return this.send(target, "fs", { request }, 15000);
   }
 
   async list() {

@@ -36,7 +36,7 @@ const uiNodes = (node) => {
   return [entry];
 };
 
-export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null, thebird = null, migrations = [], handlerFor = () => null }) => {
+export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null, thebird = null, migrations = [], handlerFor = () => null, workspace = null }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
     id: win.id,
@@ -115,6 +115,10 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       return true;
     },
     openFile: (name, content = "") => {
+      if (!content && String(name).startsWith("/") && launcher.vfs.exists(name)) {
+        const opened = launcher.openPath(name);
+        return opened ? opened.id ?? "filemanager" : null;
+      }
       const app = launcher.openFile(name, content);
       return app ? app.id : null;
     },
@@ -147,6 +151,19 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
     craftAttach: (loader) => { craft?.attach(loader); return true; },
     showDesktop: () => { manager.showDesktop(); return true; },
     fullscreen: (id) => { const win = manager.windows.find((w) => w.id === id); win?.toggleFullscreen(); return Boolean(win); },
+    fs: {
+      scan: async () => [...(await workspace.scan()).keys()],
+      list: (path) => launcher.vfs.list(path),
+      exists: (path) => launcher.vfs.exists(path),
+      size: (path) => launcher.vfs.size(path),
+      readText: (path) => launcher.vfs.readText(path),
+      writeText: (path, text) => launcher.vfs.write(path, text).then(() => true),
+      openPath: (path) => Boolean(launcher.openPath(path)),
+    },
+    craftDocument: (id) => {
+      const files = manager.windows.find((win) => win.id === id)?.craftFiles;
+      return files ? { path: files.state.path, ready: files.state.ready, hostBridge: files.state.hostBridge, saves: files.state.saves, opened: files.state.opened, dirty: files.state.dirty } : null;
+    },
     migrations: () => migrations,
     brightness: (percent) => (percent === undefined ? shell.brightness ?? 100 : shell.setBrightness(percent)),
     screenReader: () => Boolean(document.getElementById("screen-reader")),

@@ -4,6 +4,8 @@ import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
 import { HOME, TRASH, joinPath, parentOf, baseName } from "./vfs.mjs";
 import { openSettingsManager } from "./settings-app.mjs";
+import { attachCraftFiles, installFileDrag } from "./craft-files.mjs";
+import { WORKSPACE } from "./workspace-fs.mjs";
 import { ICON_GLYPH, launcherEntries, showsInXfce } from "./launchers.mjs";
 
 export class Launcher {
@@ -18,7 +20,8 @@ export class Launcher {
   openFile(name, content = "", path = null) {
     const app = appForFile(name, this.apps);
     if (!app) return null;
-    this.open(app.id, { file: name, content, path });
+    if (app.kind === "craft") this.open(app.id, { path: path ?? WORKSPACE + "/" + name, bytes: path ? null : new TextEncoder().encode(content) });
+    else this.open(app.id, { file: name, content, path });
     return app;
   }
 
@@ -266,11 +269,7 @@ export class Launcher {
     };
     const openEntry = (entry) => {
       if (entry.type === "dir") return go(entry.path);
-      const content = vfs.read(entry.path) ?? "";
-      if (!this.openFile(entry.name, content, entry.path)) {
-        const editor = this.apps.find((candidate) => candidate.kind === "editor");
-        if (editor) this.openEditor(editor, { file: entry.name, content, path: entry.path });
-      }
+      return this.openPath(entry.path);
     };
     const create = (kind) => {
       const input = el("input", { class: "fm-new", type: "text", "aria-label": kind === "dir" ? "New folder name" : "New file name", value: kind === "dir" ? vfs.uniqueName(cwd, "New Folder") : vfs.uniqueName(cwd, "New File.json") });
@@ -414,19 +413,22 @@ export class Launcher {
       el("button", { class: "fm-empty-trash", title: "Empty Trash", text: "Empty Trash", on: { click: () => { vfs.emptyTrash(); go(cwd); } } }),
       pathBar,
     );
-    const places = [["Home", HOME], ["Documents", HOME + "/Documents"], ["Music", HOME + "/Music"], ["Pictures", HOME + "/Pictures"], ["Videos", HOME + "/Videos"], ["Downloads", HOME + "/Downloads"], ["Trash", TRASH], ["File System", "/"]];
+    const places = [["Home", HOME], ["Workspace", WORKSPACE], ["Documents", HOME + "/Documents"], ["Music", HOME + "/Music"], ["Pictures", HOME + "/Pictures"], ["Videos", HOME + "/Videos"], ["Downloads", HOME + "/Downloads"], ["Trash", TRASH], ["File System", "/"]];
     sidebar.append(...places.map(([label, target]) => el("button", { class: "fm-place", "data-path": target, text: label, on: { click: () => go(target) } })));
     const paint = () => {
       pathBar.textContent = cwd;
       const entries = vfs.list(cwd);
       list.replaceChildren(
-        ...entries.map((entry) =>
-          el("button", {
+        ...entries.map((entry) => {
+          const node = el("button", {
             class: "fm-item" + (entry.type === "dir" ? " fm-dir" : "") + (entry.path === selected ? " selected" : ""),
             "data-name": entry.name,
+            "data-path": entry.path,
             on: { contextmenu: (event) => itemMenu(event, entry), click: () => { selected = entry.path; list.querySelectorAll(".fm-item").forEach((node) => node.classList.toggle("selected", node.dataset.name === entry.name)); }, dblclick: () => openEntry(entry) },
-          }, el("span", { class: "fm-glyph", text: entry.type === "dir" ? "📁" : "📄" }), el("span", { class: "fm-name", text: entry.name })),
-        ),
+          }, el("span", { class: "fm-glyph", text: entry.type === "dir" ? (entry.link ? "🔗" : "📁") : "📄" }), el("span", { class: "fm-name", text: entry.name }));
+          if (entry.type === "file") installFileDrag(node, entry.path);
+          return node;
+        }),
       );
       status.textContent = entries.length + " items";
       toolbar.querySelector(".fm-restore").hidden = !inTrash();
@@ -447,10 +449,35 @@ export class Launcher {
     });
     applyView();
     paint();
+    const live = () => {
+      if (!list.isConnected) {
+        vfs.removeEventListener("change", live);
+        return;
+      }
+      if (list.querySelector(".fm-rename-input, .fm-new")) return;
+      paint();
+    };
+    vfs.addEventListener("change", live);
   }
 
-  openCraft(app, { file } = {}) {
-    const query = "?control" + (file ? "&file=" + encodeURIComponent(file) : "");
+  openPath(path) {
+    const vfs = this.vfs;
+    if (vfs.isDir(path)) return this.open("filemanager", { path });
+    const name = baseName(path);
+    const app = appForFile(name, this.apps);
+    if (app && app.kind !== "editor") {
+      this.open(app.id, { path });
+      return app;
+    }
+    const editor = app ?? this.apps.find((candidate) => candidate.kind === "editor");
+    if (!editor) return null;
+    vfs.readText(path).then((content) => this.openEditor(editor, { file: name, content, path }), (error) => this.announce(error.message));
+    return editor;
+  }
+
+  openCraft(app, { path = null, bytes = null } = {}) {
+    const query = "?control&host=parent";
+    let files = null;
     const stage = el("div", { class: "craft-stage" });
     const footer = el("div", { class: "craft-status" });
     let frame = null;
@@ -483,13 +510,14 @@ export class Launcher {
       if (url && !frame) {
         frame = el("iframe", { class: "web-frame craft-frame", src: url + query, title: app.name, allow: "clipboard-read; clipboard-write; fullscreen" });
         stage.replaceChildren(frame);
+        files?.adopt(frame);
       } else if (url && frame && frame.dataset.url !== url) {
         frame.src = url + query;
       }
       if (frame) frame.dataset.url = url;
       if (!frame) stage.replaceChildren(card(status));
     };
-    this.manager.open({
+    const craftWindow = this.manager.open({
       appId: app.id,
       title: app.name,
       icon: app.icon,
@@ -497,6 +525,24 @@ export class Launcher {
       height: app.height,
       render: (body) => body.append(stage, footer),
     });
+    files = attachCraftFiles({
+      app,
+      win: craftWindow,
+      stage,
+      vfs: this.vfs,
+      notify: (text) => this.announce(text),
+      handoff: (name, data) => {
+        const other = appForFile(name, this.apps);
+        if (other) this.open(other.id, { path: WORKSPACE + "/" + name, bytes: data });
+      },
+    });
+    craftWindow.craftFiles = files;
+    const previousClose = craftWindow.onClose;
+    craftWindow.onClose = (closing, options) => {
+      files.close();
+      previousClose?.(closing, options);
+    };
+    if (path) files.open(path, bytes);
     paint();
     if (this.craft) {
       const listener = (event) => {
