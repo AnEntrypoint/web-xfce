@@ -50,6 +50,11 @@ export class Launcher {
           el("button", {
             class: "finder-item finder-entry",
             "data-entry": entry.id,
+            "data-version": entry.Version ?? "",
+            "data-source": entry["X-XFCE-Source"] ?? "",
+            "data-mime": entry["X-XFCE-MimeType"] ?? "",
+            "data-appstream-ignore": String(entry["X-AppStream-Ignore"] ?? "false").toLowerCase(),
+            title: [entry.Comment, entry.Version ? "Desktop entry version " + entry.Version : "", entry["X-XFCE-Source"] ? "From " + entry["X-XFCE-Source"] : ""].filter(Boolean).join("\n"),
             on: { click: () => { this.shell?.launchEntry(entry); finder.close(); } },
           }, el("span", { class: "finder-glyph", text: ICON_GLYPH[entry.Icon] ?? "□" }), el("span", { class: "finder-name", text: entry.Name }), el("span", { class: "finder-cats", text: String(entry.Categories ?? "").replace(/;$/, "").split(";").join(", ") })),
         ),

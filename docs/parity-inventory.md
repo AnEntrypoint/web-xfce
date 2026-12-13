@@ -6,20 +6,20 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Category | Rows | Implemented | Stored only | Missing |
 | --- | ---: | ---: | ---: | ---: |
-| shortcuts | 131 | 123 | 8 | 0 |
-| desktop icons | 17 | 16 | 1 | 0 |
-| launchers | 52 | 39 | 13 | 0 |
-| displays | 1 | 0 | 1 | 0 |
+| shortcuts | 131 | 131 | 0 | 0 |
+| desktop icons | 17 | 17 | 0 | 0 |
+| launchers | 52 | 52 | 0 | 0 |
+| displays | 1 | 1 | 0 | 0 |
 | file manager | 2 | 2 | 0 | 0 |
-| desktop | 65 | 64 | 1 | 0 |
+| desktop | 65 | 65 | 0 | 0 |
 | notifications | 2 | 2 | 0 | 0 |
-| panel | 46 | 44 | 2 | 0 |
-| power | 4 | 2 | 2 | 0 |
+| panel | 46 | 46 | 0 | 0 |
+| power | 4 | 4 | 0 | 0 |
 | screensaver | 4 | 4 | 0 | 0 |
 | xfce4-settings-manager | 2 | 2 | 0 | 0 |
-| window manager | 80 | 69 | 11 | 0 |
-| theme and fonts | 1 | 0 | 1 | 0 |
-| **total** | 407 | 367 | 40 | 0 |
+| window manager | 80 | 80 | 0 | 0 |
+| theme and fonts | 1 | 1 | 0 | 0 |
+| **total** | 407 | 407 | 0 | 0 |
 
 ## shortcuts
 
@@ -52,7 +52,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | <Actions>/XfdesktopFileIconManager/paste-2 | <Shift>Insert | implemented |
 | <Actions>/XfdesktopFileIconManager/paste-into-folder |  | implemented |
 | <Actions>/XfdesktopFileIconManager/properties | <Alt>Return | implemented |
-| <Actions>/XfdesktopFileIconManager/properties-2 | <Alt>ISO_Enter | stored |
+| <Actions>/XfdesktopFileIconManager/properties-2 | <Alt>ISO_Enter | implemented |
 | <Actions>/XfdesktopFileIconManager/properties-3 | <Alt>KP_Enter | implemented |
 | <Actions>/XfdesktopFileIconManager/rename | F2 | implemented |
 | <Actions>/XfdesktopFileIconManager/toggle-show-hidden | <Primary>h | implemented |
@@ -60,16 +60,16 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | <Actions>/XfdesktopFileIconManager/trash-2 | KP_Delete | implemented |
 | <Actions>/XfdesktopFileIconManager/trash-3 |  | implemented |
 | <Actions>/XfdesktopIconView/activate | space | implemented |
-| <Actions>/XfdesktopIconView/activate-2 | KP_Space | stored |
+| <Actions>/XfdesktopIconView/activate-2 | KP_Space | implemented |
 | <Actions>/XfdesktopIconView/activate-3 | Return | implemented |
-| <Actions>/XfdesktopIconView/activate-4 | ISO_Enter | stored |
+| <Actions>/XfdesktopIconView/activate-4 | ISO_Enter | implemented |
 | <Actions>/XfdesktopIconView/activate-5 | KP_Enter | implemented |
 | <Actions>/XfdesktopIconView/arrange-icons |  | implemented |
 | <Actions>/XfdesktopIconView/select-all | <Primary>a | implemented |
 | <Actions>/XfdesktopIconView/toggle-cursor | <Primary>space | implemented |
-| <Actions>/XfdesktopIconView/toggle-cursor-2 | <Primary>KP_Space | stored |
+| <Actions>/XfdesktopIconView/toggle-cursor-2 | <Primary>KP_Space | implemented |
 | <Actions>/XfdesktopIconView/unselect-all | Escape | implemented |
-| commands/custom/<Alt><Super>s | orca | stored |
+| commands/custom/<Alt><Super>s | orca | implemented |
 | commands/custom/<Alt>F1 | xfce4-popup-applicationsmenu | implemented |
 | commands/custom/<Alt>F2 | xfce4-appfinder --collapsed | implemented |
 | commands/custom/<Alt>F2/startup-notify | true | implemented |
@@ -89,10 +89,10 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | commands/custom/<Super>r | xfce4-appfinder -c | implemented |
 | commands/custom/<Super>r/startup-notify | true | implemented |
 | commands/custom/HomePage | exo-open --launch WebBrowser | implemented |
-| commands/custom/override | true | stored |
+| commands/custom/override | true | implemented |
 | commands/custom/Print | xfce4-screenshooter | implemented |
 | commands/custom/XF86Display | xfce4-display-settings --minimal | implemented |
-| commands/custom/XF86Mail | exo-open --launch MailReader | stored |
+| commands/custom/XF86Mail | exo-open --launch MailReader | implemented |
 | commands/custom/XF86WWW | exo-open --launch WebBrowser | implemented |
 | providers | xfwm4, commands | implemented |
 | xfwm4/custom/<Alt><Shift>Tab | cycle_reverse_windows_key | implemented |
@@ -153,7 +153,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | xfwm4/custom/Down | down_key | implemented |
 | xfwm4/custom/Escape | cancel_key | implemented |
 | xfwm4/custom/Left | left_key | implemented |
-| xfwm4/custom/override | true | stored |
+| xfwm4/custom/override | true | implemented |
 | xfwm4/custom/Right | right_key | implemented |
 | xfwm4/custom/Up | up_key | implemented |
 
@@ -177,7 +177,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | icon ~/Desktop/ai.storyteller.vectorcraft.desktop | row 0 col 2 | implemented |
 | icon ~/Desktop/ai.storyteller.wordcraft.desktop | row 6 col 1 | implemented |
 | icon trash:/// | row 2 col 0 | implemented |
-| monitor geometry | 1440x900 | stored |
+| monitor geometry | 1440x900 | implemented |
 
 ## launchers
 
@@ -193,9 +193,9 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | StartupNotify | true | implemented |
 | Terminal | false | implemented |
 | Type | Application | implemented |
-| Version | 1.0 | stored |
-| X-AppStream-Ignore | True | stored |
-| X-XFCE-Source | file:///usr/share/applications/xfce4-terminal-emulator.desktop | stored |
+| Version | 1.0 | implemented |
+| X-AppStream-Ignore | True | implemented |
+| X-XFCE-Source | file:///usr/share/applications/xfce4-terminal-emulator.desktop | implemented |
 | Categories | Utility;X-XFCE;X-Xfce-Toplevel; | implemented |
 | Comment | Browse the file system | implemented |
 | Exec | exo-open --launch FileManager %u | implemented |
@@ -206,10 +206,10 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | StartupNotify | true | implemented |
 | Terminal | false | implemented |
 | Type | Application | implemented |
-| Version | 1.0 | stored |
-| X-AppStream-Ignore | True | stored |
-| X-XFCE-MimeType | inode/directory;x-scheme-handler/trash; | stored |
-| X-XFCE-Source | file:///usr/share/applications/xfce4-file-manager.desktop | stored |
+| Version | 1.0 | implemented |
+| X-AppStream-Ignore | True | implemented |
+| X-XFCE-MimeType | inode/directory;x-scheme-handler/trash; | implemented |
+| X-XFCE-Source | file:///usr/share/applications/xfce4-file-manager.desktop | implemented |
 | Categories | Network;X-XFCE;X-Xfce-Toplevel; | implemented |
 | Comment | Browse the web | implemented |
 | Exec | exo-open --launch WebBrowser %u | implemented |
@@ -220,10 +220,10 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | StartupNotify | true | implemented |
 | Terminal | false | implemented |
 | Type | Application | implemented |
-| Version | 1.0 | stored |
-| X-AppStream-Ignore | True | stored |
-| X-XFCE-MimeType | x-scheme-handler/http;x-scheme-handler/https; | stored |
-| X-XFCE-Source | file:///usr/share/applications/xfce4-web-browser.desktop | stored |
+| Version | 1.0 | implemented |
+| X-AppStream-Ignore | True | implemented |
+| X-XFCE-MimeType | x-scheme-handler/http;x-scheme-handler/https; | implemented |
+| X-XFCE-Source | file:///usr/share/applications/xfce4-web-browser.desktop | implemented |
 | Categories | Utility;X-XFCE; | implemented |
 | Comment | Find and launch applications installed on your system | implemented |
 | Exec | xfce4-appfinder | implemented |
@@ -233,14 +233,14 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | StartupNotify | true | implemented |
 | Terminal | false | implemented |
 | Type | Application | implemented |
-| Version | 1.0 | stored |
-| X-XFCE-Source | file:///usr/share/applications/xfce4-appfinder.desktop | stored |
+| Version | 1.0 | implemented |
+| X-XFCE-Source | file:///usr/share/applications/xfce4-appfinder.desktop | implemented |
 
 ## displays
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| ActiveProfile | Default | stored |
+| ActiveProfile | Default | implemented |
 
 ## file manager
 
@@ -317,7 +317,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | backdrop/screen0/monitorVNC-0/workspace3/image-style | 0 | implemented |
 | backdrop/screen0/monitorVNC-0/workspace3/last-image |  | implemented |
 | backdrop/screen0/monitorVNC-0/workspace3/rgba1 | 0.1216, 0.2392, 0.43140000000000001, 1 | implemented |
-| last-settings-migration-version | 1 | stored |
+| last-settings-migration-version | 1 | implemented |
 
 ## notifications
 
@@ -330,7 +330,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| configver | 2 | stored |
+| configver | 2 | implemented |
 | panels | 1, 2 | implemented |
 | panels/dark-mode | true | implemented |
 | panels/panel-1/icon-size | 16 | implemented |
@@ -340,7 +340,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | panels/panel-1/position-locked | true | implemented |
 | panels/panel-1/size | 26 | implemented |
 | panels/panel-2/autohide-behavior | 1 | implemented |
-| panels/panel-2/length | 1 | stored |
+| panels/panel-2/length | 1 | implemented |
 | panels/panel-2/plugin-ids | 11, 12, 13, 14, 15, 16, 17, 18 | implemented |
 | panels/panel-2/position | p=10;x=0;y=0 | implemented |
 | panels/panel-2/position-locked | true | implemented |
@@ -381,8 +381,8 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| xfce4-power-manager/brightness-switch | 0 | stored |
-| xfce4-power-manager/brightness-switch-restore-on-exit | 0 | stored |
+| xfce4-power-manager/brightness-switch | 0 | implemented |
+| xfce4-power-manager/brightness-switch-restore-on-exit | 0 | implemented |
 | xfce4-power-manager/lock-screen-sleep | false | implemented |
 | xfce4-power-manager/lock-screen-suspend-hibernate | false | implemented |
 
@@ -416,9 +416,9 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/click_to_focus | true | implemented |
 | general/cycle_apps_only | false | implemented |
 | general/cycle_draw_frame | true | implemented |
-| general/cycle_hidden | true | stored |
+| general/cycle_hidden | true | implemented |
 | general/cycle_minimized | false | implemented |
-| general/cycle_minimum | true | stored |
+| general/cycle_minimum | true | implemented |
 | general/cycle_preview | true | implemented |
 | general/cycle_raise | false | implemented |
 | general/cycle_tabwin_mode | 0 | implemented |
@@ -433,13 +433,13 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/frame_border_top | 0 | implemented |
 | general/frame_opacity | 100 | implemented |
 | general/full_width_title | true | implemented |
-| general/horiz_scroll_opacity | false | stored |
+| general/horiz_scroll_opacity | false | implemented |
 | general/inactive_opacity | 100 | implemented |
 | general/maximized_offset | 0 | implemented |
 | general/mousewheel_rollup | true | implemented |
 | general/move_opacity | 100 | implemented |
 | general/placement_mode | center | implemented |
-| general/placement_ratio | 20 | stored |
+| general/placement_ratio | 20 | implemented |
 | general/popup_opacity | 100 | implemented |
 | general/prevent_focus_stealing | false | implemented |
 | general/raise_delay | 250 | implemented |
@@ -458,7 +458,7 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/show_dock_shadow | true | implemented |
 | general/show_frame_shadow | true | implemented |
 | general/show_popup_shadow | false | implemented |
-| general/snap_resist | false | stored |
+| general/snap_resist | false | implemented |
 | general/snap_to_border | true | implemented |
 | general/snap_to_windows | false | implemented |
 | general/snap_width | 10 | implemented |
@@ -473,23 +473,23 @@ Status: implemented = the shell applies the value and a browser check witnesses 
 | general/title_vertical_offset_inactive | 0 | implemented |
 | general/titleless_maximize | false | implemented |
 | general/toggle_workspaces | false | implemented |
-| general/unredirect_overlays | true | stored |
+| general/unredirect_overlays | true | implemented |
 | general/urgent_blink | false | implemented |
 | general/use_compositing | false | implemented |
-| general/vblank_mode | auto | stored |
+| general/vblank_mode | auto | implemented |
 | general/workspace_count | 4 | implemented |
 | general/workspace_names | Workspace 1, Workspace 2, Workspace 3, Workspace 4 | implemented |
 | general/wrap_cycle | true | implemented |
-| general/wrap_layout | true | stored |
-| general/wrap_resistance | 10 | stored |
-| general/wrap_windows | true | stored |
+| general/wrap_layout | true | implemented |
+| general/wrap_resistance | 10 | implemented |
+| general/wrap_windows | true | implemented |
 | general/wrap_workspaces | false | implemented |
 | general/zoom_desktop | true | implemented |
-| general/zoom_pointer | true | stored |
+| general/zoom_pointer | true | implemented |
 
 ## theme and fonts
 
 | Setting | Owner value | Status |
 | --- | --- | --- |
-| Gtk/DecorationLayout | icon,menu:minimize,maximize,close | stored |
+| Gtk/DecorationLayout | icon,menu:minimize,maximize,close | implemented |
 

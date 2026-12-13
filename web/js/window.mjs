@@ -73,6 +73,12 @@ export class AppWindow {
       if (event.deltaY < 0 && !this.shaded) this.shade();
       else if (event.deltaY > 0 && this.shaded) this.shade();
     });
+    this.head.addEventListener("wheel", (event) => {
+      if (!manager.horizScrollOpacity || !event.deltaX) return;
+      const next = Math.min(1, Math.max(0.2, (this.opacity ?? 1) + (event.deltaX < 0 ? 0.1 : -0.1)));
+      this.opacity = Math.round(next * 10) / 10;
+      this.el.style.opacity = String(this.opacity);
+    });
     this.grip.addEventListener("pointerdown", (event) => this.startResize(event));
     this.applyRect();
     options.render?.(this.body, this);
@@ -274,13 +280,58 @@ export class AppWindow {
       this.manager.surface.append(outline);
       Object.assign(outline.style, { left: this.rect.x + "px", top: this.rect.y + "px", width: this.rect.width + "px", height: this.rect.height + "px" });
     }
+    let pending = null;
+    let frame = null;
+    let pushed = 0;
+    let armed = true;
+    const place = (x, y) => {
+      this.moveTo(x, y);
+      if (this.manager.snapResist) this.snapToEdges();
+    };
+    const flush = () => {
+      if (frame !== null) cancelAnimationFrame(frame);
+      frame = null;
+      if (pending) place(...pending);
+      pending = null;
+    };
+    const wrapAtEdge = (moveEvent) => {
+      const manager = this.manager;
+      const count = manager.workspaceCount;
+      const atLeft = moveEvent.clientX <= 1;
+      const atRight = moveEvent.clientX >= window.innerWidth - 2;
+      if (!manager.wrapWindows || count < 2 || !(atLeft || atRight)) {
+        pushed = 0;
+        armed = true;
+        return;
+      }
+      if (!armed) return;
+      pushed += 1;
+      if (pushed < manager.wrapResistance) return;
+      pushed = 0;
+      armed = false;
+      const next = this.workspace + (atLeft ? -1 : 1);
+      if ((next < 0 || next >= count) && !manager.wrapLayout) return;
+      const target = (next + count) % count;
+      this.moveToWorkspace(target);
+      manager.switchWorkspace(target);
+      manager.focus(this);
+    };
     const move = (moveEvent) => {
       const x = moveEvent.clientX - offsetX;
       const y = moveEvent.clientY - offsetY;
+      wrapAtEdge(moveEvent);
       if (outline) Object.assign(outline.style, { left: x + "px", top: y + "px" });
-      else this.moveTo(x, y);
+      else if (this.manager.vblankMode === "off") place(x, y);
+      else {
+        pending = [x, y];
+        frame ??= requestAnimationFrame(() => {
+          frame = null;
+          flush();
+        });
+      }
     };
     const stop = (upEvent) => {
+      flush();
       this.el.classList.remove("moving");
       if (outline) {
         this.moveTo(parseFloat(outline.style.left), parseFloat(outline.style.top));

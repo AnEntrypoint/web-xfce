@@ -43,6 +43,18 @@ export const wmOptions = (settings) => {
     urgentBlink: flag("urgent_blink", "false"),
     repeatUrgentBlink: flag("repeat_urgent_blink", "false"),
     activateAction: wm("activate_action", "bring"),
+    snapResist: flag("snap_resist", "false"),
+    cycleHidden: flag("cycle_hidden", "false"),
+    cycleMinimum: flag("cycle_minimum", "true"),
+    horizScrollOpacity: flag("horiz_scroll_opacity", "false"),
+    placementRatio: Number(wm("placement_ratio", 20)),
+    unredirectOverlays: flag("unredirect_overlays", "true"),
+    vblankMode: wm("vblank_mode", "auto"),
+    wrapLayout: flag("wrap_layout", "true"),
+    workspaceRows: Number(wm("workspace_rows", 1)),
+    wrapResistance: Number(wm("wrap_resistance", 10)),
+    wrapWindows: flag("wrap_windows", "true"),
+    zoomPointer: flag("zoom_pointer", "true"),
   };
 };
 
@@ -101,7 +113,26 @@ export const installAppearance = ({ settings, manager, root = document.documentE
     event.preventDefault();
     zoom = Math.min(8, Math.max(1, zoom * (event.deltaY < 0 ? 1.1 : 1 / 1.1)));
     root.style.zoom = String(zoom);
+    paintZoomPointer();
   }, { capture: true, passive: false });
+  const pointer = document.createElement("div");
+  pointer.id = "zoom-pointer";
+  pointer.hidden = true;
+  document.body.append(pointer);
+  const paintZoomPointer = () => {
+    const shown = zoom > 1 && bool(wm("zoom_pointer", "true"));
+    pointer.hidden = !shown;
+    pointer.style.transform = "scale(" + zoom + ")";
+  };
+  window.addEventListener("pointermove", (event) => {
+    pointer.style.left = event.clientX / zoom + "px";
+    pointer.style.top = event.clientY / zoom + "px";
+  }, true);
+  const unredirect = () => {
+    const enabled = bool(wm("unredirect_overlays", "true"));
+    for (const win of manager.windows) win.el.classList.toggle("unredirected", enabled && Boolean(win.fullscreenActive));
+  };
+  manager.addEventListener("change", unredirect);
   settings.onChange(apply);
   manager.addEventListener("change", backdrop);
   apply();

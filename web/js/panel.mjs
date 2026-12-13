@@ -41,6 +41,14 @@ export class Panels {
     this.autohide = Number(this.value("panels/panel-2/autohide-behavior", 0)) === 1;
     this.dockSize = Number(this.value("panels/panel-2/size", 48));
     this.topSize = Number(this.value("panels/panel-1/size", 26));
+    for (const [node, id] of [[this.top, 1], [this.dock, 2]]) {
+      const length = Number(this.value("panels/panel-" + id + "/length", 100));
+      const adjust = bool(this.value("panels/panel-" + id + "/length-adjust", id === 2 ? "true" : "false"));
+      node.style.width = adjust ? "" : Math.max(48, Math.round(window.innerWidth * length / 100)) + "px";
+      node.style.minWidth = adjust ? Math.round(window.innerWidth * length / 100) + "px" : "";
+      node.dataset.length = String(length);
+      node.dataset.lengthAdjust = String(adjust);
+    }
     this.top.hidden = !ids.includes("1");
     this.dock.hidden = !ids.includes("2");
     this.top.dataset.locked = String(bool(this.value("panels/panel-1/position-locked", "false")));

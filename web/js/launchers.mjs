@@ -16,6 +16,8 @@ export const launcherEntries = (settings) => {
   return [...entries.values()];
 };
 
+export const handlerFor = (settings, mime) => launcherEntries(settings).find((entry) => String(entry["X-XFCE-MimeType"] ?? "").split(";").map((item) => item.trim()).includes(mime)) ?? null;
+
 export const showsInXfce = (entry) => {
   if (entry.Type !== undefined && entry.Type !== "Application") return false;
   const only = String(entry.OnlyShowIn ?? "").split(";").map((item) => item.trim()).filter(Boolean);

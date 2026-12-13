@@ -36,7 +36,7 @@ const uiNodes = (node) => {
   return [entry];
 };
 
-export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null, thebird = null }) => {
+export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null, thebird = null, migrations = [], handlerFor = () => null }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
   const describe = (win) => ({
     id: win.id,
@@ -144,6 +144,19 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
     openUrl: (spec) => launcher.openUrl(spec).id,
     craftSwitch: (id) => (craft ? craft.switch(id).then(() => true) : Promise.resolve(false)),
     craftAttach: (loader) => { craft?.attach(loader); return true; },
+    showDesktop: () => { manager.showDesktop(); return true; },
+    fullscreen: (id) => { const win = manager.windows.find((w) => w.id === id); win?.toggleFullscreen(); return Boolean(win); },
+    migrations: () => migrations,
+    brightness: (percent) => (percent === undefined ? shell.brightness ?? 100 : shell.setBrightness(percent)),
+    screenReader: () => Boolean(document.getElementById("screen-reader")),
+    mailLaunches: () => shell.mailLaunches ?? 0,
+    handlerFor: (mime) => handlerFor(settings, mime)?.Name ?? null,
+    openUri: (uri) => {
+      const scheme = /^([a-z]+):/i.exec(uri)?.[1];
+      const entry = handlerFor(settings, scheme ? "x-scheme-handler/" + scheme : "inode/directory");
+      if (!entry) return false;
+      return Boolean(scheme === "http" || scheme === "https" ? launcher.open("browser", { url: uri }) ?? true : shell.launchEntry(entry));
+    },
     craftCall: async (id, method, ...args) => {
       const allowed = ["commands", "execute", "docInspect", "uiInspect", "screenshot", "request"];
       if (!allowed.includes(method)) throw new Error("unknown craft method " + method);

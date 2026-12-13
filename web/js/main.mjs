@@ -16,6 +16,8 @@ import { Vfs } from "./vfs.mjs";
 import { installBackendBridge } from "./backend-bridge.mjs";
 import { ThebirdHost } from "./thebird-host.mjs";
 import { installSession } from "./session.mjs";
+import { runMigrations } from "./migrations.mjs";
+import { handlerFor } from "./launchers.mjs";
 
 const { apps, live, backend: backendConfig } = await loadConfig();
 const loopback = (hostname) => hostname === "127.0.0.1" || hostname === "localhost";
@@ -32,6 +34,8 @@ const launcher = new Launcher({ manager, apps, live, backend, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
 launcher.notify = (text) => shell.notify(text);
 shell.settings = settings;
+const migrations = runMigrations(settings);
+shell.restoreBrightness();
 launcher.vfs = new Vfs();
 launcher.settings = settings;
 new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft });
@@ -57,7 +61,7 @@ const desktop = new Desktop({
 });
 launcher.desktopMenu = () => desktop.menuAt(220, 160);
 launcher.shell = shell;
-installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird });
+installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird, migrations, handlerFor });
 installBackendBridge({ backend });
 installKeyboard({ settings, manager, shell });
 installAppearance({ settings, manager });

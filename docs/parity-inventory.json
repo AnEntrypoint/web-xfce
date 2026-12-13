@@ -250,7 +250,7 @@
       "setting": "<Actions>/XfdesktopFileIconManager/properties-2",
       "value": "<Alt>ISO_Enter",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopFileIconManager/properties-3",
@@ -322,7 +322,7 @@
       "setting": "<Actions>/XfdesktopIconView/activate-2",
       "value": "KP_Space",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/activate-3",
@@ -340,7 +340,7 @@
       "setting": "<Actions>/XfdesktopIconView/activate-4",
       "value": "ISO_Enter",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/activate-5",
@@ -385,7 +385,7 @@
       "setting": "<Actions>/XfdesktopIconView/toggle-cursor-2",
       "value": "<Primary>KP_Space",
       "type": "gtk-accel",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "desktop/accels.scm:<Actions>/XfdesktopIconView/unselect-all",
@@ -547,7 +547,7 @@
       "setting": "monitor geometry",
       "value": "1440x900",
       "type": "yaml",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-13/17968880961:Categories",
@@ -646,7 +646,7 @@
       "setting": "Version",
       "value": "1.0",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-13/17968880961:X-AppStream-Ignore",
@@ -655,7 +655,7 @@
       "setting": "X-AppStream-Ignore",
       "value": "True",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-13/17968880961:X-XFCE-Source",
@@ -664,7 +664,7 @@
       "setting": "X-XFCE-Source",
       "value": "file:///usr/share/applications/xfce4-terminal-emulator.desktop",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-14/17968880962:Categories",
@@ -763,7 +763,7 @@
       "setting": "Version",
       "value": "1.0",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-14/17968880962:X-AppStream-Ignore",
@@ -772,7 +772,7 @@
       "setting": "X-AppStream-Ignore",
       "value": "True",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-14/17968880962:X-XFCE-MimeType",
@@ -781,7 +781,7 @@
       "setting": "X-XFCE-MimeType",
       "value": "inode/directory;x-scheme-handler/trash;",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-14/17968880962:X-XFCE-Source",
@@ -790,7 +790,7 @@
       "setting": "X-XFCE-Source",
       "value": "file:///usr/share/applications/xfce4-file-manager.desktop",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-15/17968880963:Categories",
@@ -889,7 +889,7 @@
       "setting": "Version",
       "value": "1.0",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-15/17968880963:X-AppStream-Ignore",
@@ -898,7 +898,7 @@
       "setting": "X-AppStream-Ignore",
       "value": "True",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-15/17968880963:X-XFCE-MimeType",
@@ -907,7 +907,7 @@
       "setting": "X-XFCE-MimeType",
       "value": "x-scheme-handler/http;x-scheme-handler/https;",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-15/17968880963:X-XFCE-Source",
@@ -916,7 +916,7 @@
       "setting": "X-XFCE-Source",
       "value": "file:///usr/share/applications/xfce4-web-browser.desktop",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-16/17968880974:Categories",
@@ -1006,7 +1006,7 @@
       "setting": "Version",
       "value": "1.0",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "panel/launcher-16/17968880974:X-XFCE-Source",
@@ -1015,7 +1015,7 @@
       "setting": "X-XFCE-Source",
       "value": "file:///usr/share/applications/xfce4-appfinder.desktop",
       "type": "desktop-entry",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/displays:ActiveProfile",
@@ -1024,7 +1024,7 @@
       "setting": "ActiveProfile",
       "value": "Default",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/thunar:last-icon-view-zoom-level",
@@ -1627,7 +1627,7 @@
       "setting": "last-settings-migration-version",
       "value": "1",
       "type": "uint",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt><Super>s",
@@ -1636,7 +1636,7 @@
       "setting": "commands/custom/<Alt><Super>s",
       "value": "orca",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>F1",
@@ -1816,7 +1816,7 @@
       "setting": "commands/custom/override",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/Print",
@@ -1843,7 +1843,7 @@
       "setting": "commands/custom/XF86Mail",
       "value": "exo-open --launch MailReader",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:commands/custom/XF86WWW",
@@ -2392,7 +2392,7 @@
       "setting": "xfwm4/custom/override",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-keyboard-shortcuts:xfwm4/custom/Right",
@@ -2437,7 +2437,7 @@
       "setting": "configver",
       "value": "2",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels",
@@ -2527,7 +2527,7 @@
       "setting": "panels/panel-2/length",
       "value": "1",
       "type": "uint",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-panel:panels/panel-2/plugin-ids",
@@ -2851,7 +2851,7 @@
       "setting": "xfce4-power-manager/brightness-switch",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-power-manager:xfce4-power-manager/brightness-switch-restore-on-exit",
@@ -2860,7 +2860,7 @@
       "setting": "xfce4-power-manager/brightness-switch-restore-on-exit",
       "value": "0",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfce4-power-manager:xfce4-power-manager/lock-screen-sleep",
@@ -3031,7 +3031,7 @@
       "setting": "general/cycle_hidden",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_minimized",
@@ -3049,7 +3049,7 @@
       "setting": "general/cycle_minimum",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/cycle_preview",
@@ -3184,7 +3184,7 @@
       "setting": "general/horiz_scroll_opacity",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/inactive_opacity",
@@ -3238,7 +3238,7 @@
       "setting": "general/placement_ratio",
       "value": "20",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/popup_opacity",
@@ -3409,7 +3409,7 @@
       "setting": "general/snap_resist",
       "value": "false",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/snap_to_border",
@@ -3544,7 +3544,7 @@
       "setting": "general/unredirect_overlays",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/urgent_blink",
@@ -3571,7 +3571,7 @@
       "setting": "general/vblank_mode",
       "value": "auto",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/workspace_count",
@@ -3607,7 +3607,7 @@
       "setting": "general/wrap_layout",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/wrap_resistance",
@@ -3616,7 +3616,7 @@
       "setting": "general/wrap_resistance",
       "value": "10",
       "type": "int",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/wrap_windows",
@@ -3625,7 +3625,7 @@
       "setting": "general/wrap_windows",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xfwm4:general/wrap_workspaces",
@@ -3652,7 +3652,7 @@
       "setting": "general/zoom_pointer",
       "value": "true",
       "type": "bool",
-      "status": "stored"
+      "status": "implemented"
     },
     {
       "id": "xfconf/xsettings:Gtk/DecorationLayout",
@@ -3661,7 +3661,7 @@
       "setting": "Gtk/DecorationLayout",
       "value": "icon,menu:minimize,maximize,close",
       "type": "string",
-      "status": "stored"
+      "status": "implemented"
     }
   ]
 }

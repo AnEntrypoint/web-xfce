@@ -56,6 +56,18 @@ export class WindowManager extends EventTarget {
     this.urgentBlink = pick("urgentBlink", false);
     this.repeatUrgentBlink = pick("repeatUrgentBlink", false);
     this.activateAction = pick("activateAction", "bring");
+    this.snapResist = pick("snapResist", false);
+    this.cycleHidden = pick("cycleHidden", false);
+    this.cycleMinimum = pick("cycleMinimum", true);
+    this.horizScrollOpacity = pick("horizScrollOpacity", false);
+    this.placementRatio = pick("placementRatio", 20);
+    this.unredirectOverlays = pick("unredirectOverlays", true);
+    this.vblankMode = pick("vblankMode", "auto");
+    this.wrapLayout = pick("wrapLayout", true);
+    this.workspaceRows = pick("workspaceRows", 1);
+    this.wrapResistance = pick("wrapResistance", 10);
+    this.wrapWindows = pick("wrapWindows", true);
+    this.zoomPointer = pick("zoomPointer", true);
     for (const win of this.windows ?? []) {
       win.iconNode.hidden = !this.showAppIcon;
       win.titleNode.style.textAlign = this.titleAlignment;
@@ -75,8 +87,10 @@ export class WindowManager extends EventTarget {
     const width = Math.min(options.width ?? 800, area.width - 40);
     const height = Math.min(options.height ?? 560, area.height - 40);
     const offset = (this.windows.filter((w) => w.workspace === this.currentWorkspace).length % 8) * 24;
-    const x = this.centerPlacement ? Math.max(0, Math.round((area.width - width) / 2)) + offset : 40 + offset;
-    const y = this.centerPlacement ? Math.max(0, Math.round((area.height - height) / 2)) + offset : 30 + offset;
+    const large = width * height * 100 >= area.width * area.height * this.placementRatio;
+    const centered = this.centerPlacement || large;
+    const x = centered ? Math.max(0, Math.round((area.width - width) / 2)) + offset : 40 + offset;
+    const y = centered ? Math.max(0, Math.round((area.height - height) / 2)) + offset : 30 + offset;
     const win = new AppWindow(this, { ...options, width, height, x, y, workspace: this.currentWorkspace });
     win.id = ++this.nextId;
     win.session = this.nextSession ?? options.session ?? null;
@@ -103,6 +117,7 @@ export class WindowManager extends EventTarget {
     }
     win.urgent = false;
     win.el.classList.remove("urgent");
+    win.desktopHidden = false;
     if (win.minimized) win.minimized = false;
     this.windows.forEach((other) => other.el.classList.toggle("active", other === win));
     if (raise) win.el.style.zIndex = String(++this.topZ + (win.above ? 1000000 : 0));
@@ -110,14 +125,36 @@ export class WindowManager extends EventTarget {
     this.changed();
   }
 
+  workspaceColumns() {
+    return Math.max(1, Math.ceil(this.workspaceCount / Math.max(1, this.workspaceRows)));
+  }
+
   switchRelative(delta) {
     const count = this.workspaceCount;
+    const columns = this.workspaceColumns();
+    const rowStart = Math.floor(this.currentWorkspace / columns) * columns;
+    const rowEnd = Math.min(count, rowStart + columns);
     const target = this.currentWorkspace + delta;
+    if (this.workspaceRows > 1 && !this.wrapLayout && (target < rowStart || target >= rowEnd)) {
+      return this.wrapWorkspaces ? this.switchWorkspace(delta > 0 ? rowStart : rowEnd - 1) : false;
+    }
     if (target < 0 || target >= count) {
       if (!this.wrapWorkspaces) return false;
       return this.switchWorkspace((target + count) % count);
     }
     return this.switchWorkspace(target);
+  }
+
+  switchVertical(delta) {
+    const count = this.workspaceCount;
+    const columns = this.workspaceColumns();
+    const target = this.currentWorkspace + delta * columns;
+    if (target >= 0 && target < count) return this.switchWorkspace(target);
+    if (!this.wrapLayout) return false;
+    const rows = Math.ceil(count / columns);
+    let wrapped = (delta > 0 ? 0 : rows - 1) * columns + (this.currentWorkspace % columns);
+    if (wrapped >= count) wrapped -= columns;
+    return this.switchWorkspace(wrapped);
   }
 
   switchWorkspace(index) {
@@ -136,7 +173,7 @@ export class WindowManager extends EventTarget {
   }
 
   cycle(reverse = false) {
-    const list = this.windows.filter((win) => (win.sticky || this.cycleWorkspaces || win.workspace === this.currentWorkspace) && (this.cycleMinimized || !win.minimized)).sort((a, b) => Number(a.el.style.zIndex) - Number(b.el.style.zIndex));
+    const list = this.windows.filter((win) => (win.sticky || this.cycleWorkspaces || win.workspace === this.currentWorkspace) && (this.cycleMinimized || !win.minimized || (this.cycleHidden && win.desktopHidden)) && (this.cycleMinimum || !win.shaded)).sort((a, b) => Number(a.el.style.zIndex) - Number(b.el.style.zIndex));
     if (!list.length) return false;
     const index = list.indexOf(this.active);
     const target = reverse ? index - 1 : index + 1;
@@ -193,7 +230,10 @@ export class WindowManager extends EventTarget {
   }
 
   showDesktop() {
-    for (const win of this.visibleWindows()) win.minimize();
+    for (const win of this.visibleWindows()) {
+      win.minimize();
+      win.desktopHidden = true;
+    }
   }
 
   remove(win) {

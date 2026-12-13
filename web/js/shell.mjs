@@ -220,7 +220,7 @@ export class Shell {
     const dialog = el("div", { id: "logout-dialog", class: "logout-dialog" },
       el("h3", { text: "Log Out" }),
       el("p", { text: "Are you sure you want to log out? Open windows are closed and the desktop restarts." }),
-      el("button", { class: "logout-confirm", text: "Log Out", on: { click: () => { this.manager.windows.slice().forEach((win) => win.close()); dialog.remove(); this.notify("Logged out"); } } }),
+      el("button", { class: "logout-confirm", text: "Log Out", on: { click: () => { this.manager.windows.slice().forEach((win) => win.close()); this.exitBrightness(); dialog.remove(); this.notify("Logged out"); } } }),
       el("button", { class: "logout-cancel", text: "Cancel", on: { click: () => dialog.remove() } }),
     );
     document.body.append(dialog);
@@ -283,6 +283,13 @@ export class Shell {
       this.xkill();
       return { ok: true, app: "xkill" };
     }
+    if (command === "orca") {
+      return { ok: true, app: "orca", enabled: this.toggleScreenReader() };
+    }
+    if (command === "exo-open --launch MailReader") {
+      this.openMail();
+      return { ok: true, app: "mail" };
+    }
     if (command === "xfdesktop --menu") {
       this.launcher.desktopMenu?.();
       return { ok: true, app: "desktop-menu" };
@@ -310,6 +317,59 @@ export class Shell {
     const known = STAGE_NAMES[command] ?? Object.entries(STAGE_NAMES).find(([key]) => command.startsWith(key))?.[1];
     if (known) return this.unavailable(known.name, known.stage);
     return this.unavailable(command, "later");
+  }
+
+  toggleScreenReader() {
+    const existing = document.getElementById("screen-reader");
+    if (existing) {
+      this.screenReaderStop?.();
+      existing.remove();
+      this.screenReaderStop = null;
+      return false;
+    }
+    const region = el("div", { id: "screen-reader", class: "sr-only", role: "status", "aria-live": "polite" });
+    document.body.append(region);
+    const announce = () => {
+      const active = this.manager.active;
+      region.textContent = active ? active.title + " window focused" : "Desktop";
+    };
+    this.manager.addEventListener("change", announce);
+    this.screenReaderStop = () => this.manager.removeEventListener("change", announce);
+    announce();
+    return true;
+  }
+
+  openMail(address = "") {
+    const link = el("a", { href: "mailto:" + address });
+    link.dataset.launched = "mail";
+    document.body.append(link);
+    link.click();
+    link.remove();
+    this.mailLaunches = (this.mailLaunches ?? 0) + 1;
+    return true;
+  }
+
+  brightnessEnabled() {
+    return !this.settings || Number(this.settings.get("xfce4-power-manager", "xfce4-power-manager/brightness-switch") ?? 0) === 0;
+  }
+
+  setBrightness(percent) {
+    if (!this.brightnessEnabled()) return false;
+    const value = Math.min(100, Math.max(10, Math.round(percent)));
+    this.brightness = value;
+    document.getElementById("desktop")?.style.setProperty("filter", value === 100 ? "" : "brightness(" + value / 100 + ")");
+    localStorage.setItem("web-xfce:brightness", String(value));
+    return true;
+  }
+
+  restoreBrightness() {
+    return this.setBrightness(Number(localStorage.getItem("web-xfce:brightness") ?? 100));
+  }
+
+  exitBrightness() {
+    if (!bool(this.settings?.get("xfce4-power-manager", "xfce4-power-manager/brightness-switch-restore-on-exit") ?? "false")) return false;
+    localStorage.removeItem("web-xfce:brightness");
+    return this.setBrightness(100);
   }
 
   openApplicationsMenu(anchor) {

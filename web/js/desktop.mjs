@@ -46,6 +46,18 @@ export class Desktop {
     const placed = new Map();
     for (const entry of this.layout) placed.set(entry.id, { row: entry.row, col: entry.col });
     const taken = new Set([...placed.values()].map((cell) => cell.row + "," + cell.col));
+    const rows = Math.max(1, Math.floor(Math.min(this.iconsElement.clientHeight || Infinity, window.innerHeight - 26) / ROW));
+    this.rowCount = rows;
+    const free = () => {
+      for (let col = 0; ; col += 1) for (let row = 0; row < rows; row += 1) if (!taken.has(row + "," + col)) return { row, col };
+    };
+    for (const [id, cell] of placed) {
+      if (cell.row < rows) continue;
+      taken.delete(cell.row + "," + cell.col);
+      const moved = free();
+      placed.set(id, moved);
+      taken.add(moved.row + "," + moved.col);
+    }
     let next = 0;
     for (const app of this.visible()) {
       if (app.desktop && placed.has(app.desktop)) continue;
@@ -98,9 +110,10 @@ export class Desktop {
     const taken = new Set([...cells.values()].map((cell) => cell.row + "," + cell.col));
     let next = 0;
     for (const entry of this.fileEntries()) {
-      while (taken.has((next % 7) + "," + (3 + Math.floor(next / 7)))) next += 1;
-      const row = next % 7;
-      const col = 3 + Math.floor(next / 7);
+      const rowCount = this.rowCount ?? 7;
+      while (taken.has((next % rowCount) + "," + (3 + Math.floor(next / rowCount)))) next += 1;
+      const row = next % rowCount;
+      const col = 3 + Math.floor(next / rowCount);
       taken.add(row + "," + col);
       next += 1;
       this.iconsElement.append(
@@ -265,7 +278,9 @@ export class Desktop {
       "XfdesktopIconView/select-all": () => this.selectAll(),
       "XfdesktopIconView/unselect-all": () => this.select(null),
       "XfdesktopIconView/activate": () => this.activateSelected(),
+      "XfdesktopIconView/activate-2": () => this.activateSelected(),
       "XfdesktopIconView/activate-3": () => this.activateSelected(),
+      "XfdesktopIconView/activate-4": () => this.activateSelected(),
       "XfdesktopIconView/activate-5": () => this.activateSelected(),
       "XfdesktopFileIconManager/open": () => this.activateSelected(),
       "XfdesktopFileIconManager/open-home": () => this.launcher.open("filemanager", { path: HOME }),

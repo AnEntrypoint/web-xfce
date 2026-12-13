@@ -7,10 +7,10 @@ import { StdioClientTransport } from "@modelcontextprotocol/sdk/client/stdio.js"
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const desktopUrl = process.env.DESKTOP_URL ?? "https://anentrypoint.github.io/web-xfce/";
 const only = process.env.APPS ? process.env.APPS.split(",") : ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
-const outFile = path.join(root, "web", "parity", "craft-tools.json");
+const outFile = path.join(root, "docs", "craft-tools.json");
 const client = new Client({ name: "craft-tools", version: "1.0.0" });
 await client.connect(new StdioClientTransport({ command: process.execPath, args: [path.join(root, "mcp", "desktop-mcp.mjs")], env: { ...process.env, DESKTOP_URL: desktopUrl, CHROME_BIN: process.env.CHROME_BIN ?? "/data/cache/bin/chromium" }, stderr: "ignore" }));
-const call = async (name, args = {}) => { const r = await client.callTool({ name, arguments: args }); const text = r.content[0].text; return { error: r.isError === true, value: r.isError ? text : JSON.parse(text) }; };
+const call = async (name, args = {}) => { const r = await client.callTool({ name, arguments: args }, undefined, { timeout: 300000 }); const text = r.content[0].text; return { error: r.isError === true, value: r.isError ? text : JSON.parse(text) }; };
 const listed = (await client.listTools()).tools.map((t) => t.name);
 const report = { desktopUrl, toolsExposed: listed.filter((n) => /_(commands|execute|inspect)$/.test(n)).length, apps: {} };
 for (const app of only) {
@@ -35,7 +35,7 @@ for (const app of only) {
   fs.writeFileSync(outFile, JSON.stringify(report, null, 1));
 }
 const craft = await call("thebird_craft", { action: "list" });
-report.thebirdCraftListsApps = Array.isArray(craft.value?.apps) && craft.value.apps.length === 13;
+report.thebirdCraftListsApps = Object.keys(craft.value?.apps ?? {}).length === 13;
 console.log("thebird_craft", report.thebirdCraftListsApps);
 fs.writeFileSync(outFile, JSON.stringify(report, null, 1));
 await client.close();

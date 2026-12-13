@@ -30,6 +30,7 @@ const EVENT_KEYS = {
   BrowserRefresh: "Reload",
   BrowserHome: "HomePage",
   LaunchWebBrowser: "XF86WWW",
+  LaunchMail: "XF86Mail",
   Display: "XF86Display",
 };
 
@@ -43,7 +44,9 @@ export const keyName = (event) => {
 const NUMPAD_ALIAS = { 1: "KP_End", 2: "KP_Down", 3: "KP_Next", 4: "KP_Left", 6: "KP_Right", 7: "KP_Home", 8: "KP_Up", 9: "KP_Page_Up" };
 
 export const keyNames = (event) => {
-  if (event.code === "NumpadEnter") return ["KP_Enter"];
+  if (event.code === "NumpadEnter") return ["KP_Enter", "ISO_Enter"];
+  if (event.key === " " && event.location === 3) return ["KP_Space", "space"];
+  if (event.key === "Enter") return ["Return", "ISO_Enter"];
   if (event.code === "NumpadDecimal") return ["KP_Delete"];
   const digit = /^Numpad(\d)$/.exec(event.code ?? "");
   if (digit) return ["KP_" + digit[1], ...(NUMPAD_ALIAS[digit[1]] ? [NUMPAD_ALIAS[digit[1]]] : [])];
@@ -60,6 +63,10 @@ export const sameMods = (chord, event) => {
   return chord.mods.size === pressed.size && [...chord.mods].every((mod) => pressed.has(mod));
 };
 
+const DEFAULT_XFWM4 = { "<Alt>F5": "fullscreen_key" };
+
+const DEFAULT_COMMANDS = { "<Primary><Alt>b": "exo-open --launch WebBrowser" };
+
 export const bindingsFrom = (settings) => {
   const channel = settings.channels["xfce4-keyboard-shortcuts"] ?? {};
   const providers = String(channel.providers ?? "xfwm4, commands").split(",").map((provider) => provider.trim());
@@ -73,6 +80,16 @@ export const bindingsFrom = (settings) => {
     if (value === "true" || value === "false") continue;
     if (!chord.includes("<") && chord.length > 1 && !/^F\d{1,2}$|^Page_|^Left$|^Right$|^Up$|^Down$|^Escape$|^Tab$|^Print$|^XF86|^HomePage$|^KP_|^Delete$|^Insert$|^Home$|^End$|^space$/.test(chord)) continue;
     out.push({ row: "xfconf/xfce4-keyboard-shortcuts:" + path, group, chord, parsed: parseChord(chord), value });
+  }
+  if (String(channel["xfwm4/custom/override"] ?? "true") !== "true") {
+    for (const [chord, value] of Object.entries(DEFAULT_XFWM4)) {
+      if (!out.some((binding) => binding.group === "xfwm4" && binding.chord === chord)) out.push({ row: null, group: "xfwm4", chord, parsed: parseChord(chord), value });
+    }
+  }
+  if (String(channel["commands/custom/override"] ?? "true") !== "true") {
+    for (const [chord, value] of Object.entries(DEFAULT_COMMANDS)) {
+      if (!out.some((binding) => binding.group === "commands" && binding.chord === chord)) out.push({ row: null, group: "commands", chord, parsed: parseChord(chord), value });
+    }
   }
   return out;
 };
@@ -165,8 +182,8 @@ export const installKeyboard = ({ settings, manager, shell }) => {
     up_key: () => step(0, -10),
     down_key: () => step(0, 10),
     cancel_key: () => endModal(true),
-    up_workspace_key: () => false,
-    down_workspace_key: () => false,
+    up_workspace_key: () => manager.switchVertical(-1),
+    down_workspace_key: () => manager.switchVertical(1),
     move_window_left_key: () => manager.active?.moveToWorkspace(manager.active.workspace - 1),
     move_window_right_key: () => manager.active?.moveToWorkspace(manager.active.workspace + 1),
     move_window_up_key: () => false,
@@ -181,7 +198,7 @@ export const installKeyboard = ({ settings, manager, shell }) => {
   };
   const commandAction = (value) => {
     const command = String(value);
-    if (command === "xfce4-popup-applicationsmenu" || command === "exo-open --launch TerminalEmulator" || command === "xfce4-appfinder" || command === "xfce4-appfinder --collapsed" || command === "xfce4-appfinder -c" || command === "thunar" || command === "xflock4" || command === "xfce4-session-logout" || command === "xfce4-taskmanager" || command === "xfce4-screenshooter" || command === "xfce4-screenshooter -w" || command === "xfce4-screenshooter -r" || command === "xfce4-display-settings --minimal" || command === "xkill" || command === "xfdesktop --menu" || command === "exo-open --launch WebBrowser") {
+    if (command === "xfce4-popup-applicationsmenu" || command === "exo-open --launch TerminalEmulator" || command === "xfce4-appfinder" || command === "xfce4-appfinder --collapsed" || command === "xfce4-appfinder -c" || command === "thunar" || command === "xflock4" || command === "xfce4-session-logout" || command === "xfce4-taskmanager" || command === "xfce4-screenshooter" || command === "xfce4-screenshooter -w" || command === "xfce4-screenshooter -r" || command === "xfce4-display-settings --minimal" || command === "xkill" || command === "xfdesktop --menu" || command === "exo-open --launch WebBrowser" || command === "orca" || command === "exo-open --launch MailReader") {
       return () => shell.runExec(command);
     }
     return null;
