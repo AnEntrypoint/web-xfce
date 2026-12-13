@@ -107,19 +107,26 @@ try {
   await page.locator(".window:has(.fm-list) .fm-place", { hasText: "Workspace" }).click({ force: true });
   const source = page.locator('.window:has(.fm-list) .fm-item[data-name="tigers-agent.docx"]');
   const target = await api("box", writer.id);
-  await source.dragTo(page.locator(".craft-drop-overlay").first(), { targetPosition: { x: Math.round(target.width / 2), y: Math.round(target.height / 2) }, force: true });
+  const from = await source.boundingBox();
+  await page.mouse.move(from.x + from.width / 2, from.y + from.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(from.x + from.width / 2 + 20, from.y + from.height / 2 + 10, { steps: 4 });
+  await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, { steps: 12 });
+  notes.overlayShownDuringDrag = await page.evaluate(() => document.body.classList.contains("desktop-file-drag"));
+  await page.mouse.up();
   results.dragFromFileManagerOpensIt = Boolean(await until(async () => (await api("craftDocument", writer.id)).path === "/workspace/tigers-agent.docx" && (await docText(writer.id)).includes("Tigers are big cats."), 30000, 1000));
 
   await run("printf 'animal,count\\ntiger,3\\n' > /workspace/zoo.csv && echo csv-$((40+2))", /csv-42/);
   await until(async () => (await page.locator('.window:has(.fm-list) .fm-item[data-name="zoo.csv"]').count()) === 1, 15000);
   await page.locator('.window:has(.fm-list) .fm-item[data-name="zoo.csv"]').dblclick({ force: true });
   const grid = await until(async () => (await wins()).find((w) => w.appId === "gridcraft"), 10000);
-  results.gridcraftOpensCsvFromFileManager = Boolean(await until(() => page.evaluate(async (title) => {
-    const frame = [...document.querySelectorAll(".window")].find((node) => node.querySelector(".window-title")?.textContent.startsWith("GridCraft"))?.querySelector("iframe.craft-frame");
+  results.gridcraftOpensCsvFromFileManager = Boolean(await until(() => page.evaluate(async (id) => {
+    const frame = document.querySelector('.window[data-id="' + id + '"] iframe.craft-frame');
     const g = frame?.contentWindow?.gridcraft;
     if (typeof g?.request !== "function") return false;
-    return JSON.stringify(await g.docInspect()).includes("zoo");
-  }), 120000, 2000));
+    const doc = await g.docInspect();
+    return doc.title === "zoo.csv" && doc.sheets?.[0]?.cells >= 4;
+  }, grid.id), 120000, 2000));
   notes.gridcraftWindow = grid?.title;
 
   results.noPageErrors = errors.filter((message) => !/localStorage/.test(message)).length === 0;

@@ -268,3 +268,4 @@ html:not(.full-width-title) .window-title { flex: 0 1 auto; margin: 0 auto; }
 .craft-stage { position: relative; }
 .craft-drop-overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(59,130,246,0.18); border: 2px dashed #3b82f6; color: #1e3a8a; font-weight: 600; z-index: 5; }
 body.desktop-file-drag .craft-drop-overlay { display: flex; }
+.window-body:has(> .craft-drop-overlay) { position: relative; }

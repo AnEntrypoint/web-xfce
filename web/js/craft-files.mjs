@@ -198,7 +198,7 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
       install();
     });
     install();
-    if (!overlay.isConnected) stage.append(overlay);
+    if (!overlay.isConnected) (win.body ?? stage).append(overlay);
   };
 
   const close = () => window.removeEventListener("message", onMessage);
