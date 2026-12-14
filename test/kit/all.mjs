@@ -17,6 +17,7 @@ const TESTS = [
   ["sandbox", "sandbox.test.mjs"],
   ["sandbox-thebird", "sandbox-thebird.test.mjs"],
   ["servers", "servers.test.mjs"],
+  ["agent-settings", "agent-settings.test.mjs"],
   ["shell-parity", "shell-parity.mjs"],
   ["x-direct", "local-x/x-direct.mjs"],
   ["edge-x", "local-x/edge-x.mjs"],

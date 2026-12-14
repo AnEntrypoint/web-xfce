@@ -1,4 +1,5 @@
 import { el } from "./dom.mjs";
+import { engineFrame } from "./engine-frame.mjs";
 import { openPopup } from "./popup.mjs";
 import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
@@ -613,7 +614,7 @@ export class Launcher {
     else if (app.kind === "servers") this.openServers(app);
     else if (app.kind === "browser") this.openBrowser(app, options);
     else if (app.kind === "freddie") this.openFreddie(app);
-    else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane });
+    else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane, agentFrame: () => engineFrame(this.backend.rootUrl()) });
     else if (app.kind === "filemanager") this.openFileManager(app, options);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else this.openWeb(app, options);
