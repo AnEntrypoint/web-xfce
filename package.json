@@ -31,7 +31,8 @@
     "test:all-local": "node test/kit/all.mjs",
     "test:all": "node test/kit/all.mjs --all",
     "test:dry": "KIT_DRY=1 node test/kit/all.mjs --all",
-    "vendor:freddie-ui": "node scripts/vendor-freddie-ui.mjs"
+    "vendor:freddie-ui": "node scripts/vendor-freddie-ui.mjs",
+    "vendor:freddie-fresh": "node scripts/freddie-freshness.mjs web/vendor/freddie-ui/manifest.json"
   },
   "dependencies": {
     "agent-desktop": "^1.4.1",
