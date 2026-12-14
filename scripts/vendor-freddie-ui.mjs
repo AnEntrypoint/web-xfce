@@ -12,8 +12,11 @@ const freddieRepo = process.env.FREDDIE_REPO ?? join(root, "..", "freddie");
 const fetched = new Map();
 const queue = [];
 
+const HMR = /freddie-client-hmr/;
+const LEGACY_FONT = /\.(?:woff|ttf|otf|eot)(?:[?#]|$)/;
+
 const enqueue = (pathname) => {
-  if (!pathname.startsWith("/") || pathname.startsWith("//") || fetched.has(pathname)) return;
+  if (!pathname.startsWith("/") || pathname.startsWith("//") || fetched.has(pathname) || HMR.test(pathname) || LEGACY_FONT.test(pathname)) return;
   fetched.set(pathname, null);
   queue.push(pathname);
 };
@@ -25,8 +28,9 @@ const specifiers = (text) => [
   ...text.matchAll(/@import\s+["']([^"']+)["']/g),
 ].map((match) => match[1]);
 
-const resolveFrom = (from, specifier) => {
+const resolveFrom = (from, specifier, css) => {
   if (/^[a-z][a-z0-9+.-]*:/i.test(specifier) || specifier.startsWith("data:")) return null;
+  if (css && !specifier.startsWith("/") && !specifier.startsWith(".")) specifier = "./" + specifier;
   if (!specifier.startsWith("/") && !specifier.startsWith("./") && !specifier.startsWith("../")) return null;
   const url = new URL(specifier, source + from);
   return url.origin === source ? url.pathname : null;
@@ -36,7 +40,7 @@ const index = await (await fetch(source + "/")).text();
 const importmap = JSON.parse(index.match(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/)[1]);
 const boot = JSON.parse(index.match(/__FREDDIE_BOOT__"\] = (\{[\s\S]*?\})<\/script>/)[1]);
 
-for (const value of Object.values(importmap.imports)) enqueue(value);
+for (const [key, value] of Object.entries(importmap.imports)) if (!HMR.test(key)) enqueue(value);
 for (const entry of boot.entries) enqueue(entry.url);
 for (const match of index.matchAll(/(?:href|src)="(\/[^"]+)"/g)) enqueue(match[1].split("?")[0]);
 enqueue("/styles/app.css");
@@ -54,8 +58,9 @@ while (queue.length) {
   fetched.set(pathname, bytes);
   const type = response.headers.get("content-type") ?? "";
   if (/javascript|css/.test(type) || /\.(m?js|css)$/.test(pathname)) {
+    const css = /css/.test(type) || pathname.endsWith(".css");
     for (const specifier of specifiers(bytes.toString("utf8"))) {
-      const next = resolveFrom(pathname, specifier);
+      const next = resolveFrom(pathname, specifier, css);
       if (next) enqueue(next);
     }
   }
@@ -69,7 +74,11 @@ await import("./src/main.js");
 </script>`;
 
 const prefix = (path) => (path.startsWith("/") && !path.startsWith("//") ? "." + path : path);
-const withoutHmr = (html) => html.replace(/\{"id":"@freddie\/freddie-client-hmr"[^{}]*(?:\{[^{}]*\}[^{}]*)*\},?/, "").replace(/,\]\}/, "]}");
+const withoutHmrAssets = (html) => html
+  .replace(/<link rel="modulepreload" href="[^"]*freddie-client-hmr[^"]*">/g, "")
+  .replace(/"@freddie\/freddie-client-hmr(?:\/[a-z]+)?":"[^"]*",?/g, "")
+  .replace(/,\}/g, "}");
+const withoutHmr = (html) => withoutHmrAssets(html).replace(/\{"id":"@freddie\/freddie-client-hmr"[^{}]*(?:\{[^{}]*\}[^{}]*)*\},?/, "").replace(/,\]\}/, "]}");
 
 const relativeIndex = withoutHmr(index)
   .replace(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/, (_, json) => {
