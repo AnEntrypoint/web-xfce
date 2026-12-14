@@ -6,8 +6,12 @@
   "description": "Buildless web XFCE-style desktop with X protocol (Xvfb + VNC over WebSocket) app bridge for thebird",
   "scripts": {
     "start": "node server/main.mjs",
+    "build": "node scripts/build-dist.mjs",
+    "build:no-shake": "node scripts/build-dist.mjs --no-shake --out dist-noshake",
+    "serve:dist": "WEB_ROOT=dist node server/main.mjs",
+    "artifacts": "node scripts/artifacts.mjs",
     "x:fetch": "sh scripts/fetch-x-runtime.sh",
-    "check": "node --check server/main.mjs && node --check server/displays.mjs && node --check web/js/main.mjs && node --check web/js/sandbox.mjs && node --check web/js/picker.mjs",
+    "check": "node --check server/main.mjs && node --check server/displays.mjs && node --check web/js/main.mjs && node --check web/js/sandbox.mjs && node --check web/js/picker.mjs && node --check server/static.mjs && node --check scripts/build-dist.mjs && node --check scripts/artifacts.mjs && node --check scripts/lib/artifacts.mjs && node --check scripts/lib/html.mjs && node --check scripts/lib/precompress.mjs",
     "test:e2e": "node test/e2e-hosted.mjs",
     "test:sandbox": "node test/sandbox.test.mjs",
     "test:sandbox-thebird": "node test/sandbox-thebird.test.mjs",
@@ -44,6 +48,7 @@
     "ws": "^8.18.0"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2"
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "esbuild": "0.28.2"
   }
 }
