@@ -29,6 +29,7 @@
     "test:bridge": "node test/backend-bridge.test.mjs",
     "test:craft-desktop": "node test/craft-desktop.test.mjs",
     "test:desktop-icons": "node test/desktop-icons.test.mjs",
+    "test:screenshot-clipboard": "node test/screenshot-clipboard.test.mjs",
     "test:mcp-desktop": "node test/mcp-desktop.test.mjs",
     "test:servers": "node test/servers.test.mjs",
     "test:engine-seat": "node test/engine-seat.test.mjs",
