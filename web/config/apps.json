@@ -282,6 +282,17 @@
       "height": 620
     },
     {
+      "id": "servers",
+      "name": "Servers",
+      "icon": "\ud83d\udda7",
+      "kind": "servers",
+      "width": 520,
+      "height": 320,
+      "categories": [
+        "Network"
+      ]
+    },
+    {
       "id": "freddie",
       "name": "Freddie",
       "icon": "✴",

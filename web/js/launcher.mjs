@@ -254,6 +254,29 @@ export class Launcher {
     paint();
   }
 
+  openServers(app) {
+    const host = this.thebird;
+    const list = el("div", { class: "servers-list" });
+    const paint = () => {
+      const servers = [...host.interfaces.values()].filter((entry) => entry.kind === "webserver");
+      list.replaceChildren(...(servers.length
+        ? servers.map((entry) =>
+            el("div", { class: "servers-row", "data-interface": entry.id },
+              el("span", { class: "servers-title", text: entry.title ?? entry.id }),
+              el("span", { class: "servers-url", text: entry.url ?? "" }),
+              el("button", { class: "servers-open", text: "Open", on: { click: () => host.openInterface(entry.id) } }),
+              el("button", { class: "servers-stop", text: "Stop", on: { click: () => host.command(entry.id, "close").catch((error) => this.announce(error.message)) } })))
+        : [el("div", { class: "servers-empty", text: "No server is listening. One started in a terminal appears here by itself." })]));
+    };
+    const live = () => {
+      if (!list.isConnected) host.removeEventListener("change", live);
+      else paint();
+    };
+    this.manager.open({ appId: app.id, title: app.name, icon: app.icon, width: app.width, height: app.height, render: (body) => body.append(list) });
+    host.addEventListener("change", live);
+    paint();
+  }
+
   openFileManager(app, options = {}) {
     const vfs = this.vfs;
     let cwd = options.path ?? app.path ?? HOME;
@@ -587,6 +610,7 @@ export class Launcher {
     else if (app.kind === "editor") this.openEditor(app, options);
     else if (app.kind === "finder") this.openFinder(app);
     else if (app.kind === "taskmanager") this.openTaskManager(app);
+    else if (app.kind === "servers") this.openServers(app);
     else if (app.kind === "browser") this.openBrowser(app, options);
     else if (app.kind === "freddie") this.openFreddie(app);
     else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane });
@@ -648,7 +672,7 @@ export class Launcher {
         ...group("craft"),
         { separator: true },
         { header: "System" },
-        ...["finder", "filemanager", "taskmanager", "settings", "browser"].flatMap((kind) => group(kind)),
+        ...["finder", "filemanager", "taskmanager", "servers", "settings", "browser"].flatMap((kind) => group(kind)),
         ...(this.thebird?.interfaces.size ? [{ separator: true }, { header: "Terminal" }, ...this.thebird.menuItems()] : []),
         { separator: true },
         { label: "⇄  Switch sandbox…", action: () => openPicker() },

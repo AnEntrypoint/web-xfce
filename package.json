@@ -26,6 +26,7 @@
     "test:craft-desktop": "node test/craft-desktop.test.mjs",
     "test:desktop-icons": "node test/desktop-icons.test.mjs",
     "test:mcp-desktop": "node test/mcp-desktop.test.mjs",
+    "test:servers": "node test/servers.test.mjs",
     "test:mcp-witness": "node test/mcp-client-witness.mjs",
     "test:shell-parity": "node test/shell-parity.mjs",
     "test:all-local": "node test/kit/all.mjs",
