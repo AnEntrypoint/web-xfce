@@ -34,6 +34,14 @@ Processes inside edgejs reach a display over the thebird Wisp proxy: the edge sa
 
 Without it the connection fails with write EIO. The desktop's edge window opens a display and a process window; the process window's button opens the thebird terminal in its own tab, because an embedded frame cannot start the edge engine (its storage is partitioned). The process runs xclient.cjs, which draws into the display, and the display window shows it.
 
+## Freddie
+
+Freddie is the front end for thebird: its web UI opens as the Freddie app window. The window frames a Freddie host at `freddie.url` in web/config/apps.json (default http://127.0.0.1:3080), overridable on a loopback page with `?freddie=<url>`. The desktop probes the host first and shows the command to start one when nothing answers. Freddie needs Node 24:
+
+    npx @freddie/freddie web --port 3080 --no-open
+
+web/js/freddie.mjs holds the host address and the probe. Running the host inside thebird's in-page engine, so the hosted page needs no server, is the next stage.
+
 ## Hosted page
 
 The GitHub Pages site serves the static desktop. Web apps and the Thebird window work there; native X apps and edge processes show a notice and need the local server.

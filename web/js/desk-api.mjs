@@ -38,6 +38,12 @@ const uiNodes = (node) => {
 
 export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, settings = null, thebird = null, migrations = [], handlerFor = () => null, workspace = null, events = null }) => {
   const find = (id) => manager.windows.find((win) => win.id === id);
+  const rules = new Map();
+  let ruleSeq = 0;
+  const EVENT_ACTIONS = {
+    open: () => (event) => launcher.openPath(event.value),
+    notify: ({ text }) => (event) => shell.notify(String(text).replaceAll("{value}", event.value)),
+  };
   const describe = (win) => ({
     id: win.id,
     appId: win.appId ?? null,
@@ -154,6 +160,19 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
     events: {
       catalog: () => (events ? events.catalog() : []),
       recent: (limit) => (events ? events.recent(limit) : []),
+      when: (trigger, action) => {
+        const run = typeof action === "function" ? action : EVENT_ACTIONS[action?.do]?.(action);
+        if (!run) throw new Error("unknown event action " + JSON.stringify(action));
+        const off = events.when(trigger, run);
+        const id = ++ruleSeq;
+        rules.set(id, { trigger, action: typeof action === "function" ? "function" : action, off });
+        return id;
+      },
+      off: (id) => {
+        rules.get(id)?.off();
+        return rules.delete(id);
+      },
+      rules: () => [...rules].map(([id, { trigger, action }]) => ({ id, trigger, action })),
     },
     eventEmit: (type, value = "") => {
       if (type !== "mcp.call" || !events) return false;

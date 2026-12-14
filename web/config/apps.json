@@ -20,6 +20,10 @@
       ]
     }
   },
+  "freddie": {
+    "url": "http://127.0.0.1:3080",
+    "start": "npx @freddie/freddie web --port 3080 --no-open"
+  },
   "apps": [
     {
       "id": "cadcraft",
@@ -274,6 +278,19 @@
       "url": "{backend}/",
       "width": 980,
       "height": 620
+    },
+    {
+      "id": "freddie",
+      "name": "Freddie",
+      "icon": "✴",
+      "kind": "freddie",
+      "url": "{freddie}/",
+      "width": 1040,
+      "height": 680,
+      "categories": [
+        "Development",
+        "Utility"
+      ]
     },
     {
       "id": "editor",
