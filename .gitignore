@@ -6,3 +6,7 @@ runs/
 .gm/
 .playwriter/
 .claude/
+dist/
+dist-noshake/
+.build/
+.artifacts/
