@@ -196,7 +196,9 @@ freddieHtml = swap(freddieHtml, /<script type="importmap"[^>]*>[\s\S]*?<\/script
 freddieHtml = swap(freddieHtml, /globalThis\["__FREDDIE_BOOT__"\] = \{[\s\S]*?\}<\/script>/, () => `globalThis["__FREDDIE_BOOT__"] = ${JSON.stringify(bootDescriptor)}</script>`);
 freddieHtml = swap(freddieHtml, /<link rel="stylesheet" data-css-manifest href="[^"]*">/, () => `<link rel="stylesheet" data-css-manifest href="${urlFrom(freddieDir, appCss)}">`);
 if (katexHref) freddieHtml = swap(freddieHtml, /<link rel="stylesheet" href="\.\/vendor\/katex@[^"]*">/, () => `<link rel="stylesheet" href="${urlFrom(freddieDir, katexCss)}">`);
-freddieHtml = swap(freddieHtml, /<script type="module">[\s\S]*?<\/script>/, () => `<script type="module" src="${urlFrom(freddieDir, bootOut)}"></script>`);
+freddieHtml = swap(freddieHtml, /<script type="module"[^>]*>[\s\S]*?<\/script>/, () => `<script type="module" src="${urlFrom(freddieDir, bootOut)}"></script>`);
+freddieHtml = freddieHtml.replace(/<script>for \(const entry of globalThis\.__FREDDIE_BOOT__\.entries\)[^<]*<\/script>/, "");
+freddieHtml = swap(freddieHtml, /(globalThis\["__FREDDIE_BOOT__"\] = [^<]*<\/script>)/, (boot) => `${boot}<script>for (const entry of globalThis.__FREDDIE_BOOT__.entries) entry.url = new URL(entry.url, document.baseURI).href</script>`);
 freddieHtml = swap(freddieHtml, /<\/head>/, () => `${preloads(freddieDir, staticClosure(bootOut))}</head>`);
 writeFileSync(join(freddieDir, "index.html"), await minifyHtml(freddieHtml));
 cpSync(join(freddie.dir, "favicon.svg"), join(freddieDir, "favicon.svg"));
