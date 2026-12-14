@@ -1,6 +1,6 @@
 # web-xfce
 
-A buildless web desktop in the XFCE layout: a bottom panel with an Applications menu, task list and clock; a window manager with drag, resize, maximize, minimize and close; desktop icons; and a context menu. Native X apps run on real X servers and show in the browser as a real X view. Structure and interaction patterns follow HeyPuter/puter's GUI. The code here is new and does not copy Puter's files. Puter is AGPL-3.0, so copying code from it later would carry that license.
+A web desktop in the XFCE layout, buildless in development and built with esbuild for Pages: a bottom panel with an Applications menu, task list and clock; a window manager with drag, resize, maximize, minimize and close; desktop icons; and a context menu. Native X apps run on real X servers and show in the browser as a real X view. Structure and interaction patterns follow HeyPuter/puter's GUI. The code here is new and does not copy Puter's files. Puter is AGPL-3.0, so copying code from it later would carry that license.
 
 ## Run
 
@@ -47,6 +47,20 @@ Freddie is the front end for thebird: its web UI opens as the Freddie app window
 The `freddie` row of web/js/hosts.mjs holds the host address and the probe ([docs/hosts.md](docs/hosts.md)). Running the host inside thebird's in-page engine, so the hosted page needs no server, is the next stage.
 
 The model, base URL and API key every agent on the desktop uses (Freddie, the Terminal's gm) are one setting: Settings Manager, Agent pane. It edits the thebird page's `THEBIRD_GM`, which the in-page Freddie host reads too. It needs the backend page on the desktop's origin, like the craft loader.
+
+## Build and serve
+
+Development stays buildless: `npm start` serves `web/` as is. The Pages site is built:
+
+    npm ci --ignore-scripts
+    npm run build            # dist/: minified, tree-shaken, hashed bundles plus .br and .gz next to each text file
+    npm run serve:dist       # the node server over dist/, negotiating Accept-Encoding
+
+`scripts/build-dist.mjs` runs one esbuild pass (splitting, minify, tree shaking, target es2022) over three groups of entry points: the desktop (`web/js/main.mjs`), the Freddie UI document (the tunnel transport plus Freddie's `src/main.js`) and every module Freddie's plugin loader imports by URL at runtime (the 51 boot entries and the modules they list as `external`). Those are entries because the loader reaches them through `import(url)` and the import map, so they stay separately addressable; everything else is shared chunks that the whole-program pass can shake across the repository boundary. The Freddie import map and boot list are rewritten to the hashed outputs, CSS and HTML are minified, `config/*.json` is minified, and an unmapped bare import reachable only through a never-run dynamic import (Freddie's Node module resolver) becomes a stub that throws if it is ever called. `--no-shake` turns tree shaking off, for comparing sizes. Static assets under `assets/` carry an 8-character content hash and are served `immutable`.
+
+Inputs are `artifacts.lock.json` entries: `freddie-ui` (from Freddie's CI) and `gm-events` (from gm-lib's CI). An entry with a `tag` is downloaded from that repository's release, its tarball and every file checked against the pinned sha256 and the release's `manifest.json`; an entry without one falls back to the vendored copy under `web/vendor/`. `node scripts/artifacts.mjs status|fetch|pin <name> --tag <tag>` manages the pins. The Terminal's thebird page is not composed: it is a whole page in an iframe under its own origin path and service worker scope, deployed by thebird's own Pages workflow.
+
+`server/main.mjs` serves `.br` before `.gz` by `Accept-Encoding` (q-values honoured, `Vary: Accept-Encoding`, the original file's `Content-Type`). GitHub Pages cannot do this: it gzips text responses on the fly, never brotli, and serves a `.br` file as an opaque body, so the Pages artifact is the plain `dist` (no variants) and the precompressed copy is uploaded as the `web-xfce-dist-precompressed` workflow artifact for hosts that can use it (this server, or nginx `brotli_static` and `gzip_static`).
 
 ## Hosted page
 
