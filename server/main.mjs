@@ -6,9 +6,10 @@ import net from "node:net";
 import { fileURLToPath } from "node:url";
 import { WebSocketServer } from "ws";
 import { Displays } from "./displays.mjs";
+import { serveFile } from "./static.mjs";
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const webRoot = path.join(root, "web");
+const webRoot = path.resolve(process.env.WEB_ROOT ?? path.join(root, "web"));
 const config = JSON.parse(fs.readFileSync(path.join(webRoot, "config", "apps.json"), "utf8"));
 const host = process.env.HOST ?? "127.0.0.1";
 const port = Number(process.env.PORT ?? 8800);
@@ -19,16 +20,6 @@ const wss = new WebSocketServer({
   noServer: true,
   handleProtocols: (protocols) => (protocols.has("binary") ? "binary" : false),
 });
-
-const mime = {
-  ".html": "text/html; charset=utf-8",
-  ".js": "text/javascript; charset=utf-8",
-  ".mjs": "text/javascript; charset=utf-8",
-  ".css": "text/css; charset=utf-8",
-  ".json": "application/json; charset=utf-8",
-  ".svg": "image/svg+xml",
-  ".png": "image/png",
-};
 
 const send = (res, status, body) => {
   res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" });
@@ -52,14 +43,7 @@ const serveStatic = (req, res, pathname) => {
   const relative = pathname === "/" ? "index.html" : decodeURIComponent(pathname.slice(1));
   const file = path.normalize(path.join(webRoot, relative));
   if (!file.startsWith(webRoot + path.sep)) return send(res, 403, { error: "forbidden" });
-  fs.readFile(file, (error, data) => {
-    if (error) return send(res, 404, { error: "not found" });
-    res.writeHead(200, {
-      "content-type": mime[path.extname(file)] ?? "application/octet-stream",
-      "cache-control": "no-cache",
-    });
-    res.end(req.method === "HEAD" ? undefined : data);
-  });
+  serveFile(req, res, file, () => send(res, 404, { error: "not found" }));
 };
 
 const trusted = (req) => req.headers["x-web-xfce"] === "1" && (!req.headers.origin || req.headers.origin === "http://" + req.headers.host);

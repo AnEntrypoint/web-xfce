@@ -48,5 +48,5 @@ export const SERVERS = {
     const proc = await spawnWait([path.join(root, "server", "main.mjs")], { env: { ...env, PORT: String(port) }, ready: `http://127.0.0.1:${port}/api/config` });
     return { url: `http://127.0.0.1:${port}/`, stop: proc.stop };
   },
-  static: async () => serve(staticHandler(path.join(root, "web"))),
+  static: async () => serve(staticHandler(path.resolve(process.env.WEB_ROOT ?? path.join(root, "web")))),
 };

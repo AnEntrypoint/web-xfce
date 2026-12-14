@@ -54,7 +54,9 @@ await scenario("engine-seat", { serve: "desktop", boot: false, pageErrors: true 
   await until(() => loads.length === 1, 10000);
   await sleep(500);
   const hidden = await view();
-  check("engineStartsHidden", hidden.style.vis === "visible" && hidden.style.pe === "none" && hidden.frame.w === 1 && hidden.frame.h === 1, JSON.stringify(hidden.frame));
+  check("engineStartsHidden", hidden.style.vis === "visible" && hidden.style.pe === "none" && hidden.frame.w === 720 && hidden.frame.h === 440, JSON.stringify(hidden.frame));
+  const hiddenViewport = await page.frames().find((frame) => frame !== page.mainFrame() && frame.url().startsWith(origin)).evaluate(() => [innerWidth, innerHeight]);
+  check("hiddenEngineHasARealViewport", hiddenViewport[0] === 720 && hiddenViewport[1] === 440, JSON.stringify(hiddenViewport));
   check("hiddenEngineRegistrationsAreDropped", (await interfaces()).length === 0, JSON.stringify(await interfaces()));
 
   await page.evaluate(() => window.webxfce.launch("thebird"));
