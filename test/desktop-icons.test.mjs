@@ -27,7 +27,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.goto("http://127.0.0.1:" + port + "/", { waitUntil: "load" });
+  await page.goto("http://127.0.0.1:" + port + "/?sandbox=default", { waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 15000 });
   const placed = await page.evaluate(() => [...document.querySelectorAll(".desk-icon")].map((node) => ({ app: node.dataset.app, left: parseFloat(node.style.left), top: parseFloat(node.style.top) })));
   const verified = [];

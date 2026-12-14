@@ -18,7 +18,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1536, height: 799 } });
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.goto(base, { waitUntil: "load", timeout: 60000 });
+  await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await sleep(500);
 

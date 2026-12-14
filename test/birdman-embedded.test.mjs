@@ -135,7 +135,7 @@ try {
   await other.goto(fixtureUrl);
 
   const desk = await context.newPage();
-  await desk.goto(`${desktopUrl}/?backend=${encodeURIComponent(thebirdUrl)}`, { waitUntil: "load" });
+  await desk.goto(`${desktopUrl}/?sandbox=default&backend=${encodeURIComponent(thebirdUrl)}`, { waitUntil: "load" });
   await desk.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await desk.evaluate((url) => window.webxfce.openUrl({ title: "Thebird", url }), thebirdUrl + "/");
   const frame = await frameOf(desk, thebirdUrl);
@@ -159,7 +159,7 @@ try {
   results.readOutput = read;
 
   const second = await context.newPage();
-  await second.goto(`${desktopUrl}/?backend=${encodeURIComponent(thebirdUrl)}`, { waitUntil: "load" });
+  await second.goto(`${desktopUrl}/?sandbox=default&backend=${encodeURIComponent(thebirdUrl)}`, { waitUntil: "load" });
   await second.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await second.evaluate((url) => window.webxfce.openUrl({ title: "Thebird", url }), thebirdUrl + "/");
   const secondFrame = await frameOf(second, thebirdUrl);

@@ -32,7 +32,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
   const pageErrors = [];
   page.on("pageerror", (e) => pageErrors.push(e.message));
-  await page.goto(base, { waitUntil: "load" });
+  await page.goto(base + "?sandbox=default", { waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 15000 });
   await sleep(400);
 

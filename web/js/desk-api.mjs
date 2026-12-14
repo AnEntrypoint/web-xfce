@@ -1,3 +1,5 @@
+import * as sandbox from "./sandbox.mjs";
+
 let frameCounter = 0;
 
 const ROLE_BY_TAG = { button: "button", textarea: "textbox", select: "combobox", a: "link", img: "image", iframe: "frame", h1: "heading", h2: "heading", h3: "heading", h4: "heading", h5: "heading", h6: "heading" };
@@ -129,6 +131,26 @@ export const installDeskApi = ({ manager, launcher, apps, shell, craft = null, s
       return app ? app.id : null;
     },
     craft: () => (craft ? craft.all() : []),
+    sandbox: {
+      current: () => sandbox.currentSandbox(),
+      list: () => sandbox.list(),
+      create: (name) => sandbox.create(name),
+      rename: (id, name) => sandbox.rename(id, name),
+      remove: (id) => sandbox.remove(id),
+      reset: (id) => sandbox.reset(id),
+      url: (id) => sandbox.sandboxUrl(id),
+      switch: (id) => {
+        if (!sandbox.get(id)) throw new Error("no sandbox " + id);
+        const url = sandbox.sandboxUrl(id);
+        setTimeout(() => location.assign(url), 0);
+        return { switching: id, url };
+      },
+      picker: () => {
+        const url = sandbox.pickerUrl();
+        setTimeout(() => location.assign(url), 0);
+        return { picker: true, url };
+      },
+    },
     thebird: {
       interfaces: () => (thebird ? thebird.summary() : []),
       list: () => thebird.list(),

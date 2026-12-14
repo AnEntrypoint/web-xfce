@@ -23,12 +23,16 @@ import { installSession } from "./session.mjs";
 import { runMigrations } from "./migrations.mjs";
 import { createAgentEvents, watchFiles, watchWindows } from "./agent-events.mjs";
 import { handlerFor } from "./launchers.mjs";
+import { chooseSandbox } from "./picker.mjs";
+import { currentSandbox } from "./sandbox.mjs";
+
+await chooseSandbox();
 
 const { apps, live, backend: backendConfig, freddie: freddieConfig } = await loadConfig();
 const loopback = (hostname) => hostname === "127.0.0.1" || hostname === "localhost";
 const override = new URLSearchParams(location.search).get("backend");
 const overridden = override && loopback(location.hostname) && loopback(new URL(override).hostname);
-const backend = createBackend(overridden ? { ...backendConfig, url: override } : backendConfig);
+const backend = createBackend(overridden ? { ...backendConfig, url: override } : backendConfig, currentSandbox().id);
 const freddieOverride = new URLSearchParams(location.search).get("freddie");
 const freddieOverridden = freddieOverride && loopback(location.hostname) && loopback(new URL(freddieOverride).hostname);
 const freddie = createFreddie(freddieOverridden ? { ...freddieConfig, mode: "server", url: freddieOverride } : freddieConfig);

@@ -9,7 +9,7 @@ const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? "/data/workspace/ccv
 const bounded = (promise, ms, fallback) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(fallback), ms))]);
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const port = Number(process.env.PORT ?? 8816);
-const desk = "http://127.0.0.1:" + port + "/";
+const desk = "http://127.0.0.1:" + port + "/?sandbox=default";
 const server = spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: ["ignore", "pipe", "pipe"] });
 server.stderr.on("data", (chunk) => process.stderr.write(chunk));
 const checks = {};

@@ -15,7 +15,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
-  await page.goto(base, { waitUntil: "load", timeout: 60000 });
+  await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await sleep(400);
   const titles = () => page.evaluate(() => window.webxfce.windows().map((w) => w.title));

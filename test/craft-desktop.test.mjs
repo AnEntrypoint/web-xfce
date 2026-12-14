@@ -19,7 +19,7 @@ try {
   const page = await browser.newPage({ viewport: { width: 1536, height: 799 } });
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(base ?? "http://127.0.0.1:" + port + "/", { waitUntil: "load", timeout: 60000 });
+  await page.goto(base ?? "http://127.0.0.1:" + port + "/?sandbox=default", { waitUntil: "load", timeout: 60000 });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await sleep(500);
 

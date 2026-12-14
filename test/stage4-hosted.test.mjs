@@ -7,7 +7,7 @@ const { chromium } = require("playwright-core");
 const base = process.env.BASE_URL ?? "https://anentrypoint.github.io/web-xfce/";
 const backendHost = process.env.BACKEND_URL ?? "https://anentrypoint.github.io/thebird-almostnode";
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const entry = process.env.BACKEND_URL ? base + "?backend=" + encodeURIComponent(process.env.BACKEND_URL) : base;
+const entry = base + "?sandbox=default" + (process.env.BACKEND_URL ? "&backend=" + encodeURIComponent(process.env.BACKEND_URL) : "");
 const results = {};
 let browser;
 let page;

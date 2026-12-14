@@ -15,7 +15,7 @@ let browser;
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
   const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
-  await page.goto(base, { waitUntil: "load", timeout: 60000 });
+  await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await sleep(500);
   const ws = () => page.evaluate(() => window.webxfce.workspaces().current);

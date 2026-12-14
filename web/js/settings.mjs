@@ -1,12 +1,14 @@
+import { KEYS, storage } from "./sandbox.mjs";
+
 const DATA = "config/xfconf.json";
-const KEY = "web-xfce:settings:v1";
+const KEY = KEYS.settings;
 const SEP = "\t";
 
 let cache = null;
 
 const readOverrides = () => {
   try {
-    const stored = JSON.parse(globalThis.localStorage?.getItem(KEY) ?? "{}");
+    const stored = JSON.parse(storage.getItem(KEY) ?? "{}");
     return stored && typeof stored === "object" ? stored : {};
   } catch {
     return {};
@@ -25,7 +27,7 @@ export const loadSettings = async () => {
     const [channel, path] = key.split(SEP);
     if (channel in settings.channels) settings.channels[channel][path] = value;
   }
-  const persist = () => globalThis.localStorage?.setItem(KEY, JSON.stringify(overrides));
+  const persist = () => storage.setItem(KEY, JSON.stringify(overrides));
   const emit = (detail) => listeners.forEach((listener) => listener(detail));
   settings.defaults = defaults;
   settings.set = (channel, path, value) => {

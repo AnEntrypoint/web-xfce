@@ -13,7 +13,7 @@ const report = {};
 const context = await chromium.launchPersistentContext(process.env.DESKTOP_PROFILE ?? "/config/.cache/wx-fresh", { executablePath: "/data/cache/bin/chromium", headless: process.env.HEADED !== "1", viewport: { width: 1366, height: 800 }, args: ["--no-sandbox", "--enable-unsafe-webgpu", "--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan"] });
 const page = context.pages()[0];
 await (await context.newCDPSession(page)).send("Network.clearBrowserCache");
-await page.goto(base, { waitUntil: "load" });
+await page.goto(base + "?sandbox=default", { waitUntil: "load" });
 await page.waitForFunction(() => Boolean(window.webxfce));
 for (const app of APPS) {
   const entry = (report[app] = {});

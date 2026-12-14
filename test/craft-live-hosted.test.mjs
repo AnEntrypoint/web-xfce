@@ -16,7 +16,7 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(base, { waitUntil: "load", timeout: 60000 });
+  await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await sleep(500);
   results.noFetchBeforeUse = (await page.evaluate(() => performance.getEntriesByType("resource").filter((entry) => entry.name.includes("/craft/")).length)) === 0;

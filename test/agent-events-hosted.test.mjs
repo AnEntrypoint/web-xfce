@@ -24,7 +24,7 @@ const until = async (probe, ms = 10000) => { const start = Date.now(); while (Da
 try {
   context = await chromium.launchPersistentContext(process.env.PROFILE ?? "/config/.cache/wx-fresh", { executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: process.env.HEADED !== "1", viewport: { width: 1366, height: 800 }, args: ["--no-sandbox", "--enable-unsafe-webgpu", "--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan"] });
   page = context.pages()[0] ?? (await context.newPage());
-  await page.goto(base, { waitUntil: "load", timeout: 60000 });
+  await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)));
   await sleep(300);

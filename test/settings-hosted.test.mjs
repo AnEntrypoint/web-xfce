@@ -29,7 +29,7 @@ try {
   const errors = [];
   page.on("pageerror", (error) => errors.push(error.message));
   const boot = async () => {
-    await page.goto(base, { waitUntil: "load", timeout: 60000 });
+    await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
     await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
     await sleep(400);
   };
@@ -45,7 +45,7 @@ try {
     return seen;
   };
 
-  await page.goto(base, { waitUntil: "load", timeout: 60000 });
+  await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
   await page.evaluate(() => { localStorage.clear(); });
   await boot();
   const shown = await readAllRows();

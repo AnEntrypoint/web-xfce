@@ -1,4 +1,5 @@
-const OPFS_ROOT = "thebird-workspace";
+import { opfsRoot } from "./sandbox.mjs";
+
 export const WORKSPACE = "/workspace";
 const SKIP = new Set(["node_modules", ".git", ".thebird"]);
 
@@ -24,8 +25,7 @@ export class WorkspaceFs extends EventTarget {
   }
 
   async root() {
-    const opfs = await navigator.storage.getDirectory();
-    return opfs.getDirectoryHandle(OPFS_ROOT, { create: true });
+    return opfsRoot();
   }
 
   async handleFor(path, { create = false, dir = false } = {}) {

@@ -14,7 +14,7 @@ process.env.THEBIRD_WISP_ALLOW_LOCAL_PORTS = process.env.THEBIRD_WISP_ALLOW_LOCA
 const { startRelay } = await import(pathToFileURL(path.join(thebird, "src", "relay.js")).href);
 const relay = await startRelay({ port: 0, projectRoot: thebird, log: () => {} });
 const port = Number(process.env.PORT ?? 8811);
-const desk = "http://127.0.0.1:" + port + "/";
+const desk = "http://127.0.0.1:" + port + "/?sandbox=default";
 const server = spawn(process.execPath, [path.join(root, "server", "main.mjs")], {
   cwd: root,
   env: { ...process.env, PORT: String(port), THEBIRD_URL: relay.url.replace(/\/$/, "") },

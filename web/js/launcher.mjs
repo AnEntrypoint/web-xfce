@@ -7,6 +7,7 @@ import { openSettingsManager } from "./settings-app.mjs";
 import { attachCraftFiles, installFileDrag } from "./craft-files.mjs";
 import { WORKSPACE } from "./workspace-fs.mjs";
 import { ICON_GLYPH, launcherEntries, showsInXfce } from "./launchers.mjs";
+import { KEYS, storage as sandboxStorage, openPicker } from "./sandbox.mjs";
 
 export class Launcher {
   constructor({ manager, apps, live, backend, freddie, craft = null }) {
@@ -27,7 +28,7 @@ export class Launcher {
   }
 
   openTerminalWindow(entry) {
-    return this.manager.open({ appId: "terminal-window", title: "Terminal", icon: "⌨", width: 720, height: 440, render: (body) => body.append(el("iframe", { class: "web-frame", src: entry.url, title: "Terminal", allow: "clipboard-read; clipboard-write" })) });
+    return this.manager.open({ appId: "terminal-window", title: "Terminal", icon: "⌨", width: 720, height: 440, render: (body) => body.append(el("iframe", { class: "web-frame", src: this.backend.scope(entry.url), title: "Terminal", allow: "clipboard-read; clipboard-write" })) });
   }
 
   openUrl({ title = "Window", url, width = 800, height = 560, icon = "🪟" }) {
@@ -162,8 +163,8 @@ export class Launcher {
   }
 
   openBrowser(app, options = {}) {
-    const readBookmarks = () => JSON.parse(localStorage.getItem("web-xfce:bookmarks") ?? "[]");
-    const writeBookmarks = (marks) => localStorage.setItem("web-xfce:bookmarks", JSON.stringify(marks));
+    const readBookmarks = () => JSON.parse(sandboxStorage.getItem(KEYS.bookmarks) ?? "[]");
+    const writeBookmarks = (marks) => sandboxStorage.setItem(KEYS.bookmarks, JSON.stringify(marks));
     let browserWindow = null;
     const address = el("input", { class: "browser-address", type: "text", "aria-label": "Address", placeholder: "Enter a web address" });
     const frame = el("iframe", { class: "web-frame browser-frame", title: "Page", allow: "clipboard-read; clipboard-write; fullscreen" });
@@ -211,7 +212,7 @@ export class Launcher {
         frame = el("iframe", { class: "web-frame panel-frame", title: entry.title ?? entry.id, sandbox: "allow-scripts" });
         if (entry.url) {
           frame.removeAttribute("sandbox");
-          frame.src = entry.url;
+          frame.src = this.backend.scope(entry.url);
         } else frame.srcdoc = entry.html ?? "";
         body.append(frame);
       },
@@ -649,6 +650,8 @@ export class Launcher {
         { header: "System" },
         ...["finder", "filemanager", "taskmanager", "settings", "browser"].flatMap((kind) => group(kind)),
         ...(this.thebird?.interfaces.size ? [{ separator: true }, { header: "Thebird" }, ...this.thebird.menuItems()] : []),
+        { separator: true },
+        { label: "⇄  Switch sandbox…", action: () => openPicker() },
       ],
     });
   }

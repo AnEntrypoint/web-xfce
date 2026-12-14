@@ -101,10 +101,20 @@ try {
   for (const open of typeof listedNow === "string" ? JSON.parse(listedNow) : listedNow) await tool("desktop_close", { id: open.id });
   await sleep(1000);
   checks.windowsAfterClose = textOf(await tool("desktop_list_windows")).length;
+  const sandboxNames = ["current", "list", "create", "rename", "delete", "reset", "switch"].map((verb) => "desktop_sandbox_" + verb);
+  const sandboxHere = textOf(await tool("desktop_sandbox_current"));
+  const made = textOf(await tool("desktop_sandbox_create", { name: "MCP probe" }));
+  const renamedTo = textOf(await tool("desktop_sandbox_rename", { id: made.id, name: "MCP probe two" }));
+  const switched = textOf(await tool("desktop_sandbox_switch", { id: made.id }));
+  const openDelete = await tool("desktop_sandbox_delete", { id: made.id });
+  const back = textOf(await tool("desktop_sandbox_switch", { id: "default" }));
+  const deleted = await tool("desktop_sandbox_delete", { id: made.id });
+  checks.sandboxOk = sandboxNames.every((name) => tools.includes(name)) && sandboxHere.id === "default" && renamedTo.name === "MCP probe two"
+    && textOf(await tool("desktop_sandbox_list")).every((entry) => entry.id !== made.id) && switched.id === made.id && openDelete.isError === true && back.id === "default" && deleted.isError !== true;
 } catch (error) {
   checks.error = String(error.message ?? error).slice(0, 300);
 }
-const ok = checks.serverName === "web-xfce-desktop" && checks.toolCount >= 16 && checks.hasCore && checks.screenshotType === "image/png" && checks.screenshotBytes > 5000 && checks.appCount >= 4 && checks.subscribed && checks.launchedTitle === "Text Editor" && JSON.stringify(checks.movedTo) === "[200,150]" && JSON.stringify(checks.resizedTo) === "[420,300]" && checks.resourceUpdateSeen && checks.openFileIsError && checks.openFileOpensWordcraft && checks.notificationsReadable && checks.craftResourceReadable && checks.windowsAfterClose === 0 && !checks.error;
+const ok = checks.sandboxOk === true && checks.serverName === "web-xfce-desktop" && checks.toolCount >= 16 && checks.hasCore && checks.screenshotType === "image/png" && checks.screenshotBytes > 5000 && checks.appCount >= 4 && checks.subscribed && checks.launchedTitle === "Text Editor" && JSON.stringify(checks.movedTo) === "[200,150]" && JSON.stringify(checks.resizedTo) === "[420,300]" && checks.resourceUpdateSeen && checks.openFileIsError && checks.openFileOpensWordcraft && checks.notificationsReadable && checks.craftResourceReadable && checks.windowsAfterClose === 0 && !checks.error;
 console.log(JSON.stringify({ ...checks, ok }, null, 2));
 mcp.kill("SIGTERM");
 web.kill("SIGTERM");

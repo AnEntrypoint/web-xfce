@@ -17,7 +17,7 @@ try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
   const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
   await page.route("**/*", (route) => (route.request().url().startsWith("http://127.0.0.1:" + port) ? route.continue() : route.abort()));
-  await page.goto("http://127.0.0.1:" + port + "/", { waitUntil: "load" });
+  await page.goto("http://127.0.0.1:" + port + "/?sandbox=default", { waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 15000 });
   await sleep(300);
 

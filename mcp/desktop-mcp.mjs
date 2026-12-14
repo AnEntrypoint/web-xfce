@@ -3,6 +3,11 @@ import { createRequire } from "node:module";
 
 const require = createRequire(import.meta.url);
 const DESKTOP_URL = process.env.DESKTOP_URL ?? "https://anentrypoint.github.io/web-xfce/";
+const sandboxUrl = () => {
+  const url = new URL(DESKTOP_URL);
+  if (!url.searchParams.has("sandbox")) url.searchParams.set("sandbox", process.env.DESKTOP_SANDBOX ?? "default");
+  return url.href;
+};
 const CHROME = process.env.CHROME_BIN ?? "/data/cache/bin/chromium";
 const PROTOCOL = "2024-11-05";
 
@@ -22,7 +27,7 @@ const ensureSession = async () => {
   const browser = profile ? context : context.browser();
   const page = profile ? context.pages()[0] ?? (await context.newPage()) : await context.newPage();
   if (profile) await (await context.newCDPSession(page)).send("Network.clearBrowserCache");
-  await page.goto(DESKTOP_URL, { waitUntil: "load" });
+  await page.goto(sandboxUrl(), { waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   session = { browser, page };
   return session;
@@ -73,6 +78,16 @@ const TOOLS = [
   { name: "desktop_open_file", description: "Open a file in the desktop app for its type: craft apps for their document types, the text editor for source and text files. A path that exists in the desktop file system (including /workspace, the thebird backend's files) is opened from there; content, when given, is used instead as the file's text.", inputSchema: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path"] } },
 ];
 
+const sandboxId = { id: { type: "string" } };
+TOOLS.push(
+  { name: "desktop_sandbox_current", description: "The sandbox this desktop session runs in: id, name, created, lastOpened. A sandbox is a named, independent desktop with its own windows, settings, files, bookmarks, wallpaper and thebird workspace folder.", inputSchema: { type: "object", properties: {} } },
+  { name: "desktop_sandbox_list", description: "Every sandbox in this browser profile (the default one first).", inputSchema: { type: "object", properties: {} } },
+  { name: "desktop_sandbox_create", description: "Create a sandbox with a unique name. It is not opened; use desktop_sandbox_switch.", inputSchema: { type: "object", properties: { name: { type: "string" } }, required: ["name"] } },
+  { name: "desktop_sandbox_rename", description: "Rename a sandbox (names are unique, case-insensitive).", inputSchema: { type: "object", properties: { ...sandboxId, name: { type: "string" } }, required: ["id", "name"] } },
+  { name: "desktop_sandbox_delete", description: "Delete a sandbox, its stored data and its workspace folder. The default sandbox and the open one are refused.", inputSchema: { type: "object", properties: sandboxId, required: ["id"] } },
+  { name: "desktop_sandbox_reset", description: "Erase a sandbox's stored data and workspace folder but keep it listed. The open sandbox is refused.", inputSchema: { type: "object", properties: sandboxId, required: ["id"] } },
+  { name: "desktop_sandbox_switch", description: "Reload the desktop into another sandbox and return it once it is up. Open windows of the current sandbox are saved by its session and restored when it is opened again.", inputSchema: { type: "object", properties: sandboxId, required: ["id"] } },
+);
 const CRAFT_APPS = ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
 TOOLS.push({ name: "thebird_craft", description: "The thebird-almostnode agent tool thebird_craft: action list, status, load, open, switch or native-tools for a craft app.", inputSchema: { type: "object", properties: { action: { type: "string", enum: ["list", "status", "load", "open", "switch", "native-tools"] }, app: { type: "string" } }, required: ["action"] } });
 for (const app of CRAFT_APPS) {
@@ -207,6 +222,18 @@ const callTool = async (name, args) => {
   if (name === "desktop_events_when") return textContent(await api("events.when", args.trigger, args.action));
   if (name === "desktop_events_rules") return textContent(await api("events.rules"));
   if (name === "desktop_events_off") return textContent(await api("events.off", args.id));
+  if (name === "desktop_sandbox_current") return textContent(await api("sandbox.current"));
+  if (name === "desktop_sandbox_list") return textContent(await api("sandbox.list"));
+  if (name === "desktop_sandbox_create") return textContent(await api("sandbox.create", args.name));
+  if (name === "desktop_sandbox_rename") return textContent(await api("sandbox.rename", args.id, args.name));
+  if (name === "desktop_sandbox_delete") { await api("sandbox.remove", args.id); return textContent({ deleted: args.id }); }
+  if (name === "desktop_sandbox_reset") { await api("sandbox.reset", args.id); return textContent({ reset: args.id }); }
+  if (name === "desktop_sandbox_switch") {
+    const { page } = await ensureSession();
+    await api("sandbox.switch", args.id);
+    await page.waitForFunction((id) => window.webxfce?.sandbox?.current().id === id, args.id, { timeout: 60000 });
+    return textContent(await api("sandbox.current"));
+  }
   if (name === "desktop_list_icons") return textContent(await api("icons"));
   if (name === "thebird_craft") return textContent(await api("craftTool", args));
   const perApp = name.match(/^([a-z]+)_(commands|execute|inspect)$/);

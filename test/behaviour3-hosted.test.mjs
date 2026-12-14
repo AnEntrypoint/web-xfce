@@ -26,7 +26,7 @@ const surface = () => page.evaluate(() => ({ w: document.getElementById("surface
 const clickDesktop = async () => { const s = await surface(); await page.mouse.click(s.w - 150, s.top + s.h - 150); await sleep(80); };
 const desk = (name) => page.locator('.desk-file[data-file="/home/user/Desktop/' + name + '"]');
 const list = (dir) => page.evaluate((d) => window.webxfce.vfs.list(d).map((entry) => entry.name), dir);
-const boot = async (query = "") => { await page.goto(base + query, { waitUntil: "load", timeout: 60000 }); await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 }); await sleep(400); };
+const boot = async (query = "") => { await page.goto(base + "?sandbox=default" + query.replace("?", "&"), { waitUntil: "load", timeout: 60000 }); await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 }); await sleep(400); };
 
 try {
   browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
