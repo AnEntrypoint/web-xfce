@@ -1,9 +1,6 @@
 # The 13 craft apps as agent tools
 
-The desktop MCP server (mcp/desktop-mcp.mjs) exposes, for each of cadcraft, deckcraft, designcraft, effectcraft, figcraft, filmcraft, gridcraft, lightcraft, pdfcraft, photocraft, soundcraft, vectorcraft and wordcraft:
-
-- `<app>_commands`, `<app>_execute {id, params}`, `<app>_inspect {ui?}`
-- `thebird_craft {action, app}`: the thebird-almostnode agent tool of that name, called through the loader on the backend page.
+The desktop MCP server (mcp/desktop-mcp.mjs) exposes, for each of cadcraft, deckcraft, designcraft, effectcraft, figcraft, filmcraft, gridcraft, lightcraft, pdfcraft, photocraft, soundcraft, vectorcraft and wordcraft, `<app>_commands`, `<app>_execute` and `<app>_inspect`, plus `thebird_craft` (the thebird-almostnode agent tool of that name, called through the loader on the backend page). They come from the operation table in web/js/ops.mjs, which also builds `window.webxfce`; every operation, argument and description is in [desktop-api.md](desktop-api.md).
 
 Each desktop icon opens its app's window (desktop_list_icons, then desktop_click with count 2). Craft windows load the build with `?control`, which makes every craft-web-api app publish `window.<app>` (request, execute, commands, docInspect, uiInspect, screenshot). The tools call that object, falling back to its `request` channel (`ui.commands`, `ui.command`, `ui.state`, `ui.inspect`). While a call is pending the desktop sends pointer moves to the app's canvas, because apps that render only on input (pdfcraft) answer only after a frame.
 
