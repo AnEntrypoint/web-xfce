@@ -32,3 +32,5 @@ A check passes only when its value is `=== true`; the run prints the results obj
 | `PROFILE`, `DESKTOP_PROFILE` | persistent browser profile directory |
 | `THEBIRD_DIR`, `THEBIRD_URL` | thebird checkout and live host for the thebird tests |
 | `CHROME_BIN`, `PORT` | browser binary, first port |
+
+A page opened without `?sandbox=` shows the sandbox picker and `window.webxfce` never appears, so the kit boots on `?sandbox=default`. A framed app (for example WordCraft) grabs keyboard focus about a second after it launches, and a grab after the test blurs it again; a test that sends keys after launching one calls `park()` first.
