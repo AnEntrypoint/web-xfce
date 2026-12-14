@@ -1,0 +1,110 @@
+import { execFileSync } from "node:child_process";
+import { createHash } from "node:crypto";
+import { mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const out = join(root, "web", "vendor", "freddie-ui");
+const source = (process.env.FREDDIE_WEB_URL ?? "http://127.0.0.1:3080").replace(/\/$/, "");
+const freddieRepo = process.env.FREDDIE_REPO ?? join(root, "..", "freddie");
+
+const fetched = new Map();
+const queue = [];
+
+const enqueue = (pathname) => {
+  if (!pathname.startsWith("/") || pathname.startsWith("//") || fetched.has(pathname)) return;
+  fetched.set(pathname, null);
+  queue.push(pathname);
+};
+
+const specifiers = (text) => [
+  ...text.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g),
+  ...text.matchAll(/\bnew URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url/g),
+  ...text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g),
+  ...text.matchAll(/@import\s+["']([^"']+)["']/g),
+].map((match) => match[1]);
+
+const resolveFrom = (from, specifier) => {
+  if (/^[a-z][a-z0-9+.-]*:/i.test(specifier) || specifier.startsWith("data:")) return null;
+  if (!specifier.startsWith("/") && !specifier.startsWith("./") && !specifier.startsWith("../")) return null;
+  const url = new URL(specifier, source + from);
+  return url.origin === source ? url.pathname : null;
+};
+
+const index = await (await fetch(source + "/")).text();
+const importmap = JSON.parse(index.match(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/)[1]);
+const boot = JSON.parse(index.match(/__FREDDIE_BOOT__"\] = (\{[\s\S]*?\})<\/script>/)[1]);
+
+for (const value of Object.values(importmap.imports)) enqueue(value);
+for (const entry of boot.entries) enqueue(entry.url);
+for (const match of index.matchAll(/(?:href|src)="(\/[^"]+)"/g)) enqueue(match[1].split("?")[0]);
+enqueue("/styles/app.css");
+enqueue("/src/main.js");
+
+const failures = [];
+while (queue.length) {
+  const pathname = queue.shift();
+  const response = await fetch(source + pathname);
+  if (!response.ok) {
+    failures.push(`${pathname} ${response.status}`);
+    continue;
+  }
+  const bytes = Buffer.from(await response.arrayBuffer());
+  fetched.set(pathname, bytes);
+  const type = response.headers.get("content-type") ?? "";
+  if (/javascript|css/.test(type) || /\.(m?js|css)$/.test(pathname)) {
+    for (const specifier of specifiers(bytes.toString("utf8"))) {
+      const next = resolveFrom(pathname, specifier);
+      if (next) enqueue(next);
+    }
+  }
+}
+
+const BOOT = `<script type="module">
+import { AbstractApiClient } from "@freddie/freddie-host-apiproxy/client";
+import { installTunnelTransport } from "../../js/freddie-ui-transport.mjs";
+installTunnelTransport(AbstractApiClient);
+await import("./src/main.js");
+</script>`;
+
+const prefix = (path) => (path.startsWith("/") && !path.startsWith("//") ? "." + path : path);
+const withoutHmr = (html) => html.replace(/\{"id":"@freddie\/freddie-client-hmr"[^{}]*(?:\{[^{}]*\}[^{}]*)*\},?/, "").replace(/,\]\}/, "]}");
+
+const relativeIndex = withoutHmr(index)
+  .replace(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/, (_, json) => {
+    const map = JSON.parse(json);
+    for (const key of Object.keys(map.imports)) map.imports[key] = prefix(map.imports[key]);
+    return `<script type="importmap">${JSON.stringify(map)}</script>`;
+  })
+  .replace(/(href|src)="(\/[^"/][^"]*)"/g, (_, attribute, value) => `${attribute}="${prefix(value)}"`)
+  .replace(/"url":"(\/[^"]+)"/g, (_, value) => `"url":"${prefix(value)}"`)
+  .replace(/<script type="module" src="\.\/src\/main\.js"><\/script>/, BOOT)
+  .replace("</head>", '<script>for (const entry of globalThis.__FREDDIE_BOOT__.entries) entry.url = new URL(entry.url, document.baseURI).href</script></head>');
+
+rmSync(out, { recursive: true, force: true });
+mkdirSync(out, { recursive: true });
+const written = [];
+for (const [pathname, bytes] of fetched) {
+  if (bytes === null) continue;
+  const file = join(out, pathname);
+  mkdirSync(dirname(file), { recursive: true });
+  writeFileSync(file, bytes);
+  written.push({ path: pathname, bytes: bytes.length });
+}
+writeFileSync(join(out, "index.html"), relativeIndex);
+
+const git = (...args) => execFileSync("git", args, { cwd: freddieRepo, encoding: "utf8" }).trim();
+const total = written.reduce((sum, file) => sum + file.bytes, 0);
+const manifest = {
+  generator: "scripts/vendor-freddie-ui.mjs",
+  source: "freddie web (client snapshot)",
+  commit: git("rev-parse", "HEAD"),
+  files: written.length,
+  bytes: total,
+  sha256: createHash("sha256").update(JSON.stringify(written)).digest("hex"),
+  failures,
+};
+writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 2) + "\n");
+console.log(`freddie ui snapshot: ${written.length} files, ${total} bytes, ${failures.length} failures at ${out}`);
+if (failures.length) console.log(failures.join("\n"));

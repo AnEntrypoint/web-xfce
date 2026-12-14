@@ -7,15 +7,19 @@
   "scripts": {
     "start": "node server/main.mjs",
     "x:fetch": "sh scripts/fetch-x-runtime.sh",
-    "check": "node --check server/main.mjs && node --check server/displays.mjs && node --check web/js/main.mjs",
+    "check": "node --check server/main.mjs && node --check server/displays.mjs && node --check web/js/main.mjs && node --check web/js/sandbox.mjs && node --check web/js/picker.mjs",
     "test:e2e": "node test/e2e.mjs",
+    "test:sandbox": "node test/sandbox.test.mjs",
+    "test:sandbox-thebird": "node test/sandbox-thebird.test.mjs",
     "test:x": "node test/x-direct.mjs",
     "test:edge-x": "node test/edge-x.mjs",
     "test:edge-app": "node test/edge-app.mjs",
     "test:x-view": "node test/x-view.mjs",
     "test:x-scope": "node test/x-scope.mjs",
     "test:birdman-relay": "node --test test/birdman-relay.test.mjs",
-    "test:birdman-embedded": "node test/birdman-embedded.test.mjs"
+    "test:birdman-embedded": "node test/birdman-embedded.test.mjs",
+    "test:freddie-tunnel": "node --test test/freddie-tunnel.test.mjs",
+    "vendor:freddie-ui": "node scripts/vendor-freddie-ui.mjs"
   },
   "dependencies": {
     "agent-desktop": "^1.4.1",

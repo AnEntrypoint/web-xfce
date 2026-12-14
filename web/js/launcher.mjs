@@ -598,6 +598,7 @@ export class Launcher {
   openFreddie(app) {
     const frame = () => el("iframe", { class: "web-frame", src: this.freddie.appUrl(app), title: app.name, allow: "clipboard-read; clipboard-write; fullscreen" });
     const missing = () =>
+    const pageFrame = () => el("iframe", { class: "web-frame", src: this.freddie.uiUrl, title: app.name, "data-freddie-ui": "1", allow: "clipboard-read; clipboard-write; fullscreen" });
       el("div", { class: "app-unavailable freddie-missing" },
         el("h3", { text: "Freddie is not running" }),
         el("p", { class: "app-unavailable-detail", text: "No Freddie host answered at " + this.freddie.url + ". Start one, then reopen this window:" }),
@@ -609,7 +610,8 @@ export class Launcher {
       width: app.width,
       height: app.height,
       render: (body) => {
-        this.freddie.reachable().then((up) => body.append(up ? frame() : missing()));
+        if (this.freddie.inPage) body.append(pageFrame());
+        else this.freddie.reachable().then((up) => body.append(up ? frame() : missing()));
       },
     });
   }
