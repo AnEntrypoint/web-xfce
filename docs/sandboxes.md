@@ -12,7 +12,7 @@ A sandbox is a named, independent desktop. When web-xfce starts it shows a start
 - Grid and list views share one toggle. The choice is remembered for the browser, not per sandbox (`web-xfce:sandbox-view:v1`).
 - New sandbox: a name field with a suggested name (`Sandbox 1`, `Sandbox 2`, ...). Names are unique, case-insensitive, 1 to 40 characters. Creating does not open it.
 - Rename: unique names only; the id never changes.
-- Delete: asks first, then removes the sandbox's localStorage keys and its OPFS folder and drops it from the registry.
+- Delete: asks first, then removes the sandbox's localStorage keys and its OPFS folders (workspace and Freddie) and drops it from the registry.
 - `Default` cannot be deleted. It offers Reset instead, which asks first and erases its data and workspace folder but keeps it listed.
 - Keyboard: arrows move between sandboxes (up and down follow the grid columns), Home and End jump, Enter opens, F2 renames, Delete deletes or resets, Escape closes a dialog. Dialogs trap Tab and return focus. The list is a `ul` of buttons with accessible names such as "Open sandbox Alpha"; notices are in an `aria-live` region.
 - Opening a sandbox records `lastOpened`, adds `?sandbox=<id>` to the URL with `history.replaceState` and continues booting in the same page. `main.mjs` awaits the picker at the top, so every module reads storage only after the sandbox is chosen and no state leaks between sandboxes.
@@ -45,6 +45,7 @@ The registry is `web-xfce:sandboxes:v1`, a JSON array of `{ id, name, created, l
 | Brightness | `web-xfce:brightness` | `web-xfce:sb:<id>:web-xfce:brightness` |
 | Wallpaper | `wallpaper` | `web-xfce:sb:<id>:wallpaper` |
 | Workspace folder (OPFS) | `thebird-workspace` | `thebird-workspace--<id>` |
+| Freddie sessions, workspaces, settings (OPFS) | `thebird-freddie` | `thebird-freddie--<id>` |
 
 All of it goes through `web/js/sandbox.mjs`: `KEYS` names the scoped keys, `storage` is a `getItem`/`setItem`/`removeItem` object bound to the open sandbox, `opfsRoot()` returns the workspace folder, and `keyFor`, `opfsName` and `list`/`create`/`rename`/`remove`/`reset` implement the naming and the registry. Call sites (session, settings, vfs, desktop, shell, launcher, workspace-fs) use those and never build a prefix themselves. Add a new per-sandbox key by adding it to `KEYS`; Reset of `default` erases exactly the keys in `KEYS`, and deleting another sandbox erases every key with its prefix.
 
@@ -72,7 +73,7 @@ web-xfce's own `WorkspaceFs` reads the same folder when thebird and the desktop 
 
 ## Limits
 
-- Provider settings and other thebird state outside the workspace folder (for example the model provider and key in the thebird page's own storage) are shared by all sandboxes. Only the workspace folder is split.
+- Provider settings and other thebird state outside the workspace folder (for example the model provider and key in the thebird page's own storage) are shared by all sandboxes. Only the workspace and Freddie folders are split.
 - The sandboxes are not a security boundary: they share one origin, so a page in one sandbox can read the others' localStorage and OPFS.
 - Deleting or resetting a sandbox that another tab has open removes its data under that tab; that tab keeps writing until reloaded. Only the tab that shows the picker is protected from deleting itself.
 - The registry lives in localStorage, so clearing site data removes the list and the sandboxes' data together; an OPFS folder whose registry entry is lost is not found again.

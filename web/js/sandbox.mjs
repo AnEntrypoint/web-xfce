@@ -10,7 +10,7 @@ export const VIEW_KEY = "web-xfce:sandbox-view:v1";
 export const NAME_LIMIT = 40;
 
 const KEY_PREFIX = "web-xfce:sb:";
-const OPFS_BASE = "thebird-workspace";
+export const OPFS_BASES = ["thebird-workspace", "thebird-freddie"];
 const ID_PATTERN = /^[A-Za-z0-9-]{1,40}$/;
 const COLORS = ["#4f8fd6", "#d6704f", "#5aa469", "#a05fc4", "#d1a33a", "#3fa7b5", "#c4567f", "#7b8794"];
 const ICONS = ["◈", "◆", "▣", "◉", "✦", "❖", "⬢", "▲"];
@@ -27,7 +27,7 @@ export const KEYS = {
 
 export const isValidId = (id) => typeof id === "string" && ID_PATTERN.test(id);
 export const keyFor = (id, name) => (id === DEFAULT_ID ? name : KEY_PREFIX + id + ":" + name);
-export const opfsName = (id) => (id === DEFAULT_ID ? OPFS_BASE : OPFS_BASE + "--" + id);
+export const opfsName = (id, base = OPFS_BASES[0]) => (id === DEFAULT_ID ? base : base + "--" + id);
 
 const DEFAULT_ENTRY = { id: DEFAULT_ID, name: "Default", created: null, lastOpened: null, color: COLORS[0], icon: "⌂" };
 const store = () => globalThis.localStorage;
@@ -145,10 +145,12 @@ const dataKeys = (id) => {
 const removeWorkspace = async (id) => {
   if (!navigator.storage?.getDirectory) return;
   const root = await navigator.storage.getDirectory();
-  try {
-    await root.removeEntry(opfsName(id), { recursive: true });
-  } catch (error) {
-    if (error?.name !== "NotFoundError") throw error;
+  for (const base of OPFS_BASES) {
+    try {
+      await root.removeEntry(opfsName(id, base), { recursive: true });
+    } catch (error) {
+      if (error?.name !== "NotFoundError") throw error;
+    }
   }
 };
 
