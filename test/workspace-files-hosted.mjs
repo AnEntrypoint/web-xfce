@@ -11,7 +11,7 @@ await scenario("workspace-files", { profile: true, settle: 0, pageErrors: true, 
   const thebirdFrame = () => page.frames().find((frame) => frame.url().startsWith("https://anentrypoint.github.io/thebird-almostnode/") && !frame.url().includes("craft-live") && !frame.url().includes("embed") && frame !== page.mainFrame() && frame.parentFrame() === page.mainFrame() && frame.name() !== "backend-frame");
   const terminalText = async () => (await thebirdFrame()?.evaluate(() => document.body.innerText).catch(() => "")) ?? "";
   const run = async (command, expect, ms = 30000) => {
-    const term = (await wins()).find((w) => w.title === "Thebird");
+    const term = (await wins()).find((w) => w.title === "Terminal");
     await api("restore", term.id);
     await api("focus", term.id);
     await sleep(300);
@@ -74,7 +74,7 @@ await scenario("workspace-files", { profile: true, settle: 0, pageErrors: true, 
   await api("focus", writer.id);
   await craftCall(writer.id, "execute", "file.new", {});
   await craftCall(writer.id, "execute", "file.open", {});
-  check("wordcraftOpenShowsDesktopChooser", Boolean(await until(() => page.evaluate(() => document.querySelector("#file-chooser[data-mode=open]")?.dataset.app === "WordCraft"), 15000)));
+  check("wordcraftOpenShowsDesktopChooser", Boolean(await until(() => page.evaluate(() => document.querySelector("#file-chooser[data-mode=open]")?.dataset.app === "Document"), 15000)));
   check("wordcraftOpenListsTigersDocx", (await page.locator('#file-chooser .chooser-item[data-path="/workspace/tigers.docx"]').count()) === 1);
   await page.locator('#file-chooser .chooser-item[data-path="/workspace/tigers.docx"]').dblclick();
   check("wordcraftOpenOpensIt", Boolean(await until(async () => (await docText(writer.id)).includes("Tigers are big cats."), 30000, 1000)));

@@ -141,6 +141,6 @@ await scenario("shell-parity", { serve: "desktop", settle: 400, finish, fail: (c
   const winsBeforeTerm = (await page.evaluate(() => window.webxfce.windows())).length;
   await page.keyboard.press("Control+Alt+t");
   await sleep(300);
-  check([K + "commands/custom/<Primary><Alt>t"], "ctrl+alt+t opens the Thebird terminal window", (await page.evaluate(() => window.webxfce.windows())).length === winsBeforeTerm + 1);
+  check([K + "commands/custom/<Primary><Alt>t"], "ctrl+alt+t opens the Terminal window", (await page.evaluate(() => window.webxfce.windows())).length === winsBeforeTerm + 1);
   check([], "no page errors", errors.length === 0);
 });

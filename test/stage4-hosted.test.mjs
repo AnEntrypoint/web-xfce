@@ -7,10 +7,10 @@ await scenario("stage4", { query: "sandbox=default" + (process.env.BACKEND_URL ?
   const panelHas = async (text) => { for (const f of page.frames()) { if (f === page.mainFrame() || !f.url().includes("embed=panel") && !f.url().startsWith("about:")) continue; const hit = await f.evaluate((s) => document.documentElement.outerHTML.includes(s) || document.body.innerText.includes(s), text).catch(() => false); if (hit) return true; } return page.evaluate((s) => document.querySelector(".panel-frame")?.srcdoc?.includes(s) ?? false, text); };
   const thebirdFrame = () => page.frames().find((frame) => frame.url().startsWith(backendHost) && frame !== page.mainFrame());
   const typeIntoTerminal = async (text) => {
-    const target = (await wins()).find((w) => w.title === "Thebird");
+    const target = (await wins()).find((w) => w.title === "Terminal");
     await page.evaluate((id) => window.webxfce.focus(id), target.id);
     await sleep(200);
-    const box = await page.locator(".window").filter({ has: page.locator(".window-title", { hasText: /^Thebird$/ }) }).first().boundingBox();
+    const box = await page.locator(".window").filter({ has: page.locator(".window-title", { hasText: /^Terminal$/ }) }).first().boundingBox();
     await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
     await sleep(300);
     await page.keyboard.type(text);
@@ -46,7 +46,7 @@ await scenario("stage4", { query: "sandbox=default" + (process.env.BACKEND_URL ?
   check("serverStartNotifies", Boolean(await until(() => page.evaluate(() => window.webxfce.notifications().some((note) => /3100/.test(note.text))), 20000)));
 
   const frame = thebirdFrame();
-  await page.evaluate((id) => window.webxfce.windows().filter((w) => w.title !== "Thebird").forEach((w) => window.webxfce.close(w.id)), null);
+  await page.evaluate((id) => window.webxfce.windows().filter((w) => w.title !== "Terminal").forEach((w) => window.webxfce.close(w.id)), null);
   await sleep(500);
   await frame.evaluate(() => window.parent.postMessage({ thebirdDesktop: 1, type: "window.focused", id: "panel:deskdemo" }, "*"));
   check("threadFocusEventReopensPanel", Boolean(await until(async () => (await wins()).some((w) => w.title === panelTitle), 10000)));
@@ -58,7 +58,7 @@ await scenario("stage4", { query: "sandbox=default" + (process.env.BACKEND_URL ?
 
   await page.click(".app-menu-button");
   await sleep(200);
-  const menu = await page.evaluate(() => ({ header: [...document.querySelectorAll(".popup-header")].some((node) => node.textContent === "Thebird"), items: [...document.querySelectorAll(".popup-item")].map((node) => node.textContent) }));
+  const menu = await page.evaluate(() => ({ header: [...document.querySelectorAll(".popup-header")].some((node) => node.textContent === "Terminal"), items: [...document.querySelectorAll(".popup-item")].map((node) => node.textContent) }));
   check("applicationsMenuListsInterfaces", menu.header && menu.items.some((text) => text.includes(panelTitle)) && menu.items.some((text) => text.includes("terminal")));
   await page.locator(".popup-item", { hasText: "terminal 1" }).first().click();
   await sleep(500);
@@ -69,7 +69,7 @@ await scenario("stage4", { query: "sandbox=default" + (process.env.BACKEND_URL ?
   await page.locator(".popup-item", { hasText: "New terminal window" }).click();
   await sleep(500);
   check("newTerminalWindowUsesEmbedTerm", await page.evaluate(() => [...document.querySelectorAll(".window")].some((w) => w.querySelector(".window-title")?.textContent === "Terminal" && w.querySelector("iframe")?.src.includes("embed=term"))));
-  await page.evaluate(() => { window.webxfce.windows().filter((w) => w.title !== "Thebird").forEach((w) => window.webxfce.close(w.id)); window.webxfce.launch("browser"); });
+  await page.evaluate(() => { window.webxfce.windows().filter((w) => w.title !== "Terminal").forEach((w) => window.webxfce.close(w.id)); window.webxfce.launch("browser"); });
   await sleep(1200);
   await until(async () => { await page.evaluate(() => { const input = [...document.querySelectorAll(".browser-address")].at(-1); input.value = "example.org"; input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true })); }); return page.evaluate(() => [...document.querySelectorAll(".browser-address")].at(-1)?.value === "https://example.org"); }, 10000, 400);
   await sleep(300);
@@ -90,7 +90,7 @@ await scenario("stage4", { query: "sandbox=default" + (process.env.BACKEND_URL ?
   await sleep(1500);
   const after = (await wins()).map((w) => w.title).sort();
   const fmAfter = (await wins()).find((w) => w.title === "File Manager");
-  check("sessionRestoresWindows", ["File Manager", "Thebird", "Web Browser"].every((title) => after.includes(title)));
+  check("sessionRestoresWindows", ["File Manager", "Terminal", "Web Browser"].every((title) => after.includes(title)));
   check("sessionRestoresGeometryAndFolder", Boolean(fmAfter) && fmAfter.x === fmBefore.x && fmAfter.y === fmBefore.y && (await page.evaluate(() => document.querySelector(".fm-path")?.textContent)) === "/home/user/Documents");
   results.restoredBrowserWindows = await page.evaluate(() => [...document.querySelectorAll(".window")].map((node) => [node.querySelector(".window-title")?.textContent, node.querySelector(".browser-address")?.value ?? null]));
   check("restoredBrowserKeepsAddress", (await page.evaluate(() => [...document.querySelectorAll(".window")].find((node) => node.querySelector(".window-title")?.textContent === "Web Browser")?.querySelector(".browser-address")?.value ?? "")) === "https://example.org");

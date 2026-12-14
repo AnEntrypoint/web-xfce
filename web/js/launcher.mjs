@@ -641,7 +641,7 @@ export class Launcher {
     openPopup({
       anchor,
       items: [
-        { header: "Web and Thebird" },
+        { header: "Web and Terminal" },
         ...group("web"),
         { separator: true },
         { header: "Artcraft" },
@@ -649,7 +649,7 @@ export class Launcher {
         { separator: true },
         { header: "System" },
         ...["finder", "filemanager", "taskmanager", "settings", "browser"].flatMap((kind) => group(kind)),
-        ...(this.thebird?.interfaces.size ? [{ separator: true }, { header: "Thebird" }, ...this.thebird.menuItems()] : []),
+        ...(this.thebird?.interfaces.size ? [{ separator: true }, { header: "Terminal" }, ...this.thebird.menuItems()] : []),
         { separator: true },
         { label: "⇄  Switch sandbox…", action: () => openPicker() },
       ],
