@@ -9,6 +9,8 @@ const TESTS = [
   ["channel", "channel.test.mjs", "test"],
   ["craft-desktop", "craft-desktop.test.mjs"],
   ["desktop-icons", "desktop-icons.test.mjs"],
+  ["engine-seat", "engine-seat.test.mjs"],
+  ["engine-seat-thebird", "engine-seat-thebird.test.mjs"],
   ["freddie-tunnel", "freddie-tunnel.test.mjs", "test"],
   ["hosts", "hosts.test.mjs", "test"],
   ["mcp-client-witness", "mcp-client-witness.mjs"],

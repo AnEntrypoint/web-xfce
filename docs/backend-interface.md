@@ -3,7 +3,7 @@
 web-xfce is a static page. The backend is thebird-almostnode, served from `backend.url` in web/config/apps.json (`{backend}` placeholders are resolved by the `backend` row of web/js/hosts.mjs, see [hosts.md](hosts.md)).
 
 ## Terminals and windows
-- Thebird terminal: `{backend}/` opened in an iframe window; `options.run` opens it with a command.
+- Thebird terminal: the Terminal window is a view of the desktop's one engine frame (the frame is laid over the window body, see [freddie-host.md](freddie-host.md#the-terminal-window-seats-the-engine-frame)), so opening it does not restart the environment; `options.run` and a second Terminal window open an iframe of their own.
 - Typing and reading go through the desktop itself (MCP desktop_type / desktop_read_window frameText), no backend hook needed.
 
 ## Craft loader

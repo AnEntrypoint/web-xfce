@@ -1,5 +1,6 @@
 import { el } from "./dom.mjs";
-import { engineFrame } from "./engine-frame.mjs";
+import { engineFrame, seatOf } from "./engine-frame.mjs";
+import { seatEngineFrame } from "./engine-seat.mjs";
 import { openPopup } from "./popup.mjs";
 import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
@@ -642,7 +643,19 @@ export class Launcher {
     });
   }
 
+  openEngineWindow(app) {
+    const frame = engineFrame(this.backend.rootUrl());
+    let seat = null;
+    let stopAdopting = null;
+    const win = this.manager.open({ appId: app.id, title: app.name, icon: app.icon, width: app.width, height: app.height, onClose: () => { stopAdopting?.(); seat?.release(); } });
+    seat = seatEngineFrame(frame, win);
+    win.engineView = seat;
+    stopAdopting = this.thebird?.adopt(frame);
+    return win;
+  }
+
   openWeb(app, options = {}) {
+    if (!options.run && this.backend.appUrl(app) === this.backend.rootUrl() && !seatOf(engineFrame(this.backend.rootUrl()))) return this.openEngineWindow(app);
     this.manager.open({
       appId: app.id,
       title: app.name,

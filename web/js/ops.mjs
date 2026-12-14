@@ -48,7 +48,7 @@ const sb = (c) => c.sandbox;
 const vfs = (c) => c.launcher.vfs;
 const st = (c) => c.settings;
 const tb = (c) => c.thebird;
-const frameOf = (w) => w.body.querySelector("iframe");
+const frameOf = (w) => w.engineView?.frame ?? w.body.querySelector("iframe");
 const go = (url, result) => {
   setTimeout(() => location.assign(url), 0);
   return result;

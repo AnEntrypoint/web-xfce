@@ -57,6 +57,8 @@ The GitHub Pages site serves the static desktop. Web apps and the Thebird window
     npm run test:e2e        # live desktop in Chromium (needs npm start)
     npm run test:sandbox    # the picker and sandbox isolation in Chromium (starts its own server)
     THEBIRD_URL=http://127.0.0.1:4173 npm run test:sandbox-thebird   # the same coupling inside an embedded thebird build
+    npm run test:engine-seat                                         # the Terminal window shows the shared engine frame (fake backend)
+    THEBIRD_URL=http://127.0.0.1:4173 npm run test:engine-seat-thebird   # the same with Freddie, craft and the Terminal on one real page
     npm run test:x          # X client against a display, direct
     npm run test:x-view     # the browser X view draws a real X client's frames
     npm run test:x-scope    # token, header and origin rules for displays
