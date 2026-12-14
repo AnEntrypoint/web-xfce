@@ -15,7 +15,7 @@ const finish = ({ results, rows }) => {
   return { checks: results, rowsPassing: passed.length, rowsFailing: failedRows, unknown };
 };
 
-await scenario("shell-parity", { serve: "desktop", settle: 400, finish, fail: (ctx, printed) => printed.rowsFailing.length || printed.unknown.length }, async ({ page, results, errors, sleep, check: kitCheck }) => {
+await scenario("shell-parity", { serve: "desktop", settle: 400, finish, fail: (ctx, printed) => printed.rowsFailing.length || printed.unknown.length }, async ({ page, results, errors, sleep, park, check: kitCheck }) => {
   const check = (rowIds, name, passed) => kitCheck(name, passed, "", rowIds);
   const topOrder = await page.evaluate(() => [...document.querySelectorAll("#panel-top > [data-plugin]")].map((n) => n.dataset.plugin));
   const expectedTop = ["applicationsmenu", "tasklist", "separator", "pager", "separator", "systray", "separator", "clock", "separator", "actions"];
@@ -89,7 +89,8 @@ await scenario("shell-parity", { serve: "desktop", settle: 400, finish, fail: (c
   const shade = await page.evaluate(() => { const b = document.querySelector(".window .window-buttons-right button"); b.click(); return document.querySelector(".window").classList.contains("shaded"); });
   check([], "shade button (no row)", shade);
 
-  await page.evaluate(() => { document.activeElement?.blur?.(); window.webxfce.switchWorkspace(0); });
+  await park();
+  await page.evaluate(() => window.webxfce.switchWorkspace(0));
   await page.keyboard.press("Control+F2");
   await sleep(100);
   const wsAfter = await page.evaluate(() => window.webxfce.workspaces().current);
@@ -119,6 +120,7 @@ await scenario("shell-parity", { serve: "desktop", settle: 400, finish, fail: (c
   await page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.restore(w.id)));
   await page.evaluate(() => window.webxfce.launch("wordcraft"));
   await sleep(200);
+  await park();
   const beforeCycle = await page.evaluate(() => window.webxfce.windows().find((w) => w.focused)?.id ?? null);
   await page.keyboard.press("Alt+Tab");
   await sleep(100);

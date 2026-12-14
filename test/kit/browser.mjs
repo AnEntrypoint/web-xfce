@@ -44,6 +44,11 @@ export const driver = (page, { close = ".popup", workspace = false } = {}) => {
     await page.evaluate(([selector, home]) => { window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)); document.querySelectorAll(selector).forEach((node) => node.remove()); if (home) window.webxfce.switchWorkspace(0); }, [close, workspace]);
     await sleep(120);
   };
+  const stolen = (ms) => page.waitForFunction(() => document.activeElement?.tagName === "IFRAME", null, { timeout: ms }).then(() => true, () => false);
+  const park = async (first = 8000, quiet = 800) => {
+    await Promise.all(page.frames().filter((frame) => frame !== page.mainFrame()).map((frame) => frame.waitForLoadState("load", { timeout: 20000 }).catch(() => null)));
+    for (let wait = first; await stolen(wait); wait = quiet) await page.evaluate(() => document.activeElement?.blur?.());
+  };
   const surface = () => page.evaluate(() => ({ w: document.getElementById("surface").clientWidth, h: document.getElementById("surface").clientHeight, top: document.getElementById("surface").getBoundingClientRect().top }));
   return {
     api,
@@ -52,6 +57,7 @@ export const driver = (page, { close = ".popup", workspace = false } = {}) => {
     wins,
     closeWindows: () => page.evaluate(() => window.webxfce.windows().forEach((w) => window.webxfce.close(w.id))),
     press,
+    park,
     closeAll,
     surface,
     titles: async () => (await wins()).map((w) => w.title),
