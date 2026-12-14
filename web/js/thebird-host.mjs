@@ -1,4 +1,5 @@
 import { TAGS, listen, trusting, createCalls } from "./channel.mjs";
+import { peekEngineFrame, seatOf } from "./engine-frame.mjs";
 
 const BUILTIN = new Set(["panel:observability", "panel:craft"]);
 
@@ -16,14 +17,7 @@ export class ThebirdHost extends EventTarget {
     this.wanted = new Set();
     this.restoredRects = new Map();
     this.calls = createCalls({ key: "replyTo", prefix: "d" });
-    const registered = (event, message) => {
-      const entry = { ...message.interface, source: event.source };
-      this.interfaces.set(entry.id, entry);
-      this.dispatchEvent(new CustomEvent("change", { detail: { type: message.type, id: entry.id } }));
-      const open = this.windows.get(entry.id);
-      if (open && open.el.isConnected) this.refresh(entry, open);
-      else if (this.wanted.delete(entry.id) || (this.autoOpen && this.shouldAutoOpen(entry) && message.type === "interface.registered")) this.openInterface(entry.id, { raise: false });
-    };
+    const registered = (event, message) => this.register(event.source, message);
     const focused = (event, message) => {
       const open = this.windows.get(message.id);
       if (open?.el.isConnected) this.manager.focus(open);
@@ -46,9 +40,35 @@ export class ThebirdHost extends EventTarget {
       "window.focused": focused,
       "window.closed": (event, message) => this.windows.get(message.id)?.close({ quiet: true }),
     };
-    const fromBackendFrame = (event) => Boolean(this.craft?.frame && event.source === this.craft.frame.contentWindow);
-    const guarded = Object.entries(fromPage).map(([type, run]) => [type, (event, message) => !fromBackendFrame(event) && run(event, message)]);
+    const fromHiddenEngine = (event) => [backend.rootUrl(), backend.terminalUrl()].some((url) => {
+      const engine = peekEngineFrame(url);
+      return engine && event.source === engine.contentWindow && !seatOf(engine);
+    });
+    const guarded = Object.entries(fromPage).map(([type, run]) => [type, (event, message) => !fromHiddenEngine(event) && run(event, message)]);
     listen(window, TAGS.thebird, [{ origin: trusting(window, backend), on: { reply: (event, message) => this.calls.settle(message), ...Object.fromEntries(guarded) } }], "type");
+  }
+
+  register(source, message) {
+    const entry = { ...message.interface, source };
+    this.interfaces.set(entry.id, entry);
+    this.dispatchEvent(new CustomEvent("change", { detail: { type: message.type, id: entry.id } }));
+    const open = this.windows.get(entry.id);
+    if (open && open.el.isConnected) this.refresh(entry, open);
+    else if (this.wanted.delete(entry.id) || (this.autoOpen && this.shouldAutoOpen(entry) && message.type === "interface.registered")) this.openInterface(entry.id, { raise: false });
+  }
+
+  adopt(frame) {
+    const sync = async () => {
+      const listed = await this.send(frame.contentWindow, "list").catch(() => null);
+      if (!listed || !seatOf(frame)) return;
+      const source = frame.contentWindow;
+      const ids = new Set(listed.interfaces.map((entry) => entry.id));
+      for (const [id, entry] of this.interfaces) if (entry.source === source && !ids.has(id)) this.interfaces.delete(id);
+      for (const entry of listed.interfaces) this.register(source, { type: "interface.registered", interface: entry });
+    };
+    frame.addEventListener("load", sync);
+    sync();
+    return () => frame.removeEventListener("load", sync);
   }
 
   shouldAutoOpen(entry) {
@@ -104,7 +124,7 @@ export class ThebirdHost extends EventTarget {
   }
 
   focusTerminal(entry) {
-    const host = this.manager.windows.find((candidate) => candidate.body.querySelector("iframe")?.contentWindow === entry.source);
+    const host = this.manager.windows.find((candidate) => (candidate.engineView?.frame ?? candidate.body.querySelector("iframe"))?.contentWindow === entry.source);
     if (host) this.manager.focus(host);
     else this.launcher.open("thebird");
     this.command(entry.id, "open").catch(() => {});

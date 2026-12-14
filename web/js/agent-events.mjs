@@ -6,8 +6,8 @@
 import { defineSources, matchesTrigger } from "../vendor/gm-events/event-sources.js";
 
 const TYPES = {
-  "window.opened": ["string", "window title", "title, appId", "WordCraft"],
-  "window.focused": ["string", "window title", "title, appId", "Thebird"],
+  "window.opened": ["string", "window title", "title, appId", "Document"],
+  "window.focused": ["string", "window title", "title, appId", "Terminal"],
   "window.closed": ["string", "window title", "title, appId", "Text Editor"],
   "workspace.switched": ["string", "workspace index (0-based) as text", "index, name", "2"],
   notification: ["string", "notification text", "text, app", "Screenshot"],

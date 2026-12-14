@@ -1,3 +1,5 @@
+import { engineFrame } from "./engine-frame.mjs";
+
 export const emptyStatus = (id) => ({
   id,
   state: "idle",
@@ -65,19 +67,8 @@ export const fromLoaderStatus = (app, loaderStatus) => {
   };
 };
 
-const defaultHostFrame = (url) => {
-  const frame = document.createElement("iframe");
-  frame.id = "backend-frame";
-  frame.title = "Backend";
-  frame.src = url;
-  frame.setAttribute("aria-hidden", "true");
-  Object.assign(frame.style, { position: "fixed", width: "1px", height: "1px", border: "0", opacity: "0", pointerEvents: "none", left: "-10px", top: "-10px" });
-  document.body.append(frame);
-  return frame;
-};
-
 export class CraftLoader extends EventTarget {
-  constructor({ backend, hostFrame = defaultHostFrame, timeoutMs = 90000 }) {
+  constructor({ backend, hostFrame = engineFrame, timeoutMs = 90000 }) {
     super();
     this.backend = backend;
     this.hostFrame = hostFrame;

@@ -42,6 +42,7 @@ Witness (Playwright, Chromium; `node server/main.mjs` on port 4200 with `?sandbo
 
 Limits:
 
+- Every Freddie session is also a gm session record in the sandbox's `/workspace/.gm/sessions/<id>.json` under the same id, and every gm session record there is listed and openable in Freddie (thebird docs/freddie-page-host.md, "Sessions shared with the terminal's gm"), so the Terminal window's `gm sessions` and `gm --resume <id>` and the Freddie window show one set of conversations. A Freddie session already open in the hidden host picks up gm turns written meanwhile only after the host page reloads.
 - Sessions, workspaces, attachments and settings persist across a reload in thebird's OPFS folder `thebird-freddie--<id>` (thebird docs/freddie-page-host.md), per sandbox; deleting a sandbox erases it with the workspace folder.
 - The page answers the typert routes of Files, Artifacts, commands and the plugin list (`workspaceFiles`, `sessionArtifacts`, `commands`, `dynamicCordisRunner`, `pluginInventory`) with Freddie's own gateway and services (thebird docs/freddie-page-host.md); terminal, job, plugin-manager, goals, file references, message feedback and session references still answer 404 and their views report an error. Chat, workspaces, sessions, settings (Settings, Plugins, Agent loop is saved and survives a reload), the directory picker, the model list, Files and Artifacts work.
 - The hidden host is the primary Thebird page of the sandbox; a second primary page (another browser tab of the same thebird) would be a second host with its own sessions.
@@ -57,3 +58,22 @@ Limits:
 Witness (same setup as Stage 2): the prompt "Use the bash tool to run: echo BASHOK > bash3.txt && cat bash3.txt . Then use the thebird_desktop tool with action list. Then reply with the single word finished." produced in the Freddie UI "Bash: Run bash echo and cat", "Bash succeeded — now listing desktop interfaces.", "Tool call thebird_desktop · list", "finished", "Ran for 3s · 3 steps"; `bash 'ls /workspace && cat /workspace/bash3.txt'` in the thebird frame returned `bash3.txt\npackage.json\nBASHOK`.
 
 Not done: a background shell command (the page has no process model; the call is refused), and an agent-visible view of the other Thebird windows' terminals.
+
+## One engine frame per desktop
+
+`web/js/engine-frame.mjs` keeps one hidden frame per backend page address. The craft loader (`rootUrl`) and the Freddie tunnel (`terminalUrl`) name the same page, so whichever role starts first boots the thebird engine and the other reuses that frame; the tunnel recognises the frame's `ready` whichever role created it. Witness: with a Freddie window and a craft app open the desktop holds one backend page (it held two before); the Freddie UI lists its sessions and workspaces through the shared frame. The Terminal window is a view of that same frame: it no longer boots a page of its own.
+
+### The Terminal window seats the engine frame
+
+An iframe cannot be moved in the DOM without reloading, so the engine frame itself is what the Terminal window shows. `web/js/engine-seat.mjs` (`seatEngineFrame`) lays the frame over the window's body rectangle and keeps it there; `Launcher.openEngineWindow` calls it when the `thebird` app opens (an app whose address is `backend.rootUrl()`, opened without `options.run`).
+
+- The frame lives in `#surface` with the windows, so the window's z-index is the frame's: every window raised above the Terminal covers it, every window below is covered by it (the window element is moved before the frame in the surface so the equal z-index puts the frame over its own window).
+- A MutationObserver on the window element (style, class, hidden), a ResizeObserver on its body, the window manager's `change` event and the page's `resize` keep the rectangle, z-index, opacity and visibility in step with drags, resizes, maximize, tiling, shading, minimize and workspace switches. The bottom-right corner (the resize grip) is clipped out of the frame so the grip stays reachable.
+- The frame takes the pointer only while its window is the active one and is not being moved or resized; a click on an inactive Terminal lands on the window, which raises and focuses it (`frame.focus()`), and later clicks reach the terminal. Parent `blur` with the frame as `activeElement` also raises the window.
+- Minimizing, shading or leaving the workspace parks the frame (`visibility: hidden`, off screen, same size, no pointer). Closing the window releases the seat the same way: the frame keeps its size so the terminal is not reflowed, its document is never reloaded, and Freddie and the craft loader keep using it. Reopening the Terminal seats the same page, with the same tabs and scrollback.
+- While seated the frame is the visible thebird page, so its `interface.*` and `window.*` messages are accepted (`ThebirdHost`); an unseated engine frame's are dropped as before. Seating asks the page for its `list` and registers the answer (`ThebirdHost.adopt`), so interfaces registered while it was hidden appear, and `focusTerminal` finds the window by the seated frame.
+- `peekEngineFrame(...).contentWindow` is unchanged, so the Freddie tunnel and the craft loader keep working while the frame is seated.
+
+What still boots a page of its own: a second Terminal window (the engine frame has one seat), a Terminal opened with a command (`options.run`, the page runs it at load, `?run=` is another address), and "New terminal window" (`?embed=term`, the page's own extra terminal session). Each is a separate thebird page and engine, as before.
+
+Witness (2026-12-14, Chromium, thebird built from `scripts/build-pages.mjs` served on 127.0.0.1): Freddie, WordCraft's figcraft and the Terminal open together hold one backend frame (two before this change); typing `echo seated-ok` in the window prints it; dragging, resizing, maximizing, minimizing and closing the window keep the frame on the window body without a reload. `npm run test:engine-seat` (a fake backend page, no thebird needed) and `THEBIRD_URL=... npm run test:engine-seat-thebird` (the real pair) grade it.

@@ -29,7 +29,7 @@
   "apps": [
     {
       "id": "cadcraft",
-      "name": "CADCraft",
+      "name": "CAD Drawing",
       "icon": "◬",
       "kind": "craft",
       "url": "{backend}/sites/cadcraft/",
@@ -46,7 +46,7 @@
     },
     {
       "id": "deckcraft",
-      "name": "DeckCraft",
+      "name": "Presentation",
       "icon": "▤",
       "kind": "craft",
       "url": "{backend}/sites/deckcraft/",
@@ -63,7 +63,7 @@
     },
     {
       "id": "designcraft",
-      "name": "DesignCraft",
+      "name": "Page Layout",
       "icon": "◧",
       "kind": "craft",
       "url": "{backend}/sites/designcraft/",
@@ -76,7 +76,7 @@
     },
     {
       "id": "effectcraft",
-      "name": "EffectCraft",
+      "name": "Visual Effects",
       "icon": "✦",
       "kind": "craft",
       "url": "{backend}/sites/effectcraft/",
@@ -91,7 +91,7 @@
     },
     {
       "id": "figcraft",
-      "name": "FigCraft",
+      "name": "Interface Design",
       "icon": "◈",
       "kind": "craft",
       "url": "{backend}/sites/figcraft/",
@@ -106,7 +106,7 @@
     },
     {
       "id": "filmcraft",
-      "name": "FilmCraft",
+      "name": "Video",
       "icon": "🎬",
       "kind": "craft",
       "url": "{backend}/sites/filmcraft/",
@@ -124,7 +124,7 @@
     },
     {
       "id": "gridcraft",
-      "name": "GridCraft",
+      "name": "Spreadsheet",
       "icon": "▦",
       "kind": "craft",
       "url": "{backend}/sites/gridcraft/",
@@ -144,7 +144,7 @@
     },
     {
       "id": "lightcraft",
-      "name": "LightCraft",
+      "name": "Photo Library",
       "icon": "☀",
       "kind": "craft",
       "url": "{backend}/sites/lightcraft/",
@@ -159,7 +159,7 @@
     },
     {
       "id": "pdfcraft",
-      "name": "PDFCraft",
+      "name": "PDF Document",
       "icon": "📄",
       "kind": "craft",
       "url": "{backend}/sites/pdfcraft/",
@@ -174,7 +174,7 @@
     },
     {
       "id": "photocraft",
-      "name": "PhotoCraft",
+      "name": "Image",
       "icon": "◉",
       "kind": "craft",
       "url": "{backend}/sites/photocraft/",
@@ -191,7 +191,7 @@
     },
     {
       "id": "soundcraft",
-      "name": "SoundCraft",
+      "name": "Audio",
       "icon": "♫",
       "kind": "craft",
       "url": "{backend}/sites/soundcraft/",
@@ -212,7 +212,7 @@
     },
     {
       "id": "vectorcraft",
-      "name": "VectorCraft",
+      "name": "Vector Drawing",
       "icon": "✒",
       "kind": "craft",
       "url": "{backend}/sites/vectorcraft/",
@@ -230,7 +230,7 @@
     },
     {
       "id": "wordcraft",
-      "name": "WordCraft",
+      "name": "Document",
       "icon": "✎",
       "kind": "craft",
       "url": "{backend}/sites/wordcraft/",
@@ -274,12 +274,23 @@
     },
     {
       "id": "thebird",
-      "name": "Thebird",
+      "name": "Terminal",
       "icon": "🐦",
       "kind": "web",
       "url": "{backend}/",
       "width": 980,
       "height": 620
+    },
+    {
+      "id": "servers",
+      "name": "Servers",
+      "icon": "\ud83d\udda7",
+      "kind": "servers",
+      "width": 520,
+      "height": 320,
+      "categories": [
+        "Network"
+      ]
     },
     {
       "id": "freddie",

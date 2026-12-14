@@ -46,6 +46,8 @@ Freddie is the front end for thebird: its web UI opens as the Freddie app window
 
 The `freddie` row of web/js/hosts.mjs holds the host address and the probe ([docs/hosts.md](docs/hosts.md)). Running the host inside thebird's in-page engine, so the hosted page needs no server, is the next stage.
 
+The model, base URL and API key every agent on the desktop uses (Freddie, the Terminal's gm) are one setting: Settings Manager, Agent pane. It edits the thebird page's `THEBIRD_GM`, which the in-page Freddie host reads too. It needs the backend page on the desktop's origin, like the craft loader.
+
 ## Hosted page
 
 The GitHub Pages site serves the static desktop. Web apps and the Thebird window work there; native X apps and edge processes show a notice and need the local server.
@@ -55,6 +57,8 @@ The GitHub Pages site serves the static desktop. Web apps and the Thebird window
     npm run test:e2e        # live desktop in Chromium (needs npm start)
     npm run test:sandbox    # the picker and sandbox isolation in Chromium (starts its own server)
     THEBIRD_URL=http://127.0.0.1:4173 npm run test:sandbox-thebird   # the same coupling inside an embedded thebird build
+    npm run test:engine-seat                                         # the Terminal window shows the shared engine frame (fake backend)
+    THEBIRD_URL=http://127.0.0.1:4173 npm run test:engine-seat-thebird   # the same with Freddie, craft and the Terminal on one real page
     npm run test:x          # X client against a display, direct
     npm run test:x-view     # the browser X view draws a real X client's frames
     npm run test:x-scope    # token, header and origin rules for displays

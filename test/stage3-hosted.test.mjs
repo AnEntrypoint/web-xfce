@@ -15,7 +15,7 @@ await scenario("stage3", { pageErrors: true, settle: 400 }, async ({ page, check
   await page.keyboard.press("Enter");
   await sleep(400);
   const after = await titles();
-  check("enterLaunchesWordcraft", after.includes("WordCraft"));
+  check("enterLaunchesWordcraft", after.includes("Document"));
   check("finderClosesAfterLaunch", !after.includes("Application Finder"));
 
   await page.mouse.move(683, 795);

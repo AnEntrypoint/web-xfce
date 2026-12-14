@@ -2,30 +2,20 @@
 // responses (event streams included) back. Contract: docs/freddie-host.md; machinery: docs/channels.md.
 
 import { TAGS, frames, listen, post, createRelay, createGate } from "./channel.mjs";
+import { engineFrame, peekEngineFrame } from "./engine-frame.mjs";
 
 const UI = "iframe[data-freddie-ui]";
 
 export const installFreddieTunnel = ({ backend, win = window } = {}) => {
   const relay = createRelay({ alive: () => new Set(frames(win, UI)) });
   const gate = createGate();
-  let host = null;
-
-  const hostFrame = () => {
-    if (host) return host;
-    host = win.document.createElement("iframe");
-    host.hidden = true;
-    host.dataset.freddieHost = "1";
-    host.title = "Freddie host";
-    host.src = backend.terminalUrl();
-    win.document.body.append(host);
-    return host;
-  };
+  const hostFrame = () => engineFrame(backend.terminalUrl(), win);
 
   const sendToHost = (message) => post(hostFrame().contentWindow, TAGS.tunnel, message, backend.origin);
   const answer = (event, message) => relay.reply(message, { keep: message.kind !== "end" && message.kind !== "fail", transfer: message.bytes ? [message.bytes.buffer] : [] });
 
   const stop = listen(win, TAGS.tunnel, [
-    { is: (source) => host !== null && source === host.contentWindow, origin: (origin) => origin === backend.origin, on: { ready: () => gate.open(), "*": answer } },
+    { is: (source) => source === peekEngineFrame(backend.terminalUrl(), win)?.contentWindow, origin: (origin) => origin === backend.origin, on: { ready: () => gate.open(), "*": answer } },
     {
       is: (source) => frames(win, UI).includes(source),
       origin: (origin) => origin === win.location.origin,
@@ -41,8 +31,5 @@ export const installFreddieTunnel = ({ backend, win = window } = {}) => {
       },
     },
   ]);
-  return () => {
-    stop();
-    host?.remove();
-  };
+  return stop;
 };

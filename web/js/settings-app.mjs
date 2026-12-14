@@ -1,6 +1,8 @@
 import { el } from "./dom.mjs";
+import { agentSettingsForm } from "./agent-settings.mjs";
 
 export const PANES = [
+  ["Agent", []],
   ["Appearance", ["xsettings"]],
   ["Desktop", ["xfce4-desktop", "desktop-icons"]],
   ["Display", ["displays"]],
@@ -41,13 +43,14 @@ export const kindOf = (value) => {
   return "text";
 };
 
-export const openSettingsManager = ({ manager, settings, app, pane = "Appearance" }) => {
+export const openSettingsManager = ({ manager, settings, app, pane = "Appearance", agentFrame = null }) => {
   const width = Number(settings.get("xfce4-settings-manager", "last/window-width") ?? 640);
   const height = Number(settings.get("xfce4-settings-manager", "last/window-height") ?? 500);
   const search = el("input", { class: "sm-search", type: "search", placeholder: "Search", "aria-label": "Search settings" });
   const rows = el("div", { class: "sm-rows" });
   const nav = el("div", { class: "sm-nav" });
   let current = pane;
+  let agentForm = null;
 
   const control = (channel, path, value) => {
     const kind = kindOf(value);
@@ -69,7 +72,10 @@ export const openSettingsManager = ({ manager, settings, app, pane = "Appearance
         items.push(el("label", { class: "sm-row" }, el("span", { class: "sm-path", text: path }), control(channel, path, String(value))));
       }
     }
-    rows.replaceChildren(...items);
+    const agent = current === "Agent" && agentFrame;
+    if (agent) agentForm ??= agentSettingsForm({ frame: agentFrame });
+    rows.replaceChildren(...(agent ? [agentForm] : items));
+    search.hidden = Boolean(agent);
     displayInfo.hidden = current !== "Display";
     displayInfo.textContent = "Active profile: " + (settings.get("displays", "ActiveProfile") ?? "Default") + " · This screen: " + window.innerWidth + "x" + window.innerHeight;
     nav.querySelectorAll(".sm-pane").forEach((button) => button.classList.toggle("selected", button.dataset.pane === current));

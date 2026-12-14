@@ -1,4 +1,6 @@
 import { el } from "./dom.mjs";
+import { engineFrame, seatOf } from "./engine-frame.mjs";
+import { seatEngineFrame } from "./engine-seat.mjs";
 import { openPopup } from "./popup.mjs";
 import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
@@ -251,6 +253,29 @@ export class Launcher {
       paint();
     };
     this.manager.addEventListener("change", listener);
+    paint();
+  }
+
+  openServers(app) {
+    const host = this.thebird;
+    const list = el("div", { class: "servers-list" });
+    const paint = () => {
+      const servers = [...host.interfaces.values()].filter((entry) => entry.kind === "webserver");
+      list.replaceChildren(...(servers.length
+        ? servers.map((entry) =>
+            el("div", { class: "servers-row", "data-interface": entry.id },
+              el("span", { class: "servers-title", text: entry.title ?? entry.id }),
+              el("span", { class: "servers-url", text: entry.url ?? "" }),
+              el("button", { class: "servers-open", text: "Open", on: { click: () => host.openInterface(entry.id) } }),
+              el("button", { class: "servers-stop", text: "Stop", on: { click: () => host.command(entry.id, "close").catch((error) => this.announce(error.message)) } })))
+        : [el("div", { class: "servers-empty", text: "No server is listening. One started in a terminal appears here by itself." })]));
+    };
+    const live = () => {
+      if (!list.isConnected) host.removeEventListener("change", live);
+      else paint();
+    };
+    this.manager.open({ appId: app.id, title: app.name, icon: app.icon, width: app.width, height: app.height, render: (body) => body.append(list) });
+    host.addEventListener("change", live);
     paint();
   }
 
@@ -587,9 +612,10 @@ export class Launcher {
     else if (app.kind === "editor") this.openEditor(app, options);
     else if (app.kind === "finder") this.openFinder(app);
     else if (app.kind === "taskmanager") this.openTaskManager(app);
+    else if (app.kind === "servers") this.openServers(app);
     else if (app.kind === "browser") this.openBrowser(app, options);
     else if (app.kind === "freddie") this.openFreddie(app);
-    else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane });
+    else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane, agentFrame: () => engineFrame(this.backend.rootUrl()) });
     else if (app.kind === "filemanager") this.openFileManager(app, options);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
     else this.openWeb(app, options);
@@ -617,7 +643,19 @@ export class Launcher {
     });
   }
 
+  openEngineWindow(app) {
+    const frame = engineFrame(this.backend.rootUrl());
+    let seat = null;
+    let stopAdopting = null;
+    const win = this.manager.open({ appId: app.id, title: app.name, icon: app.icon, width: app.width, height: app.height, onClose: () => { stopAdopting?.(); seat?.release(); } });
+    seat = seatEngineFrame(frame, win);
+    win.engineView = seat;
+    stopAdopting = this.thebird?.adopt(frame);
+    return win;
+  }
+
   openWeb(app, options = {}) {
+    if (!options.run && this.backend.appUrl(app) === this.backend.rootUrl() && !seatOf(engineFrame(this.backend.rootUrl()))) return this.openEngineWindow(app);
     this.manager.open({
       appId: app.id,
       title: app.name,
@@ -641,15 +679,15 @@ export class Launcher {
     openPopup({
       anchor,
       items: [
-        { header: "Web and Thebird" },
+        { header: "Web and Terminal" },
         ...group("web"),
         { separator: true },
         { header: "Artcraft" },
         ...group("craft"),
         { separator: true },
         { header: "System" },
-        ...["finder", "filemanager", "taskmanager", "settings", "browser"].flatMap((kind) => group(kind)),
-        ...(this.thebird?.interfaces.size ? [{ separator: true }, { header: "Thebird" }, ...this.thebird.menuItems()] : []),
+        ...["finder", "filemanager", "taskmanager", "servers", "settings", "browser"].flatMap((kind) => group(kind)),
+        ...(this.thebird?.interfaces.size ? [{ separator: true }, { header: "Terminal" }, ...this.thebird.menuItems()] : []),
         { separator: true },
         { label: "⇄  Switch sandbox…", action: () => openPicker() },
       ],

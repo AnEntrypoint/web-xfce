@@ -1,6 +1,6 @@
 # Birdman in the embedded Thebird window
 
-Thebird runs in an iframe of the desktop (the Thebird app window and the hidden craft frame). Birdman's extension answers only the top window of the tab it is active on, so the agent in an embedded window reaches the browser through the desktop page.
+Thebird runs in an iframe of the desktop (the one engine frame, which the Thebird app window shows when it is open and which is hidden otherwise; a second Terminal window or a command window adds an iframe of its own). Birdman's extension answers only the top window of the tab it is active on, so the agent in an embedded window reaches the browser through the desktop page.
 
 ## How a message travels
 

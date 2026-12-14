@@ -40,7 +40,7 @@ Run on a local desktop: `node server/main.mjs` served the desktop, and the same 
 **File appears in Documents, open in WordCraft.** Rule `events.when({ type: "file.created", match: "/home/user/Documents/" }, { do: "open" })`.
 
 - A `.docx` written to `/home/user/Pictures/` opened no WordCraft window (`openRuleIgnoresOtherFolders`).
-- `vfs.write("/home/user/Documents/report.docx", ...)` produced, in order: `file.created /home/user/Documents/report.docx`, `window.opened WordCraft`, `window.focused WordCraft`. The window's title became `WordCraft — report.docx` and `craftDocument` read `{ path: "/home/user/Documents/report.docx", ready: true, hostBridge: true, opened: 1 }`: the app was loaded, said ready, and received the file.
+- `vfs.write("/home/user/Documents/report.docx", ...)` produced, in order: `file.created /home/user/Documents/report.docx`, `window.opened Document`, `window.focused Document`. The window's title became `WordCraft — report.docx` and `craftDocument` read `{ path: "/home/user/Documents/report.docx", ready: true, hostBridge: true, opened: 1 }`: the app was loaded, said ready, and received the file.
 - After `events.off(rule)`, a second `.docx` in Documents opened nothing.
 
 **Window closes, notify me.** Rule `events.when({ type: "window.closed", match: "Text Editor" }, { do: "notify", text: "{value} was closed" })`.

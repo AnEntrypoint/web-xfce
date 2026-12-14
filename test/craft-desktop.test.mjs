@@ -9,7 +9,7 @@ await scenario("craft-desktop", { serve: "static", viewport: { width: 1536, heig
   check("registryHas13", craftApps.length === 13);
   await page.click(".app-menu-button");
   await sleep(150);
-  const menu = await page.evaluate(() => ({ header: [...document.querySelectorAll(".popup-header")].some((node) => node.textContent === "Artcraft"), items: [...document.querySelectorAll(".popup-item")].filter((node) => /craft/i.test(node.textContent)).length }));
+  const menu = await page.evaluate(() => { const nodes = [...document.querySelectorAll(".popup-header, .popup-item, .popup-separator")]; const at = nodes.findIndex((node) => node.textContent === "Artcraft"); let items = 0; for (const node of nodes.slice(at + 1)) { if (!node.classList.contains("popup-item")) break; items++; } return { header: at >= 0, items }; });
   check("menuHasArtcraft", menu.header && menu.items >= 13);
   await page.evaluate(() => document.querySelectorAll(".popup").forEach((node) => node.remove()));
 
@@ -58,17 +58,17 @@ await scenario("craft-desktop", { serve: "static", viewport: { width: 1536, heig
   await page.evaluate(() => window.__fakeCraft.gate.figcraft());
   await sleep(400);
   const running = await page.evaluate(() => ({ src: document.querySelector(".craft-frame")?.getAttribute("src") ?? "", footer: document.querySelector(".craft-status")?.textContent ?? "" }));
-  check("windowShowsRunningBuild", running.src === "about:blank#figcraft-0.20.0" && running.footer.includes("0.20.0") && running.footer.includes("verified"));
+  check("windowShowsRunningBuild", running.src.startsWith("about:blank#figcraft-0.20.0") && running.footer.includes("0.20.0") && running.footer.includes("verified"));
 
   await page.evaluate(() => window.__fakeCraft.set("figcraft", { pending: "0.20.1", latest: "0.20.1" }));
   await sleep(300);
   const offer = await page.evaluate(() => ({ footer: document.querySelector(".craft-status")?.textContent ?? "", indicator: document.querySelector(".craft-indicator")?.textContent ?? "", hidden: document.querySelector(".craft-indicator")?.hidden, toasts: [...document.querySelectorAll("#toasts .toast")].map((node) => node.textContent) }));
-  check("updateOfferedWithoutReplacingBuild", offer.footer.includes("0.20.0 running") && offer.footer.includes("0.20.1") && running.src.endsWith("0.20.0"));
+  check("updateOfferedWithoutReplacingBuild", offer.footer.includes("0.20.0 running") && offer.footer.includes("0.20.1") && running.src.startsWith("about:blank#figcraft-0.20.0"));
   check("panelOffersSwitch", offer.hidden === false && offer.indicator.includes("switch now"));
   check("toastOffersSwitch", offer.toasts.some((text) => text.includes("0.20.1") && text.includes("Switch now")));
   await page.evaluate(() => [...document.querySelectorAll(".toast-action")][0]?.click());
   await sleep(500);
-  check("switchRunsAndWindowMovesToNewBuild", (await page.evaluate(() => window.__fakeCraft.calls.includes("switch:figcraft"))) && (await page.evaluate(() => document.querySelector(".craft-frame")?.getAttribute("src"))) === "about:blank#figcraft-0.20.1");
+  check("switchRunsAndWindowMovesToNewBuild", (await page.evaluate(() => window.__fakeCraft.calls.includes("switch:figcraft"))) && (await page.evaluate(() => document.querySelector(".craft-frame")?.getAttribute("src"))).startsWith("about:blank#figcraft-0.20.1"));
 
   await page.locator('.desk-icon[data-app="pdfcraft"]').dblclick();
   await sleep(500);

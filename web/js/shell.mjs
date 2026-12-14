@@ -113,7 +113,7 @@ export class Shell {
     const css = [...document.styleSheets].map((sheet) => { try { return [...sheet.cssRules].map((rule) => rule.cssText).join("\n"); } catch { return ""; } }).join("\n");
     const stage = document.createElement("div");
     stage.innerHTML = document.body.innerHTML;
-    stage.querySelectorAll("script, #toasts, #region-picker, #backend-frame").forEach((node) => node.remove());
+    stage.querySelectorAll("script, #toasts, #region-picker, #backend-frame:not([data-seated])").forEach((node) => node.remove());
     stage.querySelectorAll("iframe").forEach((frame) => {
       const placeholder = document.createElement("div");
       placeholder.className = frame.className;

@@ -76,7 +76,7 @@ await scenario("agent-events", { profile: true, settle: 0, finish }, async ({ pa
   const wordcraft = await until(() => page.evaluate(() => window.webxfce.windows().find((w) => w.appId === "wordcraft") ?? null), 8000);
   const afterFile = await since(mark);
   check("documentsFileOpensWordCraft", Boolean(wordcraft));
-  check("openedWindowIsWordCraft", wordcraft?.title.startsWith("WordCraft") ?? false);
+  check("openedWindowIsWordCraft", wordcraft?.title.startsWith("Document") ?? false);
   const delivered = wordcraft ? await until(() => page.evaluate(([id, file]) => { const doc = window.webxfce.craftDocument(id); return doc?.path === file && doc.opened >= 1 ? doc : null; }, [wordcraft.id, DOCS + "report.docx"]), 90000) : null;
   check("openedWindowHoldsTheFile", Boolean(delivered));
   seen.delivered = delivered;
