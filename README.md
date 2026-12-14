@@ -18,6 +18,10 @@ Environment: PORT (8800), HOST (127.0.0.1), THEBIRD_URL (http://127.0.0.1:4173),
 - web/js: ES modules, no bundler. xview.mjs is the X view; launcher.mjs opens apps and windows; wm.mjs, window.mjs, panel.mjs, desktop.mjs, popup.mjs and api.mjs hold the rest.
 - web/xclient/xclient.cjs: the X client used for edge processes. It runs under host Node and under the edge runtime.
 
+## Sandboxes
+
+The desktop starts on a picker: choose, create, rename and delete sandboxes, browsed as a grid or a list. A sandbox is a named, independent desktop with its own windows, settings, files, bookmarks, wallpaper and thebird workspace folder; `?sandbox=<id>` opens one directly and `default` keeps the unprefixed storage keys. See [docs/sandboxes.md](docs/sandboxes.md).
+
 ## Native X apps and the X view
 
 The browser speaks X11 wire protocol over the display socket: connection setup with the cookie, then GetImage on the root window about 12 times a second, painted to a canvas. Input is not forwarded yet, so the view is read-only. Nothing VNC-like runs.
@@ -40,7 +44,7 @@ Freddie is the front end for thebird: its web UI opens as the Freddie app window
 
     npx @freddie/freddie web --port 3080 --no-open
 
-web/js/freddie.mjs holds the host address and the probe. Running the host inside thebird's in-page engine, so the hosted page needs no server, is the next stage.
+The `freddie` row of web/js/hosts.mjs holds the host address and the probe ([docs/hosts.md](docs/hosts.md)). Running the host inside thebird's in-page engine, so the hosted page needs no server, is the next stage.
 
 ## Hosted page
 
@@ -49,6 +53,8 @@ The GitHub Pages site serves the static desktop. Web apps and the Thebird window
 ## Tests
 
     npm run test:e2e        # live desktop in Chromium (needs npm start)
+    npm run test:sandbox    # the picker and sandbox isolation in Chromium (starts its own server)
+    THEBIRD_URL=http://127.0.0.1:4173 npm run test:sandbox-thebird   # the same coupling inside an embedded thebird build
     npm run test:x          # X client against a display, direct
     npm run test:x-view     # the browser X view draws a real X client's frames
     npm run test:x-scope    # token, header and origin rules for displays

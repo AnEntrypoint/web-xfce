@@ -2,6 +2,7 @@ import { el } from "./dom.mjs";
 import { openPopup } from "./popup.mjs";
 import { HOME, TRASH, joinPath, baseName } from "./vfs.mjs";
 import { parseChord, keyNames, sameMods } from "./keyboard.mjs";
+import { KEYS, storage as sandboxStorage } from "./sandbox.mjs";
 
 const WALLPAPERS = ["wallpaper-xfce", "wallpaper-dusk", "wallpaper-slate"];
 const COLUMN = 81;
@@ -22,7 +23,7 @@ export class Desktop {
     this.vfs = launcher.vfs ?? null;
     this.showHidden = false;
     this.clipboard = null;
-    this.wallpaper = Math.max(0, WALLPAPERS.indexOf(localStorage.getItem("wallpaper")));
+    this.wallpaper = Math.max(0, WALLPAPERS.indexOf(sandboxStorage.getItem(KEYS.wallpaper)));
     this.applyWallpaper();
     this.renderIcons();
     root.addEventListener("contextmenu", (event) => this.onContextMenu(event));
@@ -330,7 +331,7 @@ export class Desktop {
   applyWallpaper() {
     this.root.classList.remove(...WALLPAPERS);
     this.root.classList.add(WALLPAPERS[this.wallpaper]);
-    localStorage.setItem("wallpaper", WALLPAPERS[this.wallpaper]);
+    sandboxStorage.setItem(KEYS.wallpaper, WALLPAPERS[this.wallpaper]);
   }
 
   nextWallpaper() {

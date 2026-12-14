@@ -1,4 +1,5 @@
-const SIGN = "thebirdDesktop";
+import { TAGS, listen, trusting, createCalls } from "./channel.mjs";
+
 const BUILTIN = new Set(["panel:observability", "panel:craft"]);
 
 export class ThebirdHost extends EventTarget {
@@ -14,60 +15,40 @@ export class ThebirdHost extends EventTarget {
     this.windows = new Map();
     this.wanted = new Set();
     this.restoredRects = new Map();
-    this.replies = new Map();
-    this.counter = 0;
-    window.addEventListener("message", (event) => this.onMessage(event));
-  }
-
-  trusted(event) {
-    return event.origin === location.origin || (this.backend.origin !== null && event.origin === this.backend.origin);
-  }
-
-  fromBackendFrame(event) {
-    return Boolean(this.craft?.frame && event.source === this.craft.frame.contentWindow);
-  }
-
-  onMessage(event) {
-    const message = event.data;
-    if (!message || message[SIGN] !== 1 || !this.trusted(event)) return;
-    if (message.type === "reply") {
-      const waiting = this.replies.get(message.replyTo);
-      if (waiting) {
-        this.replies.delete(message.replyTo);
-        waiting(message);
-      }
-      return;
-    }
-    if (this.fromBackendFrame(event)) return;
-    if (message.type === "notify" && message.notification) {
-      const { title, body } = message.notification;
-      this.shell.notify(body ? title + ": " + body : title, null, 4000, "thebird-almostnode");
-      return;
-    }
-    if (message.type === "interface.registered" || message.type === "interface.updated") {
+    this.calls = createCalls({ key: "replyTo", prefix: "d" });
+    const registered = (event, message) => {
       const entry = { ...message.interface, source: event.source };
       this.interfaces.set(entry.id, entry);
       this.dispatchEvent(new CustomEvent("change", { detail: { type: message.type, id: entry.id } }));
       const open = this.windows.get(entry.id);
       if (open && open.el.isConnected) this.refresh(entry, open);
       else if (this.wanted.delete(entry.id) || (this.autoOpen && this.shouldAutoOpen(entry) && message.type === "interface.registered")) this.openInterface(entry.id, { raise: false });
-      return;
-    }
-    if (message.type === "interface.removed") {
-      this.interfaces.delete(message.id);
-      this.windows.get(message.id)?.close();
-      this.dispatchEvent(new CustomEvent("change", { detail: { type: message.type, id: message.id } }));
-      return;
-    }
-    if (message.type === "window.opened") {
-      if (this.interfaces.has(message.id)) this.openInterface(message.id);
-    } else if (message.type === "window.focused") {
+    };
+    const focused = (event, message) => {
       const open = this.windows.get(message.id);
       if (open?.el.isConnected) this.manager.focus(open);
       else if (this.interfaces.has(message.id)) this.openInterface(message.id);
-    } else if (message.type === "window.closed") {
-      this.windows.get(message.id)?.close({ quiet: true });
-    }
+    };
+    const fromPage = {
+      notify: (event, message) => {
+        if (!message.notification) return;
+        const { title, body } = message.notification;
+        this.shell.notify(body ? title + ": " + body : title, null, 4000, "thebird-almostnode");
+      },
+      "interface.registered": registered,
+      "interface.updated": registered,
+      "interface.removed": (event, message) => {
+        this.interfaces.delete(message.id);
+        this.windows.get(message.id)?.close();
+        this.dispatchEvent(new CustomEvent("change", { detail: { type: message.type, id: message.id } }));
+      },
+      "window.opened": (event, message) => this.interfaces.has(message.id) && this.openInterface(message.id),
+      "window.focused": focused,
+      "window.closed": (event, message) => this.windows.get(message.id)?.close({ quiet: true }),
+    };
+    const fromBackendFrame = (event) => Boolean(this.craft?.frame && event.source === this.craft.frame.contentWindow);
+    const guarded = Object.entries(fromPage).map(([type, run]) => [type, (event, message) => !fromBackendFrame(event) && run(event, message)]);
+    listen(window, TAGS.thebird, [{ origin: trusting(window, backend), on: { reply: (event, message) => this.calls.settle(message), ...Object.fromEntries(guarded) } }], "type");
   }
 
   shouldAutoOpen(entry) {
@@ -139,17 +120,11 @@ export class ThebirdHost extends EventTarget {
     return [...this.interfaces.values()].map((entry) => entry.source).find(Boolean) ?? null;
   }
 
-  send(target, op, extra = {}, timeoutMs = 5000) {
-    if (!target) return Promise.reject(new Error("no thebird page is connected"));
-    const replyTo = "d" + ++this.counter;
-    return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => { this.replies.delete(replyTo); reject(new Error("thebird did not answer " + op)); }, timeoutMs);
-      this.replies.set(replyTo, (reply) => {
-        clearTimeout(timer);
-        reply.ok ? resolve(reply.result) : reject(new Error(reply.error));
-      });
-      target.postMessage({ [SIGN]: 1, replyTo, op, ...extra }, "*");
-    });
+  async send(target, op, extra = {}, timeoutMs = 5000) {
+    if (!target) throw new Error("no thebird page is connected");
+    const reply = await this.calls.request((replyTo) => target.postMessage({ ...TAGS.thebird, replyTo, op, ...extra }, "*"), { timeout: timeoutMs, error: "thebird did not answer " + op });
+    if (!reply.ok) throw new Error(reply.error);
+    return reply.result;
   }
 
   fs(request) {

@@ -1,39 +1,15 @@
-import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath, pathToFileURL } from "node:url";
+import { scenario, startDesktop } from "../kit/kit.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const thebird = process.env.THEBIRD_DIR ?? "/data/workspace/thebird";
-const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? "/data/workspace/ccvdemo/node_modules/playwright-core/index.js");
-const bounded = (promise, ms, fallback) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(fallback), ms))]);
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const verdict = { tabUrlPrefix: "thebird", drawnLine: true, displaysAfterClose: 0, pageErrors: (errors) => errors.length === 0 };
 
-process.env.THEBIRD_WISP_ALLOW_LOCAL_PORTS = process.env.THEBIRD_WISP_ALLOW_LOCAL_PORTS ?? "6100-6199";
-const { startRelay } = await import(pathToFileURL(path.join(thebird, "src", "relay.js")).href);
-const relay = await startRelay({ port: 0, projectRoot: thebird, log: () => {} });
-const port = Number(process.env.PORT ?? 8811);
-const desk = "http://127.0.0.1:" + port + "/";
-const server = spawn(process.execPath, [path.join(root, "server", "main.mjs")], {
-  cwd: root,
-  env: { ...process.env, PORT: String(port), THEBIRD_URL: relay.url.replace(/\/$/, "") },
-  stdio: ["ignore", "pipe", "pipe"],
-});
-server.stderr.on("data", (chunk) => process.stderr.write(chunk));
-const checks = { thebird: relay.url };
-const pageErrors = [];
-let browser;
-try {
-  for (let i = 0; i < 50; i++) {
-    if (await fetch(desk + "api/config").then((r) => r.ok, () => false)) break;
-    await sleep(200);
-  }
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
-  const context = await browser.newContext({ viewport: { width: 1366, height: 800 } });
+await scenario("edge-app", { boot: false, viewport: { width: 1366, height: 800 }, errorLimit: 400, verdict }, async ({ page, context, results: checks, root, errors, sleep, defer, relay: newRelay }) => {
+  const relay = await newRelay();
+  const desktop = await startDesktop({ THEBIRD_URL: relay.url.replace(/\/$/, "") });
+  defer(desktop.stop);
+  const desk = desktop.url + "?sandbox=default";
+  checks.thebird = relay.url;
   if (process.env.SHIM_MISSING_MODULE === "1") await context.route(/\/web\/vendor\/fx\/curl-fetch\.js$/, (route) => route.fulfill({ status: 200, contentType: "text/javascript", body: "export default {};" }));
-  const page = await context.newPage();
-  page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.goto(desk, { waitUntil: "load" });
   await page.locator(".desk-icon", { hasText: "Edge X demo" }).dblclick();
   await page.waitForFunction(() => document.querySelectorAll(".window").length >= 2, null, { timeout: 15000 });
@@ -57,14 +33,6 @@ try {
   await page.screenshot({ path: path.join(root, ".runtime", "edge-app.png") });
   await page.locator(".window", { hasText: "Edge X demo display" }).locator(".window-close").click();
   await sleep(2500);
-  checks.displaysAfterClose = (await (await fetch(desk + "api/config")).json()).displays.length;
-} catch (error) {
-  checks.error = String(error.message ?? error).slice(0, 400);
-}
-checks.pageErrors = pageErrors;
-const ok = checks.tabUrlPrefix === "thebird" && checks.drawnLine === true && checks.displaysAfterClose === 0 && pageErrors.length === 0 && !checks.error;
-console.log(JSON.stringify({ ...checks, ok }, null, 2));
-await bounded(browser?.close() ?? Promise.resolve(), 15000, null);
-server.kill("SIGTERM");
-await bounded(relay.close(), 15000, null);
-process.exit(ok ? 0 : 1);
+  checks.displaysAfterClose = (await (await fetch(desktop.url + "api/config")).json()).displays.length;
+  checks.pageErrors = errors;
+});

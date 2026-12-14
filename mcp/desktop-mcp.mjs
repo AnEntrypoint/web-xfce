@@ -1,8 +1,14 @@
 import readline from "node:readline";
 import { createRequire } from "node:module";
+import { OPS, toolsOf, known } from "../web/js/ops.mjs";
 
 const require = createRequire(import.meta.url);
 const DESKTOP_URL = process.env.DESKTOP_URL ?? "https://anentrypoint.github.io/web-xfce/";
+const sandboxUrl = () => {
+  const url = new URL(DESKTOP_URL);
+  if (!url.searchParams.has("sandbox")) url.searchParams.set("sandbox", process.env.DESKTOP_SANDBOX ?? "default");
+  return url.href;
+};
 const CHROME = process.env.CHROME_BIN ?? "/data/cache/bin/chromium";
 const PROTOCOL = "2024-11-05";
 
@@ -22,7 +28,7 @@ const ensureSession = async () => {
   const browser = profile ? context : context.browser();
   const page = profile ? context.pages()[0] ?? (await context.newPage()) : await context.newPage();
   if (profile) await (await context.newCDPSession(page)).send("Network.clearBrowserCache");
-  await page.goto(DESKTOP_URL, { waitUntil: "load" });
+  await page.goto(sandboxUrl(), { waitUntil: "load" });
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   session = { browser, page };
   return session;
@@ -37,67 +43,16 @@ const api = async (name, ...args) => {
   }, [name, args]);
 };
 
-const page_ = async (what) => {
-  const { page } = await ensureSession();
-  return page.evaluate((name) => (name === "interfaces" ? window.webxfce.thebird.interfaces() : window.webxfce.settings.overridden()), what);
-};
-
 const textContent = (value) => ({ content: [{ type: "text", text: typeof value === "string" ? value : JSON.stringify(value, null, 2) }] });
 const failureContent = (message) => ({ content: [{ type: "text", text: message }], isError: true });
 
-const windowProp = { id: { type: "integer" } };
-const TOOLS = [
-  { name: "desktop_open", description: "Open the desktop in a browser session (done automatically by other tools).", inputSchema: { type: "object", properties: {} } },
-  { name: "desktop_screenshot", description: "Screenshot of the whole desktop as PNG.", inputSchema: { type: "object", properties: {} } },
-  { name: "desktop_list_windows", description: "List open desktop windows with id, title, position, size and state.", inputSchema: { type: "object", properties: {} } },
-  { name: "desktop_list_apps", description: "List the applications from the desktop's launcher registry.", inputSchema: { type: "object", properties: {} } },
-  { name: "desktop_launch", description: "Launch an application from the registry by id and return its window.", inputSchema: { type: "object", properties: { app: { type: "string" } }, required: ["app"] } },
-  { name: "desktop_focus", description: "Focus a window.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_close", description: "Close a window.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_minimize", description: "Minimize a window.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_maximize", description: "Maximize a window.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_restore", description: "Restore a maximized window and focus it.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_move", description: "Move a window to x, y (desktop coordinates).", inputSchema: { type: "object", properties: { ...windowProp, x: { type: "integer" }, y: { type: "integer" } }, required: ["id", "x", "y"] } },
-  { name: "desktop_resize", description: "Resize a window.", inputSchema: { type: "object", properties: { ...windowProp, width: { type: "integer" }, height: { type: "integer" } }, required: ["id", "width", "height"] } },
-  { name: "desktop_read_window", description: "A window's UI tree: roles, names, text, text field values and frame sources.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_click", description: "Click at desktop coordinates, or at coordinates inside a window when window is given; count 2 double-clicks.", inputSchema: { type: "object", properties: { x: { type: "integer" }, y: { type: "integer" }, window: { type: "integer" }, count: { type: "integer" }, inFrame: { type: "boolean", description: "x, y are inside the window's app frame rather than the whole window" } }, required: ["x", "y"] } },
-  { name: "desktop_window_screenshot", description: "Screenshot of one window as PNG.", inputSchema: { type: "object", properties: windowProp, required: ["id"] } },
-  { name: "desktop_events_catalog", description: "The desktop event sources an agent can subscribe to, with each source's value and an example trigger ({ type, match }).", inputSchema: { type: "object", properties: {} } },
-  { name: "desktop_events_recent", description: "The most recent desktop events ({ seq, type, value, at }), newest last.", inputSchema: { type: "object", properties: { limit: { type: "integer" } } } },
-  { name: "desktop_events_when", description: "When a desktop event arrives ({ type, match }: match is a substring of the event value), run an action: { do: \"open\" } opens the event value as a path in its app, { do: \"notify\", text } shows a notification (\"{value}\" in text is replaced by the event value). Returns the rule id.", inputSchema: { type: "object", properties: { trigger: { type: "object", properties: { type: { type: "string" }, match: { type: "string" } }, required: ["type"] }, action: { type: "object", properties: { do: { type: "string", enum: ["open", "notify"] }, text: { type: "string" } }, required: ["do"] } }, required: ["trigger", "action"] } },
-  { name: "desktop_events_rules", description: "The active event rules ({ id, trigger, action }).", inputSchema: { type: "object", properties: {} } },
-  { name: "desktop_events_off", description: "Remove an event rule by id.", inputSchema: { type: "object", properties: { id: { type: "integer" } }, required: ["id"] } },
-  { name: "desktop_list_icons", description: "Desktop icons with the app each launches and its centre in desktop coordinates (double-click to launch).", inputSchema: { type: "object", properties: {} } },
-  { name: "desktop_type", description: "Type text into the focused element, or into a window when window is given (the window is focused first).", inputSchema: { type: "object", properties: { text: { type: "string" }, window: { type: "integer" } }, required: ["text"] } },
-  { name: "desktop_key", description: "Press a key or chord, e.g. Enter, Control+Alt+t; sent to a window when window is given.", inputSchema: { type: "object", properties: { key: { type: "string" }, window: { type: "integer" } }, required: ["key"] } },
-  { name: "desktop_open_file", description: "Open a file in the desktop app for its type: craft apps for their document types, the text editor for source and text files. A path that exists in the desktop file system (including /workspace, the thebird backend's files) is opened from there; content, when given, is used instead as the file's text.", inputSchema: { type: "object", properties: { path: { type: "string" }, content: { type: "string" } }, required: ["path"] } },
-];
-
-const CRAFT_APPS = ["cadcraft", "deckcraft", "designcraft", "effectcraft", "figcraft", "filmcraft", "gridcraft", "lightcraft", "pdfcraft", "photocraft", "soundcraft", "vectorcraft", "wordcraft"];
-TOOLS.push({ name: "thebird_craft", description: "The thebird-almostnode agent tool thebird_craft: action list, status, load, open, switch or native-tools for a craft app.", inputSchema: { type: "object", properties: { action: { type: "string", enum: ["list", "status", "load", "open", "switch", "native-tools"] }, app: { type: "string" } }, required: ["action"] } });
-for (const app of CRAFT_APPS) {
-  TOOLS.push({ name: app + "_commands", description: "List the commands of " + app + " (opens its desktop window and loads the app when needed).", inputSchema: { type: "object", properties: {} } });
-  TOOLS.push({ name: app + "_execute", description: "Run a " + app + " command by id with params; ids come from " + app + "_commands.", inputSchema: { type: "object", properties: { id: { type: "string" }, params: { type: "object" } }, required: ["id"] } });
-  TOOLS.push({ name: app + "_inspect", description: "Inspect the open " + app + " document, or its user interface when ui is true.", inputSchema: { type: "object", properties: { ui: { type: "boolean" } } } });
-}
-
-const RESOURCES = [
-  { uri: "desktop://windows", name: "windows", description: "Open windows", mimeType: "application/json" },
-  { uri: "desktop://apps", name: "apps", description: "Launcher registry", mimeType: "application/json" },
-  { uri: "desktop://notifications", name: "notifications", description: "Notifications shown on the desktop, including craft loader events", mimeType: "application/json" },
-  { uri: "desktop://craft", name: "craft", description: "Artcraft apps: version in use, version offered, download state", mimeType: "application/json" },
-  { uri: "desktop://interfaces", name: "interfaces", description: "Interfaces thebird-almostnode has registered (panels, webservers, terminals) and whether each has a desktop window", mimeType: "application/json" },
-  { uri: "desktop://settings", name: "settings", description: "Settings changed from the sampled desktop values, by channel", mimeType: "application/json" },
-];
-
+const TOOLS = toolsOf();
+const BY_NAME = new Map(TOOLS.map((tool) => [tool.name, tool]));
+const RESOURCES = OPS.filter((op) => op.res).map((op) => ({ uri: "desktop://" + op.res[0], name: op.res[0], description: op.res[1], mimeType: "application/json" }));
 const readResource = async (uri) => {
-  if (uri === "desktop://windows") return api("windows");
-  if (uri === "desktop://apps") return api("apps");
-  if (uri === "desktop://notifications") return api("notifications");
-  if (uri === "desktop://craft") return api("craft");
-  if (uri === "desktop://interfaces") return page_("interfaces");
-  if (uri === "desktop://settings") return page_("overridden");
-  throw new Error("unknown resource " + uri);
+  const op = OPS.find((candidate) => candidate.res && "desktop://" + candidate.res[0] === uri);
+  if (!op) throw new Error("unknown resource " + uri);
+  return api(op.name);
 };
 
 const subscriptions = new Map();
@@ -136,91 +91,60 @@ const frameText = async (node) => {
   return frame.evaluate(() => document.body?.innerText ?? "").catch((error) => "frame unreadable: " + error.message);
 };
 
-const windowOrigin = async (id) => {
-  const box = await api("box", id);
-  return box ? { x: box.x, y: box.y } : null;
+
+const image = async (shot) => ({ content: [{ type: "image", data: (await shot).toString("base64"), mimeType: "image/png" }] });
+const typing = (method, field, reply) => async (args) => {
+  const { page } = await ensureSession();
+  if (args.window !== undefined) await api("focus", args.window);
+  await page.keyboard[method](args[field]);
+  return textContent(reply(args));
+};
+
+const HOOKS = {
+  desktop_open: async () => (await ensureSession(), textContent("desktop open at " + DESKTOP_URL)),
+  desktop_screenshot: async () => image((await ensureSession()).page.screenshot({ type: "png" })),
+  desktop_window_screenshot: async ({ id }) => {
+    const { page } = await ensureSession();
+    return image(page.screenshot({ type: "png", clip: known(await api("box", id), { id }) }));
+  },
+  desktop_click: async (args) => {
+    const { page } = await ensureSession();
+    const origin = args.window === undefined ? { x: 0, y: 0 } : known(await api(args.inFrame ? "frameBox" : "box", args.window), { id: args.window });
+    await page.mouse.click(origin.x + args.x, origin.y + args.y, { clickCount: args.count ?? 1 });
+    return textContent({ ok: true, at: [origin.x + args.x, origin.y + args.y] });
+  },
+  desktop_type: typing("type", "text", ({ text }) => ({ ok: true, typed: text.length })),
+  desktop_key: typing("press", "key", () => ({ ok: true })),
+  desktop_launch: async (args, run) => {
+    const before = new Set((await api("windows")).map((w) => w.id));
+    const launched = await run();
+    const { page } = await ensureSession();
+    await page.waitForTimeout(400);
+    return textContent({ ...launched, windows: (await api("windows")).filter((w) => !before.has(w.id)) });
+  },
+  desktop_read_window: async (args, run) => {
+    const tree = await run();
+    const framed = findFrame(tree);
+    return textContent(framed ? { ...tree, frameText: await frameText(framed) } : tree);
+  },
+  desktop_sandbox_switch: async (args, run) => {
+    const { page } = await ensureSession();
+    await run();
+    await page.waitForFunction((id) => window.webxfce?.sandbox?.current().id === id, args.id, { timeout: 60000 });
+    return textContent(await api("sandbox.current"));
+  },
 };
 
 const callTool = async (name, args) => {
-  if (name === "desktop_open") { await ensureSession(); return textContent("desktop open at " + DESKTOP_URL); }
-  if (name === "desktop_screenshot") {
-    const { page } = await ensureSession();
-    const data = (await page.screenshot({ type: "png" })).toString("base64");
-    return { content: [{ type: "image", data, mimeType: "image/png" }] };
-  }
-  if (name === "desktop_list_windows") return textContent(await api("windows"));
-  if (name === "desktop_list_apps") return textContent(await api("apps"));
-  if (name === "desktop_launch") {
-    const before = new Set((await api("windows")).map((w) => w.id));
-    if (!(await api("launch", args.app))) return failureContent("no application " + args.app);
-    const { page } = await ensureSession();
-    await page.waitForTimeout(400);
-    const opened = (await api("windows")).filter((w) => !before.has(w.id));
-    return textContent({ launched: args.app, windows: opened });
-  }
-  if (name === "desktop_focus") return textContent({ ok: await api("focus", args.id) });
-  if (name === "desktop_close") return textContent({ ok: await api("close", args.id) });
-  if (name === "desktop_minimize") return textContent({ ok: await api("minimize", args.id) });
-  if (name === "desktop_maximize") return textContent({ ok: await api("maximize", args.id) });
-  if (name === "desktop_restore") return textContent({ ok: await api("restore", args.id) });
-  if (name === "desktop_move") return textContent({ ok: await api("move", args.id, args.x, args.y) });
-  if (name === "desktop_resize") return textContent({ ok: await api("resize", args.id, args.width, args.height) });
-  if (name === "desktop_read_window") {
-    const tree = await api("tree", args.id);
-    if (!tree) return failureContent("no window " + args.id);
-    const framed = findFrame(tree);
-    if (!framed) return textContent(tree);
-    return textContent({ ...tree, frameText: await frameText(framed) });
-  }
-  if (name === "desktop_click") {
-    const { page } = await ensureSession();
-    const origin = args.window === undefined ? { x: 0, y: 0 } : args.inFrame ? await api("frameBox", args.window) : await windowOrigin(args.window);
-    if (!origin) return failureContent("no window " + args.window);
-    await page.mouse.click(origin.x + args.x, origin.y + args.y, { clickCount: args.count ?? 1 });
-    return textContent({ ok: true, at: [origin.x + args.x, origin.y + args.y] });
-  }
-  if (name === "desktop_type") {
-    const { page } = await ensureSession();
-    if (args.window !== undefined) await api("focus", args.window);
-    await page.keyboard.type(args.text);
-    return textContent({ ok: true, typed: args.text.length });
-  }
-  if (name === "desktop_key") {
-    const { page } = await ensureSession();
-    if (args.window !== undefined) await api("focus", args.window);
-    await page.keyboard.press(args.key);
-    return textContent({ ok: true });
-  }
-  if (name === "desktop_open_file") {
-    const app = await api("openFile", args.path, args.content ?? "");
-    return app ? textContent({ opened: args.path, app }) : failureContent("no desktop application opens " + args.path);
-  }
-  if (name === "desktop_window_screenshot") {
-    const { page } = await ensureSession();
-    const box = await api("box", args.id);
-    if (!box) return failureContent("no window " + args.id);
-    const data = (await page.screenshot({ type: "png", clip: { x: box.x, y: box.y, width: box.width, height: box.height } })).toString("base64");
-    return { content: [{ type: "image", data, mimeType: "image/png" }] };
-  }
-  if (name === "desktop_events_catalog") return textContent(await api("events.catalog"));
-  if (name === "desktop_events_recent") return textContent(await api("events.recent", args.limit ?? 50));
-  if (name === "desktop_events_when") return textContent(await api("events.when", args.trigger, args.action));
-  if (name === "desktop_events_rules") return textContent(await api("events.rules"));
-  if (name === "desktop_events_off") return textContent(await api("events.off", args.id));
-  if (name === "desktop_list_icons") return textContent(await api("icons"));
-  if (name === "thebird_craft") return textContent(await api("craftTool", args));
-  const perApp = name.match(/^([a-z]+)_(commands|execute|inspect)$/);
-  if (perApp && CRAFT_APPS.includes(perApp[1])) {
-    const [, app, verb] = perApp;
-    try {
-      if (verb === "commands") return textContent(await api("craftCall", app, "commands"));
-      if (verb === "execute") return textContent(await api("craftCall", app, "execute", args.id, args.params ?? {}));
-      return textContent(await api("craftCall", app, args.ui ? "uiInspect" : "docInspect"));
-    } catch (error) {
-      return failureContent(String(error.message ?? error));
-    }
-  }
-  return failureContent("unknown tool " + name);
+  const tool = BY_NAME.get(name);
+  if (!tool) return failureContent("unknown tool " + name);
+  const run = async () => {
+    const [fn, ...values] = tool.op.call?.(args, tool.app) ?? [tool.op.name, ...tool.args.map((arg) => args[arg.name] ?? arg.schema.default)];
+    while (values.length && values.at(-1) === undefined) values.pop();
+    const value = await api(fn, ...values);
+    return tool.op.out ? tool.op.out(value, args) : value;
+  };
+  return HOOKS[name] ? HOOKS[name](args, run) : textContent(await run());
 };
 
 const handle = async (message) => {
@@ -228,7 +152,7 @@ const handle = async (message) => {
   if (method === "initialize") return result(id, { protocolVersion: PROTOCOL, capabilities: { tools: {}, resources: { subscribe: true, listChanged: false } }, serverInfo: { name: "web-xfce-desktop", version: "0.1.0" } });
   if (method === "notifications/initialized") return;
   if (method === "ping") return result(id, {});
-  if (method === "tools/list") return result(id, { tools: TOOLS });
+  if (method === "tools/list") return result(id, { tools: TOOLS.map(({ name, description, inputSchema, annotations }) => ({ name, description, inputSchema, annotations })) });
   if (method === "tools/call") {
     try {
       if (params.name !== "desktop_events_recent") await api("eventEmit", "mcp.call", params.name).catch(() => {});

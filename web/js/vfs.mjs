@@ -1,7 +1,8 @@
 import { WORKSPACE, owns } from "./workspace-fs.mjs";
+import { KEYS, storage as sandboxStorage } from "./sandbox.mjs";
 
-const KEY = "web-xfce:vfs:v1";
-const TRASH_ORIGINS = "web-xfce:workspace-trash:v1";
+const KEY = KEYS.vfs;
+const TRASH_ORIGINS = KEYS.trashOrigins;
 const WORKSPACE_TRASH = WORKSPACE + "/.trash";
 const HIDDEN_IN_WORKSPACE = new Set([".trash", ".thebird"]);
 export const HOME = "/home/user";
@@ -37,7 +38,7 @@ const toDataUrl = (bytes) => {
 const sorted = (entries) => entries.sort((a, b) => (a.type === b.type ? a.name.localeCompare(b.name) : a.type === "dir" ? -1 : 1));
 
 export class Vfs extends EventTarget {
-  constructor(storage = globalThis.localStorage, mount = null) {
+  constructor(storage = sandboxStorage, mount = null) {
     super();
     this.storage = storage;
     this.entries = this.load();

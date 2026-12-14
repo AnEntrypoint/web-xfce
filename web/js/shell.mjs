@@ -2,6 +2,7 @@ import { el } from "./dom.mjs";
 import { bool } from "./settings.mjs";
 import { HOME } from "./vfs.mjs";
 import { openPopup } from "./popup.mjs";
+import { KEYS, storage as sandboxStorage, openPicker } from "./sandbox.mjs";
 
 const STAGE_NAMES = {
   "exo-open --launch FileManager": { stage: 3, name: "File Manager" },
@@ -193,6 +194,8 @@ export class Shell {
     openPopup({
       anchor,
       items: [
+        { label: "Switch sandbox…", action: () => openPicker() },
+        { separator: true },
         { label: "Lock Screen", action: () => this.lock() },
         { label: "Suspend", action: () => this.suspend() },
         { label: "Sleep Display", action: () => this.sleepDisplay() },
@@ -358,17 +361,17 @@ export class Shell {
     const value = Math.min(100, Math.max(10, Math.round(percent)));
     this.brightness = value;
     document.getElementById("desktop")?.style.setProperty("filter", value === 100 ? "" : "brightness(" + value / 100 + ")");
-    localStorage.setItem("web-xfce:brightness", String(value));
+    sandboxStorage.setItem(KEYS.brightness, String(value));
     return true;
   }
 
   restoreBrightness() {
-    return this.setBrightness(Number(localStorage.getItem("web-xfce:brightness") ?? 100));
+    return this.setBrightness(Number(sandboxStorage.getItem(KEYS.brightness) ?? 100));
   }
 
   exitBrightness() {
     if (!bool(this.settings?.get("xfce4-power-manager", "xfce4-power-manager/brightness-switch-restore-on-exit") ?? "false")) return false;
-    localStorage.removeItem("web-xfce:brightness");
+    sandboxStorage.removeItem(KEYS.brightness);
     return this.setBrightness(100);
   }
 

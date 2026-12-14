@@ -2,24 +2,58 @@
 
 Goal: the Freddie web UI is the front end of thebird inside web-xfce, and the Freddie host runs in the page (thebird's in-page engine), so the hosted desktop needs no server.
 
-## Stage 1: Freddie window (done, witnessed)
+Status: stages 1 to 3 below are done and witnessed live in Chromium against a local desktop and a local build of thebird. The hosted Pages desktop gets the same behaviour once the thebird Pages site is rebuilt with thebird commit 2696d79 (the desktop frames the published thebird, which does not carry the host yet).
 
-web/js/freddie.mjs and the `freddie` app (kind `freddie`) frame a Freddie host from `freddie.url` in web/config/apps.json (`?freddie=` overrides it on a loopback page). The desktop probes the host first and shows the start command when nothing answers.
+## The server mode (earlier stage, still available)
 
-Witnessed on the local desktop (`node server/main.mjs`) with `freddie web --port 3081` running: the window's frame loads the Freddie UI ("New Session", "Workspaces", "Choose workspace") with no page errors; with the host address pointing at a dead port the window shows "Freddie is not running" and the command.
+The `freddie` row of web/js/hosts.mjs and the `freddie` app (kind `freddie`) can frame a running Freddie from `freddie.url` in web/config/apps.json: `"mode": "server"`, or `?freddie=` on a loopback page. The desktop probes the host first and shows the start command when nothing answers.
 
-A real turn also ran: `freddie --profile headless "Create a file named hello.txt ... containing exactly the word FREDDIE, then reply with the single word done."` with `DEEPSEEK_BASE_URL=https://openrouter.ai/api/v1`, `DEEPSEEK_MODEL=meta/muse-ember-1.1:free` and the key in `DEEPSEEK_API_KEY` (the agent-gm route reads those three names; no repo change). It printed `done` and the file held `FREDDIE`. Other OpenAI-compatible endpoints take the same three variables.
+## Stage 1: the Freddie harness runs in the Thebird page (done, witnessed)
 
-Running Freddie from a checkout needs Node 24, not 22: its source uses `using` declarations. `pnpm install` also fetches `github:AnEntrypoint/libsql-plugkit-client` (only `session-query-sqlite` uses it, and it is imported lazily on the first full-text search). Without access to that repo, link the package's workspace dependencies by hand (`packages/session-query/session-query-sqlite/node_modules/@freddie/*` pointing at the sibling workspaces) and install with `--filter '!@freddie/freddie-session-query-sqlite'`; the host then boots and serves everything except full-text search.
+Design and bundle: thebird docs/freddie-page-host.md (`scripts/vendor-freddie.mjs`, pinned to Freddie d5b64bc). Freddie itself needed two portability fixes (an Agent Note: `.agents/notes/implemented/architecture/2026-12-14-freddie-host-runs-in-the-browser-page.md`): `freddie-llm` reads its version through a JSON import, and agent-gm defaults missing provider token counts to 0.
 
-## Stage 2: what an in-page host needs (found by reading, not yet run)
+Witness (Playwright, Chromium, thebird built to `_site` and served with COOP/COEP; key redacted):
 
-- **One runtime object.** Freddie agent code reaches Node only through `@freddie/freddie-runtime/*`. A host installs one runtime object once at the composition root (`installRuntime`, packages/util/runtime/src/runtime.js), shaped like packages/util/runtime-node/src/node.js: 25 modules (fs, fsPromises, path, crypto, stream, buffer, url, util, utilTypes, module, childProcess, os, workerThreads, asyncHooks, vm, http, https, zlib, inspector, stringDecoder, perfHooks, timersPromises, net, dnsPromises, process). `install-browser.js` provides only buffer, module and process. thebird's web/engine/shims already cover most of these names; a `runtime-thebird` package would assemble the object from them (fs over the shell worker's file system and OPFS, childProcess over thebird's bash). `aliases.json` lists the named gaps per module (G3 http server, G7 child_process, G8 process, G9 net, G10 zlib, G11 worker_threads, G12 async_hooks, G13 vm, G14 inspector).
-- **Client transport.** The web client already honours `globalThis.__FREDDIE_TRANSPORT__` (`createApiClient`, `fetch`, optionally `loadBundle`); the connection package also has an in-process carrier satisfying the same two-stream abstraction. The desktop page owns the tunnel: a postMessage carrier between the Freddie window and the host.
-- **Plugin loading.** The loader imports plugins by name. Outside Node, names resolve through a generated import map (`importmap.json`, `plugins.manifest.json`, generated for the base and headless bundles).
-- **Plugins to drop or replace in a page:** `subprocess-local` (node-pty), the landlock sandbox, `attachment-local` (sharp), `tool-fs-search` (ripgrep binary), `session-telemetry-otel`, `session-query-sqlite` (libsql), file watching (`chokidar`) for settings, credentials and skills.
-- **Tools backed by thebird.** The agent's fs, shell and desktop tools become plugins over thebird's page host (`fsOp`, `bash`, the `thebirdDesktop` bridge), through freddie's fs and shell seams rather than changes to the agent loop.
+    engine ready; crossOriginIsolated = true
+    { "tools": ["write"], "shell": "FREDDIEhello.txt\npackage.json\n", "booted": 59,
+      "answer": "Creating hello.txt with FREDDIE.done", "reason": {"kind":"completed"},
+      "file": "FREDDIE", "list": ["hello.txt","package.json"] }
 
-## Open
+One real agent turn on `meta/muse-ember-1.1:free` through OpenRouter wrote `/workspace/hello.txt` through Freddie's fs seam; the file was read back through thebird's `fsOp` and `bash`. A headless Freddie run with `DEEPSEEK_BASE_URL=https://openrouter.ai/api/v1`, `DEEPSEEK_MODEL=meta/muse-ember-1.1:free` and the key in `DEEPSEEK_API_KEY` (the agent-gm route reads those names) also printed `done`.
 
-The runtime package, the postMessage transport, the plugin roster for a page and the tool providers are not written. Each belongs to a Freddie change (Agent Note, live SDK run) and a thebird change, so they are staged after the gm-lib event work lands.
+Running Freddie from a checkout needs Node 24, not 22 (`using` declarations). `pnpm install` also fetches `github:AnEntrypoint/libsql-plugkit-client` (only `session-query-sqlite` uses it); without access, link the package's workspace dependencies by hand and install with `--filter '!@freddie/freddie-session-query-sqlite'`.
+
+## Stage 2: the Freddie web UI in the desktop window (done, witnessed)
+
+Pieces:
+
+- **The UI is a snapshot of `freddie web`'s client.** `scripts/vendor-freddie-ui.mjs` crawls a running `freddie web` (`FREDDIE_WEB_URL`, default `http://127.0.0.1:3080`) from its index (import map, boot graph, `/src/main.js`, CSS), follows module and CSS references, and writes `web/vendor/freddie-ui/` (962 files, 7.6 MB, pinned Freddie commit in `manifest.json`). It rewrites absolute paths to relative ones, drops the HMR client (nothing to hot-reload), and replaces the entry script with a boot module that installs the tunnel transport before `./src/main.js`. Three crawled paths 404 (type-only imports in comments) and are listed in the manifest.
+- **The transport is Freddie's own seam.** The client already reads `globalThis.__FREDDIE_TRANSPORT__` (`createApiClient`, `fetch`). `web/js/freddie-ui-transport.mjs` supplies both over `postMessage`: the API client is an `AbstractApiClient` whose `doFetch` tunnels the request; the event streams use the client's SSE path (`readSse`), not WebSockets.
+- **The host side serves Freddie's wire.** thebird's page host returns `toFetchHandler(apiProxy).fetch`; the same handler Freddie's web server uses (unary `/api/<method>`, `/api/events.mux`, `/api/events.host`).
+- **The relay is `web/js/freddie-tunnel.mjs`, a declaration over web/js/channel.mjs ([channels.md](channels.md)).** The UI frame (an iframe marked `data-freddie-ui`, at the desktop's origin) and the host cannot see each other, so the desktop carries `freddie-tunnel` messages between them: relay ids replace each frame's own ids, responses return to the frame that asked, origins are checked on both sides, requests queue until the host says `ready`. The host is a hidden iframe of the backend's page (`backend.terminalUrl()`, so it carries the desktop's sandbox), created on the first request; it is the primary Thebird page, so its `/workspace` is the same file system the Thebird window shows. `test/freddie-tunnel.test.mjs` covers the relay and the UI transport.
+- **The window.** `freddie` app `mode` defaults to `page` (`freddie.ui` names the snapshot's index). `launcher.openFreddie` frames it directly.
+
+Witness (Playwright, Chromium; `node server/main.mjs` on port 4200 with `?sandbox=default&backend=http://127.0.0.1:4180`, thebird's `_site` on 4180; the key was seeded into thebird's `thebird.gm` localStorage and is redacted everywhere):
+
+1. `window.webxfce.launch('freddie')` opened the window: the real Freddie UI ("New Session", "Workspaces", "Choose workspace") rendered with no server.
+2. "Choose workspace" opened the directory picker over `host.listDirectory` (Home, "New folder"), "Open" created a `workspace` workspace over `/workspace`, and the composer showed the model `meta/muse-ember-1.1:free`.
+3. Typing "Create a file named freddie-ui.txt in the current directory containing exactly the word FROMUI, then reply with the single word done." and pressing Enter produced, in the UI: the user message, "Creating freddie-ui.txt with FROMUI.", a `Write freddie-ui.txt` tool card, `done`, "Produced freddie-ui.txt" and "Ran for 2s · TTFT 1.9s".
+4. In the thebird frame, `THEBIRD_GM_HOST.fsOp read /workspace/freddie-ui.txt` returned `FROMUI`, and `bash 'ls /workspace && cat /workspace/freddie-ui.txt'` returned `freddie-ui.txt\npackage.json\nFROMUI`.
+
+Limits:
+
+- Sessions, workspaces, attachments and settings persist across a reload in thebird's OPFS folder `thebird-freddie--<id>` (thebird docs/freddie-page-host.md), per sandbox; deleting a sandbox erases it with the workspace folder.
+- The page answers the typert routes of Files, Artifacts, commands and the plugin list (`workspaceFiles`, `sessionArtifacts`, `commands`, `dynamicCordisRunner`, `pluginInventory`) with Freddie's own gateway and services (thebird docs/freddie-page-host.md); terminal, job, plugin-manager, goals, file references, message feedback and session references still answer 404 and their views report an error. Chat, workspaces, sessions, settings (Settings, Plugins, Agent loop is saved and survives a reload), the directory picker, the model list, Files and Artifacts work.
+- The hidden host is the primary Thebird page of the sandbox; a second primary page (another browser tab of the same thebird) would be a second host with its own sessions.
+- The snapshot is 7.6 MB, loaded on first open (about 270 module files); it is not yet precompressed or bundled.
+- Regenerate it with a running `freddie web` (Node 24): `npm run vendor:freddie-ui`.
+
+## Stage 3: the agent has thebird's tools (done, witnessed)
+
+- **Shell.** Freddie's `bash` tool runs over `ctx.shell`, provided by thebird's `ThebirdShell` (the page's `bash`).
+- **File system.** `read`, `write`, `edit` run over `ctx.fs`, provided by `ThebirdFileSystem` (`fsOp`).
+- **Desktop.** `thebird_desktop` (`list`, `open`, `focus`, `close`, `notify`) is a Freddie tool plugin over thebird's `thebirdDesktop` bridge (thebird docs/web-xfce-hooks.md), so the agent can open a window the same way thebird's own agent does.
+
+Witness (same setup as Stage 2): the prompt "Use the bash tool to run: echo BASHOK > bash3.txt && cat bash3.txt . Then use the thebird_desktop tool with action list. Then reply with the single word finished." produced in the Freddie UI "Bash: Run bash echo and cat", "Bash succeeded — now listing desktop interfaces.", "Tool call thebird_desktop · list", "finished", "Ran for 3s · 3 steps"; `bash 'ls /workspace && cat /workspace/bash3.txt'` in the thebird frame returned `bash3.txt\npackage.json\nBASHOK`.
+
+Not done: a background shell command (the page has no process model; the call is refused), and an agent-visible view of the other Thebird windows' terminals.

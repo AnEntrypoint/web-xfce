@@ -1,21 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installBirdmanRelay } from "../web/js/birdman-relay.mjs";
-
-const fakeWindow = (origin) => {
-  const win = {
-    location: { origin },
-    sent: [],
-    listeners: [],
-    frames: [],
-    document: { querySelectorAll: () => win.frames.map((contentWindow) => ({ contentWindow })) },
-    addEventListener(type, fn) { if (type === "message") win.listeners.push(fn); },
-    removeEventListener(type, fn) { win.listeners = win.listeners.filter((item) => item !== fn); },
-    postMessage(data, targetOrigin) { win.sent.push({ data, targetOrigin }); },
-    receive(data, source, origin) { for (const fn of [...win.listeners]) fn({ data, source, origin }); },
-  };
-  return win;
-};
+import { fakeWindow } from "./kit/fake-window.mjs";
 
 const setup = () => {
   const desktop = fakeWindow("https://desk.test");

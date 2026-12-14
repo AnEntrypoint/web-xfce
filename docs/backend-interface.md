@@ -1,6 +1,6 @@
 # Backend interface (thebird-almostnode)
 
-web-xfce is a static page. The backend is thebird-almostnode, served from `backend.url` in web/config/apps.json (`{backend}` placeholders are resolved by web/js/backend.mjs).
+web-xfce is a static page. The backend is thebird-almostnode, served from `backend.url` in web/config/apps.json (`{backend}` placeholders are resolved by the `backend` row of web/js/hosts.mjs, see [hosts.md](hosts.md)).
 
 ## Terminals and windows
 - Thebird terminal: `{backend}/` opened in an iframe window; `options.run` opens it with a command.

@@ -1,31 +1,11 @@
-import { spawn } from "node:child_process";
-import { createRequire } from "node:module";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
+import { scenario } from "../kit/kit.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const require = createRequire(import.meta.url);
-const { chromium } = require(process.env.PLAYWRIGHT_CORE ?? "/data/workspace/ccvdemo/node_modules/playwright-core/index.js");
-const bounded = (promise, ms, fallback) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(fallback), ms))]);
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const port = Number(process.env.PORT ?? 8816);
-const desk = "http://127.0.0.1:" + port + "/";
-const server = spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: ["ignore", "pipe", "pipe"] });
-server.stderr.on("data", (chunk) => process.stderr.write(chunk));
-const checks = {};
-const pageErrors = [];
 const requests = [];
-let browser;
-try {
-  for (let i = 0; i < 50; i++) {
-    if (await fetch(desk + "api/config").then((r) => r.ok, () => false)) break;
-    await sleep(200);
-  }
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
-  const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
-  page.on("pageerror", (error) => pageErrors.push(error.message));
-  page.on("request", (request) => requests.push(request.url()));
-  await page.goto(desk, { waitUntil: "load" });
+const verdict = { distinctColors: (n) => n >= 2, canvasWidth: (n) => n > 0, displaysAfterClose: 0, novncRequests: 0, pageErrors: (errors) => errors.length === 0 };
+
+await scenario("x-view", { serve: "desktop", boot: false, errorLimit: 400, verdict, before: ({ page }) => page.on("request", (request) => requests.push(request.url())) }, async ({ page, base, results: checks, root, errors, sleep }) => {
+  await page.goto(base + "?sandbox=default", { waitUntil: "load" });
   await page.locator(".desk-icon", { hasText: "Clock (X)" }).dblclick();
   await page.waitForSelector(".x-canvas", { timeout: 20000 });
   const sample = () => page.evaluate(() => {
@@ -62,13 +42,6 @@ try {
   await page.screenshot({ path: path.join(root, ".runtime", "x-view.png") });
   await page.locator(".window", { hasText: "Clock (X)" }).locator(".window-close").click();
   await sleep(2500);
-  checks.displaysAfterClose = (await (await fetch(desk + "api/config")).json()).displays.length;
-} catch (error) {
-  checks.error = String(error.message ?? error).slice(0, 400);
-}
-checks.pageErrors = pageErrors;
-const ok = checks.distinctColors >= 2 && checks.canvasWidth > 0 && checks.displaysAfterClose === 0 && checks.novncRequests === 0 && pageErrors.length === 0 && !checks.error;
-console.log(JSON.stringify({ ...checks, ok }, null, 2));
-await bounded(browser?.close() ?? Promise.resolve(), 15000, null);
-server.kill("SIGTERM");
-process.exit(ok ? 0 : 1);
+  checks.displaysAfterClose = (await (await fetch(base + "api/config")).json()).displays.length;
+  checks.pageErrors = errors;
+});

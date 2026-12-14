@@ -1,19 +1,10 @@
-import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { fileURLToPath } from "node:url";
-import { Displays } from "../server/displays.mjs";
+import { scenario } from "../kit/kit.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const displays = new Displays({ root });
-const session = await displays.open({ app: { id: "x-protocol-test" }, width: 320, height: 240 });
-try {
-  const out = execFileSync(process.execPath, [path.join(root, "web", "xclient", "xclient.cjs")], {
-    env: { ...process.env, DISPLAY: session.xDisplay, XCOOKIE: session.cookie },
-    encoding: "utf8",
-  });
-  const result = JSON.parse(out.trim().split("\n").pop());
-  console.log(JSON.stringify(result, null, 2));
-  process.exitCode = result.background === "0x3a6ea5" && result.filled === "0xff8800" && result.filledSecond === "0xff8800" ? 0 : 1;
-} finally {
-  await displays.close(session.id);
-}
+const verdict = { background: "0x3a6ea5", filled: "0xff8800", filledSecond: "0xff8800" };
+
+await scenario("x-direct", { browser: false, verdict }, async ({ results, root, xdisplay, run }) => {
+  const session = await xdisplay("x-protocol-test");
+  const out = run(process.execPath, [path.join(root, "web", "xclient", "xclient.cjs")], { env: { ...process.env, DISPLAY: session.xDisplay, XCOOKIE: session.cookie } });
+  Object.assign(results, JSON.parse(out.trim().split("\n").pop()));
+});

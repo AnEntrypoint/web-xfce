@@ -118,7 +118,7 @@ export class CraftLoader extends EventTarget {
     this.connecting ??= new Promise((resolve, reject) => {
       let frame;
       try {
-        frame = this.hostFrame(this.backend.url + "/");
+        frame = this.hostFrame(this.backend.rootUrl());
       } catch (error) {
         reject(error);
         return;

@@ -1,6 +1,8 @@
-const KEY = "web-xfce:session:v1";
+import { KEYS, storage as sandboxStorage } from "./sandbox.mjs";
 
-export const installSession = ({ manager, launcher, thebird, storage = globalThis.localStorage }) => {
+const KEY = KEYS.session;
+
+export const installSession = ({ manager, launcher, thebird, storage = sandboxStorage }) => {
   let restoring = false;
   let timer = null;
   const snapshot = () =>

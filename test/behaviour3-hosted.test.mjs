@@ -1,41 +1,9 @@
-import fs from "node:fs";
-import path from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { parity, scenario } from "./kit/kit.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright-core");
-const base = process.env.BASE_URL ?? "https://anentrypoint.github.io/web-xfce/";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const XW = (key) => "xfconf/xfwm4:general/" + key;
 const A = (name) => "desktop/accels.scm:<Actions>/" + name;
-const rows = {};
-const notes = {};
-const pass = (ids, ok) => { for (const id of [].concat(ids)) rows[id] = (rows[id] === undefined ? true : rows[id]) && ok === true; if (ok !== true) notes[[].concat(ids).join(",")] = "failed"; };
-const known = new Set(JSON.parse(fs.readFileSync(path.join(root, "docs", "parity-inventory.json"), "utf8")).rows.map((row) => row.id));
-let browser;
-let page;
-const S = (channel, key, value) => page.evaluate(([c, k, v]) => window.webxfce.settings.set(c, k, v), [channel, key, String(value)]);
-const reset = async () => { await page.evaluate(() => window.webxfce.settings.reset()); await sleep(60); };
-const wins = () => page.evaluate(() => window.webxfce.windows());
-const closeAll = async () => { await page.evaluate(() => { window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)); document.querySelectorAll(".popup, #properties-dialog").forEach((node) => node.remove()); window.webxfce.switchWorkspace(0); }); await sleep(120); };
-const press = async (chord, wait = 150) => { await page.keyboard.press(chord); await sleep(wait); };
-const css = (selector, property, nth = 0) => page.evaluate(([s, p, n]) => { const node = document.querySelectorAll(s)[n]; return node ? getComputedStyle(node)[p] : null; }, [selector, property, nth]);
-const surface = () => page.evaluate(() => ({ w: document.getElementById("surface").clientWidth, h: document.getElementById("surface").clientHeight, top: document.getElementById("surface").getBoundingClientRect().top }));
-const clickDesktop = async () => { const s = await surface(); await page.mouse.click(s.w - 150, s.top + s.h - 150); await sleep(80); };
-const desk = (name) => page.locator('.desk-file[data-file="/home/user/Desktop/' + name + '"]');
-const list = (dir) => page.evaluate((d) => window.webxfce.vfs.list(d).map((entry) => entry.name), dir);
-const boot = async (query = "") => { await page.goto(base + query, { waitUntil: "load", timeout: 60000 }); await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 }); await sleep(400); };
 
-try {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
-  page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await boot();
-  await page.evaluate(() => localStorage.clear());
-
+await scenario("behaviour3", { clear: true, settle: 400, close: ".popup, #properties-dialog", workspace: true, pageErrors: true, ...parity("hosted-behaviour3") }, async ({ page, check, sleep, boot, S, reset, wins, closeAll, press, css, surface, clickDesktop, desk, list }) => {
   // each monitor's backdrop, chosen by the monitor name in the address
   for (const monitor of ["0", "screen", "VNC-0", "default"]) {
     await boot("?monitor=" + monitor);
@@ -44,12 +12,12 @@ try {
       const prefix = "backdrop/screen0/monitor" + monitor + "/workspace" + n + "/";
       const id = (key) => "xfconf/xfce4-desktop:" + prefix + key;
       const okColor = (await css("#desktop", "backgroundColor")) === "rgb(31, 61, 110)";
-      pass([id("color-style"), id("rgba1")], okColor);
-      pass(id("image-style"), (await css("#desktop", "backgroundImage")) === "none");
+      check([id("color-style"), id("rgba1")], okColor);
+      check(id("image-style"), (await css("#desktop", "backgroundImage")) === "none");
       await S("xfce4-desktop", prefix + "last-image", "/nowhere.png");
-      pass(id("last-image"), (await css("#desktop", "backgroundImage")) === "none");
+      check(id("last-image"), (await css("#desktop", "backgroundImage")) === "none");
       await S("xfce4-desktop", prefix + "rgba1", "0, 1, 0, 1");
-      pass(id("rgba1"), (await css("#desktop", "backgroundColor")) === "rgb(0, 255, 0)");
+      check(id("rgba1"), (await css("#desktop", "backgroundColor")) === "rgb(0, 255, 0)");
       await reset();
     }
   }
@@ -65,7 +33,7 @@ try {
   const onZoom = await zoomOf();
   await S("xfwm4", "general/zoom_desktop", "false");
   await altWheel(-120);
-  pass(XW("zoom_desktop"), offZoom === "" && Number(onZoom) > 1 && (await zoomOf()) === onZoom);
+  check(XW("zoom_desktop"), offZoom === "" && Number(onZoom) > 1 && (await zoomOf()) === onZoom);
   await boot();
 
   // focus stealing, urgent hints
@@ -77,16 +45,16 @@ try {
   await page.evaluate(() => window.webxfce.launch("taskmanager"));
   await sleep(250);
   const stolen = (await wins()).find((w) => w.title === "Task Manager").focused;
-  pass(XW("prevent_focus_stealing"), stolen === false && (await wins()).find((w) => w.id === first.id).focused === true);
-  pass(XW("focus_hint"), (await page.locator(".task-urgent").count()) === 1);
+  check(XW("prevent_focus_stealing"), stolen === false && (await wins()).find((w) => w.id === first.id).focused === true);
+  check(XW("focus_hint"), (await page.locator(".task-urgent").count()) === 1);
   await S("xfwm4", "general/urgent_blink", "true");
-  pass(XW("urgent_blink"), (await page.locator(".task-blink").count()) === 1);
+  check(XW("urgent_blink"), (await page.locator(".task-blink").count()) === 1);
   await S("xfwm4", "general/repeat_urgent_blink", "true");
-  pass(XW("repeat_urgent_blink"), (await page.locator(".task-blink-repeat").count()) === 1);
+  check(XW("repeat_urgent_blink"), (await page.locator(".task-blink-repeat").count()) === 1);
   await S("xfwm4", "general/focus_hint", "false");
   await page.evaluate(() => window.webxfce.launch("filemanager"));
   await sleep(250);
-  pass(XW("focus_hint"), (await page.locator(".task-urgent").count()) === 1);
+  check(XW("focus_hint"), (await page.locator(".task-urgent").count()) === 1);
   await reset();
   await closeAll();
 
@@ -118,7 +86,7 @@ try {
   await S("xfwm4", "general/activate_action", "none");
   await page.evaluate((id) => window.webxfce.focus(id), mover2.id);
   const noneOk = (await page.evaluate(() => window.webxfce.workspaces().current)) === 0 && (await wins())[0].workspace === 1;
-  pass(XW("activate_action"), bringOk && switchOk && noneOk);
+  check(XW("activate_action"), bringOk && switchOk && noneOk);
   await reset();
   await closeAll();
 
@@ -143,18 +111,18 @@ try {
   await press("Shift+F10", 150);
   await page.locator(".popup .popup-item", { hasText: "Paste Into Folder" }).click();
   await sleep(250);
-  pass(A("XfdesktopFileIconManager/cut-2"), (await desk(one).count()) === 0 && (await list("/home/user/Desktop/" + two)).includes(one));
+  check(A("XfdesktopFileIconManager/cut-2"), (await desk(one).count()) === 0 && (await list("/home/user/Desktop/" + two)).includes(one));
   await desk(two).click();
   await press("Shift+F10", 150);
   await page.locator(".popup .popup-item", { hasText: "Open With Other Application" }).click();
   await sleep(250);
-  pass(A("XfdesktopFileIconManager/open-with-other"), (await wins()).some((w) => w.title === "Application Finder"));
+  check(A("XfdesktopFileIconManager/open-with-other"), (await wins()).some((w) => w.title === "Application Finder"));
   await closeAll();
   await desk(two).click();
   await press("Shift+F10", 150);
   await page.locator(".popup .popup-item", { hasText: "Move to Trash" }).click();
   await sleep(250);
-  pass(A("XfdesktopFileIconManager/trash-3"), (await desk(two).count()) === 0 && (await list("/.trash")).includes(two));
+  check(A("XfdesktopFileIconManager/trash-3"), (await desk(two).count()) === 0 && (await list("/.trash")).includes(two));
   await page.evaluate(() => window.webxfce.vfs.write("/home/user/Desktop/Gone.json", "{}"));
   await clickDesktop();
   await press("F5", 200);
@@ -162,18 +130,6 @@ try {
   await press("Shift+F10", 150);
   await page.locator(".popup .popup-item", { hasText: /^Delete$/ }).click();
   await sleep(250);
-  pass(A("XfdesktopFileIconManager/delete-3"), (await desk("Gone.json").count()) === 0 && !(await list("/.trash")).includes("Gone.json"));
+  check(A("XfdesktopFileIconManager/delete-3"), (await desk("Gone.json").count()) === 0 && !(await list("/.trash")).includes("Gone.json"));
 
-  pass("noPageErrors", errors.length === 0);
-  if (errors.length) notes.pageErrors = errors.slice(0, 3);
-} catch (error) {
-  notes.error = String(error.message ?? error).slice(0, 300);
-} finally {
-  await browser?.close();
-}
-const failing = Object.entries(rows).filter(([id, ok]) => !ok && id !== "noPageErrors").map(([id]) => id);
-const passing = Object.entries(rows).filter(([id, ok]) => ok && known.has(id)).map(([id]) => id).sort();
-const unknownIds = Object.keys(rows).filter((id) => id !== "noPageErrors" && !known.has(id));
-fs.writeFileSync(path.join(root, "web", "parity", "hosted-behaviour3.json"), JSON.stringify(passing, null, 2) + "\n");
-console.log(JSON.stringify({ passing: passing.length, failing, unknownIds, noPageErrors: rows.noPageErrors === true, notes }, null, 1));
-process.exit(notes.error || failing.length || rows.noPageErrors !== true ? 1 : 0);
+});

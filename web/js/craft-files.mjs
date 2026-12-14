@@ -2,6 +2,7 @@ import { el } from "./dom.mjs";
 import { baseName, parentOf } from "./vfs.mjs";
 import { WORKSPACE } from "./workspace-fs.mjs";
 import { chooseFile } from "./file-chooser.mjs";
+import { listen } from "./channel.mjs";
 
 export const DRAG_TYPE = "application/x-webxfce-path";
 
@@ -14,12 +15,25 @@ const bytesOf = async (value) => {
   return new Uint8Array(0);
 };
 
+const granted = { queryPermission: async () => "granted", requestPermission: async () => "granted" };
+
+const cancelled = (w) => new w.DOMException("The user aborted a request.", "AbortError");
+
 const acceptOfTypes = (types = []) => types.flatMap((type) => Object.values(type.accept ?? {}).flat()).join(",");
 
 export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, handoff = () => {} }) => {
   const state = { path: null, ready: false, hostBridge: false, pending: null, dirty: false, frame: null, saves: 0, opened: 0 };
   const prefix = app.id + ":";
   const view = () => state.frame?.contentWindow ?? null;
+
+  const tell = (kind, body, transfer) => view().postMessage({ type: prefix + kind, ...body }, "*", transfer);
+  const choose = (mode, extra) => chooseFile({ vfs, mode, dir: state.path ? parentOf(state.path) : WORKSPACE, app: app.name, ...extra });
+  const opened = (path) => {
+    state.path = path;
+    state.opened += 1;
+    title();
+  };
+  const failed = (error) => notify(app.name + ": " + error.message);
 
   const title = () => {
     if (win.session && state.path) win.session.options.path = state.path;
@@ -36,13 +50,13 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     const data = await bytesOf(bytes);
     let target = !saveAs && state.path && name === baseName(state.path) ? state.path : null;
     if (!target) {
-      target = await chooseFile({ vfs, mode: "save", name: name || "Untitled", dir: state.path ? parentOf(state.path) : WORKSPACE, app: app.name });
+      target = await choose("save", { name: name || "Untitled" });
       if (!target) return false;
     }
     await store(target, data);
     const keeps = saveAs === true || !state.path || target === state.path || name === baseName(state.path);
     if (keeps && !/\.(pdf|png|jpe?g|svg|txt|md)$/i.test(target)) state.path = target;
-    if (id !== undefined) view()?.postMessage({ type: prefix + "saved", id }, "*");
+    if (id !== undefined && view()) tell("saved", { id });
     title();
     return true;
   };
@@ -50,10 +64,8 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
   const send = async (path, bytesGiven = null) => {
     const bytes = bytesGiven ?? (await vfs.readBytes(path));
     const copy = bytes.slice();
-    view().postMessage({ type: prefix + "open", name: baseName(path), bytes: copy.buffer }, "*", [copy.buffer]);
-    state.path = path;
-    state.opened += 1;
-    title();
+    tell("open", { name: baseName(path), bytes: copy.buffer }, [copy.buffer]);
+    opened(path);
   };
 
   const syntheticDrop = async (path) => {
@@ -65,9 +77,7 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     const box = target.getBoundingClientRect();
     const at = { bubbles: true, cancelable: true, dataTransfer: transfer, clientX: box.left + box.width / 2, clientY: box.top + box.height / 2 };
     for (const type of ["dragenter", "dragover", "drop"]) target.dispatchEvent(new w.DragEvent(type, at));
-    state.path = path;
-    state.opened += 1;
-    title();
+    opened(path);
   };
 
   const open = async (path, bytes = null) => {
@@ -78,7 +88,7 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
   };
 
   const pick = async (accept, w) => {
-    const path = await chooseFile({ vfs, mode: "open", accept, dir: state.path ? parentOf(state.path) : WORKSPACE, app: app.name });
+    const path = await choose("open", { accept });
     if (!path) return null;
     const bytes = await vfs.readBytes(path);
     state.path = path;
@@ -114,29 +124,22 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     w.HTMLInputElement.prototype.showPicker = choose;
     w.showOpenFilePicker = async (options = {}) => {
       const chosen = await pick(acceptOfTypes(options.types), w);
-      if (!chosen) throw new w.DOMException("The user aborted a request.", "AbortError");
-      return [{ kind: "file", name: chosen.name, getFile: async () => chosen, queryPermission: async () => "granted", requestPermission: async () => "granted" }];
+      if (!chosen) throw cancelled(w);
+      return [{ kind: "file", name: chosen.name, getFile: async () => chosen, ...granted }];
     };
     w.showSaveFilePicker = async (options = {}) => {
-      const target = await chooseFile({ vfs, mode: "save", name: options.suggestedName ?? "Untitled", dir: state.path ? parentOf(state.path) : WORKSPACE, app: app.name });
-      if (!target) throw new w.DOMException("The user aborted a request.", "AbortError");
+      const target = await choose("save", { name: options.suggestedName ?? "Untitled" });
+      if (!target) throw cancelled(w);
       return {
         kind: "file",
         name: baseName(target),
-        queryPermission: async () => "granted",
-        requestPermission: async () => "granted",
+        ...granted,
         createWritable: async () => {
           const chunks = [];
           return {
             write: async (chunk) => chunks.push(await bytesOf(chunk?.data ?? chunk)),
             close: async () => {
-              const total = new Uint8Array(chunks.reduce((sum, part) => sum + part.length, 0));
-              let at = 0;
-              for (const part of chunks) {
-                total.set(part, at);
-                at += part.length;
-              }
-              await store(target, total);
+              await store(target, new Uint8Array(await new Blob(chunks).arrayBuffer()));
               state.path = target;
               title();
             },
@@ -154,27 +157,27 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     };
   };
 
-  const onMessage = (event) => {
-    if (!state.frame || event.source !== view() || typeof event.data?.type !== "string" || !event.data.type.startsWith(prefix)) return;
-    const kind = event.data.type.slice(prefix.length);
-    if (kind === "ready") {
-      state.ready = true;
-      state.hostBridge = true;
-      view().postMessage({ type: prefix + "host", version: "1", handoff: true }, "*");
-      if (state.pending) {
-        const { path, bytes } = state.pending;
-        state.pending = null;
-        send(path, bytes);
-      }
-    } else if (kind === "save") save(event.data);
-    else if (kind === "dirty") {
-      state.dirty = Boolean(event.data.dirty);
-      title();
-    } else if (kind === "handoff") {
-      bytesOf(event.data.bytes ?? event.data.file).then((bytes) => handoff(event.data.name, bytes));
-    } else if (kind === "failed") notify(app.name + ": " + (event.data.error ?? "failed"));
-  };
-  window.addEventListener("message", onMessage);
+  const stop = listen(window, (data) => typeof data.type === "string" && data.type.startsWith(prefix), [
+    {
+      is: (source) => Boolean(state.frame) && source === view(),
+      on: {
+        ready: () => {
+          Object.assign(state, { ready: true, hostBridge: true });
+          tell("host", { version: "1", handoff: true });
+          const pending = state.pending;
+          state.pending = null;
+          if (pending) send(pending.path, pending.bytes);
+        },
+        save: (event, data) => save(data),
+        dirty: (event, data) => {
+          state.dirty = Boolean(data.dirty);
+          title();
+        },
+        handoff: (event, data) => bytesOf(data.bytes ?? data.file).then((bytes) => handoff(data.name, bytes)),
+        failed: (event, data) => notify(app.name + ": " + (data.error ?? "failed")),
+      },
+    },
+  ], (data) => data.type.slice(prefix.length));
 
   const overlay = el("div", { class: "craft-drop-overlay", text: "Drop to open in " + app.name });
   overlay.addEventListener("dragover", (event) => {
@@ -187,7 +190,7 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     const path = event.dataTransfer.getData(DRAG_TYPE) || event.dataTransfer.getData("text/plain");
     if (!path || !vfs.exists(path) || vfs.isDir(path)) return;
     if (state.hostBridge) send(path);
-    else syntheticDrop(path).catch((error) => notify(app.name + ": " + error.message));
+    else syntheticDrop(path).catch(failed);
   });
 
   const adopt = (frame) => {
@@ -203,15 +206,14 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
         if (state.hostBridge || !state.pending) return;
         const { path } = state.pending;
         state.pending = null;
-        syntheticDrop(path).catch((error) => notify(app.name + ": " + error.message));
+        syntheticDrop(path).catch(failed);
       }, 20000);
     });
     install();
     if (!overlay.isConnected) (win.body ?? stage).append(overlay);
   };
 
-  const close = () => window.removeEventListener("message", onMessage);
-  return { adopt, open, close, state, overlay, install };
+  return { adopt, open, close: stop, state, overlay, install };
 };
 
 export const installFileDrag = (node, path) => {

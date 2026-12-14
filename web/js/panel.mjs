@@ -2,6 +2,7 @@ import { el } from "./dom.mjs";
 import { plugins, valueOf, bool } from "./settings.mjs";
 import { HOME } from "./vfs.mjs";
 import { launcherEntries } from "./launchers.mjs";
+import { currentSandbox, openPicker } from "./sandbox.mjs";
 
 const ICON_GLYPH = {
   "org.xfce.terminalemulator": "⌨",
@@ -71,8 +72,19 @@ export class Panels {
       if (node) node.dataset.plugin = plugin.name;
       return node;
     });
-    this.top.replaceChildren(...nodes.filter(Boolean), this.craftNode());
+    const shown = nodes.filter(Boolean);
+    const menuAt = shown.findIndex((node) => node.dataset.plugin === "applicationsmenu");
+    shown.splice(menuAt + 1, 0, this.sandboxNode());
+    this.top.replaceChildren(...shown, this.craftNode());
     this.refresh();
+  }
+
+  sandboxNode() {
+    const entry = currentSandbox();
+    const button = el("button", { class: "panel-sandbox", title: "Sandbox " + entry.name + ". Switch sandbox…", "aria-label": "Sandbox " + entry.name + ", switch sandbox", text: entry.icon + " " + entry.name });
+    button.dataset.sandbox = entry.id;
+    button.addEventListener("click", () => openPicker());
+    return button;
   }
 
   craftNode() {
