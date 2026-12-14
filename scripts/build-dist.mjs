@@ -1,7 +1,7 @@
 import { build, transform } from "esbuild";
 import { createHash } from "node:crypto";
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import { dirname, join, relative, resolve } from "node:path";
+import { basename, dirname, join, relative, resolve } from "node:path";
 import { materialize, root } from "./lib/artifacts.mjs";
 import { minifyHtml } from "./lib/html.mjs";
 import { precompress, walk } from "./lib/precompress.mjs";
@@ -162,7 +162,22 @@ const freddieDir = join(dist, "vendor", "freddie-ui");
 mkdirSync(freddieDir, { recursive: true });
 const appCss = await emitCss(readFileSync(join(freddie.dir, "styles", "app.css"), "utf8"), "freddie-app");
 const katexHref = html.match(/href="(\.\/vendor\/katex@[^"]+\.css)"/)?.[1];
-const katexCss = katexHref ? await emitCss(readFileSync(join(freddie.dir, katexHref), "utf8"), "katex") : null;
+const FONT_SET = /url\(fonts\/([^)]+?)\.woff2\) format\("woff2"\),url\([^)]*\) format\("woff"\),url\([^)]*\) format\("truetype"\)/g;
+const katexText = () => {
+  const source = readFileSync(join(freddie.dir, katexHref), "utf8");
+  let fonts = 0;
+  const text = source.replace(FONT_SET, (_, name) => {
+    const bytes = readFileSync(join(freddie.dir, dirname(katexHref), "fonts", `${name}.woff2`));
+    const file = join(dist, "assets", "fonts", `${name}-${hash8(bytes)}.woff2`);
+    mkdirSync(dirname(file), { recursive: true });
+    writeFileSync(file, bytes);
+    fonts++;
+    return `url(./fonts/${basename(file)}) format("woff2")`;
+  });
+  if (!fonts) throw new Error("katex.min.css no longer lists woff2, woff and ttf fonts in the form the build rewrites");
+  return text;
+};
+const katexCss = katexHref ? await emitCss(katexText(), "katex") : null;
 
 const remapped = {};
 for (const [key, target] of Object.entries(importmap)) {
