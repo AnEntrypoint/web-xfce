@@ -11,6 +11,14 @@ await scenario("engine-seat-thebird", { serve: "desktop", boot: false, need, pag
   await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   await page.evaluate(() => { window.webxfce.launch("freddie"); window.webxfce.launch("figcraft"); });
   await sleep(3000);
+  const parked = await frameOf(page, origin, 60000);
+  await parked.waitForFunction(() => document.body.dataset.boot === "ready", null, { timeout: 120000 });
+  const unseated = await parked.evaluate(async () => {
+    const tools = globalThis.THEBIRD_GM_TOOLS;
+    const layout = JSON.parse(await tools.find((tool) => tool.name === "thebird_layout").execute({ action: "get" }));
+    return { px: layout.tiles.map((tile) => tile.px), cols: globalThis.thebird.term.cols, rows: globalThis.thebird.term.rows };
+  });
+  check("unseatedEngineLaysOutRealTiles", unseated.px.length > 0 && unseated.px.every((px) => px.width > 0 && px.height > 0) && unseated.cols > 2 && unseated.rows > 1, JSON.stringify(unseated));
   await page.evaluate(() => window.webxfce.launch("thebird"));
   const frame = await frameOf(page, origin, 30000);
   await frame.waitForFunction(() => document.body.dataset.boot === "ready", null, { timeout: 120000 });

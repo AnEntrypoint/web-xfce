@@ -7,7 +7,7 @@
 // workspace park it, and a drag, a resize or a window that is not the active one take its pointer away
 // (the click lands on the window, which raises and focuses it, and from then on reaches the terminal), and releasing parks it without a reload.
 
-import { HIDDEN, seatOf, setSeat } from "./engine-frame.mjs";
+import { seatOf, setSeat } from "./engine-frame.mjs";
 
 const GRIP = 14;
 const OBSERVED = { attributes: true, attributeFilter: ["style", "class", "hidden"] };
@@ -22,8 +22,7 @@ export const seatEngineFrame = (frame, appWindow, win = frame.ownerDocument.defa
   const seat = { frame, window: appWindow };
 
   const park = () => {
-    const { width, height } = frame.style;
-    Object.assign(frame.style, { visibility: "hidden", pointerEvents: "none", left: "-20000px", top: "-20000px", width: width === HIDDEN.width ? "720px" : width, height: height === HIDDEN.height ? "440px" : height });
+    Object.assign(frame.style, { visibility: "hidden", pointerEvents: "none", left: "-20000px", top: "-20000px" });
   };
 
   const sync = () => {
