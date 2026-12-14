@@ -1,6 +1,6 @@
 # Agent events: desktop sources (stage 3)
 
-The desktop emits typed events, each `{ type, value }` (web/js/agent-events.mjs). That is the shape gm-lib's event trigger takes (gm-lib's scheduler `emit({ type, value })`, with `match` a substring of `value`), so the sink can be the agent's bus once gm-lib's bus lands.
+The desktop emits typed events, each `{ type, value }` (web/js/agent-events.mjs). The source table is walked by gm-lib's `defineSources` and the rule matcher is its `matchesTrigger`, vendored as web/vendor/gm-events/event-sources.js by `node scripts/vendor-gm-events.mjs` (the pin is in its manifest.json; `--verify` checks the file against the pinned gm-lib commit). That is the shape gm-lib's event trigger takes (gm-lib's scheduler `emit({ type, value })`, with `match` a substring of `value`), so the sink can be the agent's bus once gm-lib's bus lands.
 
 | Source | Emitted when | Value |
 |---|---|---|

@@ -3,21 +3,22 @@
 // agent core registers; until gm-lib's bus lands, events are kept in a ring the
 // desktop API and the MCP server read.
 
-export const SOURCES = [
-  { type: "window.opened", value: "window title", fields: "title, appId", example: { type: "window.opened", match: "WordCraft" } },
-  { type: "window.focused", value: "window title", fields: "title, appId", example: { type: "window.focused", match: "Thebird" } },
-  { type: "window.closed", value: "window title", fields: "title, appId", example: { type: "window.closed", match: "Text Editor" } },
-  { type: "workspace.switched", value: "workspace index (0-based) as text", fields: "index, name", example: { type: "workspace.switched", match: "2" } },
-  { type: "notification", value: "notification text", fields: "text, app", example: { type: "notification", match: "Screenshot" } },
-  { type: "clipboard.changed", value: "copied text, at most 240 characters", fields: "text", example: { type: "clipboard.changed", match: "todo" } },
-  { type: "shortcut.pressed", value: "chord, for example Control+Alt+Right", fields: "chord", example: { type: "shortcut.pressed", match: "Control+Alt+Right" } },
-  { type: "file.created", value: "path of the new file or folder", fields: "path", example: { type: "file.created", match: "/home/user/Documents/" } },
-  { type: "file.removed", value: "path that disappeared", fields: "path", example: { type: "file.removed", match: "/workspace/" } },
-  { type: "icon.launched", value: "launcher app id", fields: "app", example: { type: "icon.launched", match: "wordcraft" } },
-  { type: "mcp.call", value: "MCP tool name", fields: "tool", example: { type: "mcp.call", match: "desktop_screenshot" } },
-];
+import { defineSources, matchesTrigger } from "../vendor/gm-events/event-sources.js";
 
-const KNOWN = new Set(SOURCES.map((source) => source.type));
+const TYPES = {
+  "window.opened": ["string", "window title", "title, appId", "WordCraft"],
+  "window.focused": ["string", "window title", "title, appId", "Thebird"],
+  "window.closed": ["string", "window title", "title, appId", "Text Editor"],
+  "workspace.switched": ["string", "workspace index (0-based) as text", "index, name", "2"],
+  notification: ["string", "notification text", "text, app", "Screenshot"],
+  "clipboard.changed": ["string", "copied text, at most 240 characters", "text", "todo"],
+  "shortcut.pressed": ["string", "chord, for example Control+Alt+Right", "chord", "Control+Alt+Right"],
+  "file.created": ["string", "path of the new file or folder", "path", "/home/user/Documents/"],
+  "file.removed": ["string", "path that disappeared", "path", "/workspace/"],
+  "icon.launched": ["string", "launcher app id", "app", "wordcraft"],
+  "mcp.call": ["string", "MCP tool name", "tool", "desktop_screenshot"],
+};
+
 const RING = 200;
 const CLIP = 240;
 
@@ -27,21 +28,22 @@ export const createAgentEvents = ({ now = () => Date.now() } = {}) => {
   let sink = null;
   let sequence = 0;
 
-  const emit = (type, value = "") => {
-    if (!KNOWN.has(type)) throw new Error("unknown event source " + type);
-    const event = { seq: ++sequence, type, value: String(value).slice(0, CLIP), at: now() };
-    ring.push(event);
-    if (ring.length > RING) ring.shift();
-    for (const listener of listeners) {
-      try {
-        listener(event);
-      } catch {
-        // one listener's failure must not stop the others or the desktop
+  const sources = defineSources({ desktop: { types: TYPES } }, {
+    emit(_, { type, value }) {
+      const event = { seq: ++sequence, type, value: String(value).slice(0, CLIP), at: now() };
+      ring.push(event);
+      if (ring.length > RING) ring.shift();
+      for (const listener of listeners) {
+        try {
+          listener(event);
+        } catch {
+          // one listener's failure must not stop the others or the desktop
+        }
       }
-    }
-    if (sink) sink({ type, value: event.value });
-    return event;
-  };
+      if (sink) sink({ type, value: event.value });
+      return event;
+    },
+  });
 
   const subscribe = (listener) => {
     listeners.add(listener);
@@ -49,14 +51,13 @@ export const createAgentEvents = ({ now = () => Date.now() } = {}) => {
   };
 
   return {
-    catalog: () => SOURCES.map((source) => ({ ...source })),
-    emit,
+    catalog: () => Object.entries(TYPES).map(([type, [, value, fields, match]]) => ({ type, value, fields, example: { type, match } })),
+    emit: (type, value = "") => sources.fire("desktop", type, value),
     subscribe,
     when(trigger, handler) {
-      if (!KNOWN.has(trigger.type)) throw new Error("unknown event source " + trigger.type);
-      const match = trigger.match ?? "";
+      sources.check("desktop", trigger.type);
       return subscribe((event) => {
-        if (event.type === trigger.type && event.value.includes(match)) handler(event);
+        if (matchesTrigger(trigger, event)) handler(event);
       });
     },
     setSink(next) {
