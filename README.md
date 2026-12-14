@@ -22,6 +22,10 @@ Environment: PORT (8800), HOST (127.0.0.1), THEBIRD_URL (http://127.0.0.1:4173),
 
 The desktop starts on a picker: choose, create, rename and delete sandboxes, browsed as a grid or a list. A sandbox is a named, independent desktop with its own windows, settings, files, bookmarks, wallpaper and thebird workspace folder; `?sandbox=<id>` opens one directly and `default` keeps the unprefixed storage keys. See [docs/sandboxes.md](docs/sandboxes.md).
 
+## Screenshots
+
+The top panel's screenshot button (next to the clock) copies a screenshot to the clipboard: the whole screen, the active window or a dragged region. It captures the current tab with `getDisplayMedia` (the browser asks once per capture and includes iframe content such as the Freddie window) and falls back to a DOM raster, which draws iframes as blank, when capture is unavailable or declined. The `xfce4-screenshooter` shortcuts still save to `~/Pictures`.
+
 ## Native X apps and the X view
 
 The browser speaks X11 wire protocol over the display socket: connection setup with the cookie, then GetImage on the root window about 12 times a second, painted to a canvas. Input is not forwarded yet, so the view is read-only. Nothing VNC-like runs.

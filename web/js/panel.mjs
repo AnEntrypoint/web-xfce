@@ -75,6 +75,8 @@ export class Panels {
     const shown = nodes.filter(Boolean);
     const menuAt = shown.findIndex((node) => node.dataset.plugin === "applicationsmenu");
     shown.splice(menuAt + 1, 0, this.sandboxNode());
+    const clockAt = shown.findIndex((node) => node.dataset.plugin === "clock");
+    shown.splice(clockAt < 0 ? shown.length : clockAt, 0, this.screenshotNode());
     this.top.replaceChildren(...shown, this.craftNode());
     this.refresh();
   }
@@ -109,6 +111,14 @@ export class Panels {
     this.craftButton.hidden = !ready && !loading;
     if (ready) this.craftButton.textContent = "⬆ " + ready.id + " " + ready.available + ", switch now";
     else if (loading) this.craftButton.textContent = "⟳ " + loading.id + (loading.total ? " " + Math.floor((100 * loading.received) / loading.total) + "%" : "");
+  }
+
+  screenshotNode() {
+    const button = el("button", { class: "actions-button screenshot-button", title: "Copy a screenshot to the clipboard", text: "\u2399" });
+    button.setAttribute("aria-label", "Copy a screenshot to the clipboard");
+    button.dataset.plugin = "screenshot";
+    button.addEventListener("click", () => this.shell.screenshotMenu(button));
+    return button;
   }
 
   topNode(plugin) {

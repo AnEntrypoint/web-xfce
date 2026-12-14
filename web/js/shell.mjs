@@ -137,28 +137,72 @@ export class Shell {
     return canvas;
   }
 
-  async screenshot(kind = "screen") {
-    this.notify("Screenshot: capturing");
+  async tabCapture() {
+    const media = navigator.mediaDevices;
+    if (!media?.getDisplayMedia) return null;
+    let stream;
+    try {
+      stream = await media.getDisplayMedia({ video: true, audio: false, preferCurrentTab: true, selfBrowserSurface: "include", surfaceSwitching: "exclude" });
+    } catch {
+      return null;
+    }
+    try {
+      const video = document.createElement("video");
+      video.muted = true;
+      video.srcObject = stream;
+      await video.play();
+      await new Promise((done) => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(done) : setTimeout(done, 200)));
+      const canvas = document.createElement("canvas");
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      canvas.getContext("2d").drawImage(video, 0, 0);
+      return canvas;
+    } finally {
+      stream.getTracks().forEach((track) => track.stop());
+    }
+  }
+
+  async capture(kind) {
     let area = { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
     if (kind === "window") {
       const active = this.manager.active?.el;
       if (!active) {
         this.notify("Screenshot: no active window");
-        return false;
+        return null;
       }
       const rect = active.getBoundingClientRect();
       area = { x: Math.max(0, Math.round(rect.x)), y: Math.max(0, Math.round(rect.y)), width: Math.round(rect.width), height: Math.round(rect.height) };
     } else if (kind === "region") {
       const region = await this.pickRegion();
-      if (!region) return false;
+      if (!region) return null;
       area = { x: Math.round(region.x), y: Math.round(region.y), width: Math.round(region.width), height: Math.round(region.height) };
     }
+    this.toasts.style.visibility = "hidden";
+    let full;
     try {
-      const full = await this.rasterize();
-      const crop = document.createElement("canvas");
-      crop.width = area.width;
-      crop.height = area.height;
-      crop.getContext("2d").drawImage(full, area.x, area.y, area.width, area.height, 0, 0, area.width, area.height);
+      full = (await this.tabCapture()) ?? (await this.rasterize());
+    } finally {
+      this.toasts.style.visibility = "";
+    }
+    const scale = full.width / window.innerWidth;
+    const crop = document.createElement("canvas");
+    crop.width = Math.max(1, Math.round(area.width * scale));
+    crop.height = Math.max(1, Math.round(area.height * scale));
+    crop.getContext("2d").drawImage(full, area.x * scale, area.y * scale, area.width * scale, area.height * scale, 0, 0, crop.width, crop.height);
+    return crop;
+  }
+
+  async screenshot(kind = "screen", target = "file") {
+    this.notify("Screenshot: capturing");
+    try {
+      const crop = await this.capture(kind);
+      if (!crop) return false;
+      if (target === "clipboard") {
+        const blob = await new Promise((done, fail) => crop.toBlob((result) => (result ? done(result) : fail(new Error("no image data"))), "image/png"));
+        await navigator.clipboard.write([new ClipboardItem({ "image/png": blob })]);
+        this.notify("Screenshot copied to the clipboard");
+        return true;
+      }
       const vfs = this.launcher.vfs;
       const name = vfs.uniqueName(HOME + "/Pictures", "Screenshot.png");
       vfs.write(HOME + "/Pictures/" + name, crop.toDataURL("image/png"));
@@ -168,6 +212,17 @@ export class Shell {
       this.notify("Screenshot failed: " + error.message);
       return false;
     }
+  }
+
+  screenshotMenu(anchor) {
+    openPopup({
+      anchor,
+      items: [
+        { label: "Copy whole screen", action: () => this.screenshot("screen", "clipboard") },
+        { label: "Copy active window", action: () => this.screenshot("window", "clipboard") },
+        { label: "Copy region…", action: () => this.screenshot("region", "clipboard") },
+      ],
+    });
   }
 
   overlay(id, text, onWake) {
