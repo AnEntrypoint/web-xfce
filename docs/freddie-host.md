@@ -42,8 +42,8 @@ Witness (Playwright, Chromium; `node server/main.mjs` on port 4200 with `?sandbo
 
 Limits:
 
-- Sessions, workspaces and attachments persist across a reload in thebird's OPFS folder `thebird-freddie--<id>` (thebird docs/freddie-page-host.md), per sandbox; deleting a sandbox erases it with the workspace folder.
-- The typert controllers (`dynamicCordisRunner`, terminal, job, settings, workspace files) are Node-side services; their calls answer 404 and those panels show an error. Chat, workspaces, the directory picker and the model list work.
+- Sessions, workspaces, attachments and settings persist across a reload in thebird's OPFS folder `thebird-freddie--<id>` (thebird docs/freddie-page-host.md), per sandbox; deleting a sandbox erases it with the workspace folder.
+- The typert controllers (`commands`, `dynamicCordisRunner`, `sessionArtifacts`, `workspaceFiles`, terminal, job) are Node-side services; their calls answer 404 and the Files and Artifacts tabs and the plugin inventory show an error. Chat, workspaces, sessions, settings (Settings, Plugins, Agent loop is saved and survives a reload), the directory picker and the model list work.
 - The hidden host is the primary Thebird page of the sandbox; a second primary page (another browser tab of the same thebird) would be a second host with its own sessions.
 - The snapshot is 7.6 MB, loaded on first open (about 270 module files); it is not yet precompressed or bundled.
 - Regenerate it with a running `freddie web` (Node 24): `npm run vendor:freddie-ui`.
