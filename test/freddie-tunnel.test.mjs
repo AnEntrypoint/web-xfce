@@ -2,25 +2,13 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installFreddieTunnel } from "../web/js/freddie-tunnel.mjs";
 import { createTunnelFetch } from "../web/js/freddie-ui-transport.mjs";
+import { fakeWindow as plainWindow } from "./kit/fake-window.mjs";
 
-const fakeWindow = (origin) => {
-  const win = {
-    location: { origin },
-    sent: [],
-    listeners: [],
-    frames: [],
-    document: {
-      querySelectorAll: () => win.frames.filter((frame) => frame.ui).map((frame) => ({ contentWindow: frame })),
-      createElement: () => ({ dataset: {}, remove() {}, contentWindow: fakeWindow("about:blank") }),
-      body: { append: (node) => { win.host = node; } },
-    },
-    addEventListener(type, fn) { if (type === "message") win.listeners.push(fn); },
-    removeEventListener(type, fn) { win.listeners = win.listeners.filter((item) => item !== fn); },
-    postMessage(data, targetOrigin, transfer) { win.sent.push({ data, targetOrigin, transfer }); },
-    receive(data, source, sourceOrigin) { for (const fn of [...win.listeners]) fn({ data, source, origin: sourceOrigin }); },
-  };
-  return win;
-};
+const fakeWindow = (origin) => plainWindow(origin, { document: (win) => ({
+  querySelectorAll: () => win.frames.filter((frame) => frame.ui).map((frame) => ({ contentWindow: frame })),
+  createElement: () => ({ dataset: {}, remove() {}, contentWindow: fakeWindow("about:blank") }),
+  body: { append: (node) => { win.host = node; } },
+}) });
 
 const backend = { origin: "https://thebird.test", terminalUrl: () => "https://thebird.test/?sandbox=default" };
 

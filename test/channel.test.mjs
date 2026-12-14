@@ -1,21 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { TAGS, listen, trusting, frames, post, createRelay, createGate, createCalls } from "../web/js/channel.mjs";
+import { fakeWindow as plainWindow } from "./kit/fake-window.mjs";
 
-const fakeWindow = (origin = "https://desk.test") => {
-  const win = {
-    location: { origin },
-    sent: [],
-    listeners: [],
-    frames: [],
-    document: { querySelectorAll: (selector) => win.frames.filter((frame) => !selector.includes("[") || frame.marked).map((contentWindow) => ({ contentWindow })).concat([{ contentWindow: null }]) },
-    addEventListener(type, fn) { if (type === "message") win.listeners.push(fn); },
-    removeEventListener(type, fn) { win.listeners = win.listeners.filter((item) => item !== fn); },
-    postMessage(data, targetOrigin, transfer) { win.sent.push({ data, targetOrigin, transfer }); },
-    receive(data, source, origin) { for (const fn of [...win.listeners]) fn({ data, source, origin }); },
-  };
-  return win;
-};
+const fakeWindow = (origin) => plainWindow(origin, { transfer: true, document: (win) => ({ querySelectorAll: (selector) => win.frames.filter((frame) => !selector.includes("[") || frame.marked).map((contentWindow) => ({ contentWindow })).concat([{ contentWindow: null }]) }) });
 
 test("listen matches the tag, picks the first peer that claims the source and applies its origin rule", () => {
   const win = fakeWindow();

@@ -1,65 +1,24 @@
-import { spawn } from "node:child_process";
-import fs from "node:fs";
 import path from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { scenario } from "./kit/kit.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright-core");
-const port = Number(process.env.PORT ?? 8851);
-const base = "http://127.0.0.1:" + port + "/";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const shots = Boolean(process.env.SANDBOX_SHOTS);
 
-const server = spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
-const results = {};
-const pageErrors = [];
-let browser;
-const check = (name, ok, detail = "") => {
-  results[name] = Boolean(ok);
-  if (!ok) console.error("FAIL " + name + " " + detail);
-};
-
-const watch = (page) => page.on("pageerror", (error) => pageErrors.push(error.message));
-const onPicker = (page) => page.waitForSelector("#sandbox-picker", { timeout: 15000 });
-const onDesktop = (page, id) => page.waitForFunction((want) => window.webxfce?.sandbox?.current().id === want, id, { timeout: 30000 });
-const names = (page) => page.$$eval(".sb-item .sb-name", (nodes) => nodes.map((node) => node.textContent));
-const idOf = (page, name) => page.evaluate((want) => [...document.querySelectorAll(".sb-item")].find((item) => item.querySelector(".sb-name").textContent === want)?.dataset.id ?? null, name);
-const keys = (page) => page.evaluate(() => Object.keys(localStorage).sort());
-const opfs = (page, folder = null, inner = null) =>
-  page.evaluate(async ([dir, sub]) => {
-    let handle = await navigator.storage.getDirectory();
-    for (const part of [dir, sub].filter(Boolean)) {
-      try {
-        handle = await handle.getDirectoryHandle(part);
-      } catch (error) {
-        if (error.name === "NotFoundError") return null;
-        throw error;
-      }
-    }
-    const out = [];
-    for await (const [name] of handle.entries()) out.push(name);
-    return out.sort();
-  }, [folder, inner]);
-const createViaUi = async (page, name) => {
-  await page.click(".sb-new");
-  await page.fill("#sb-name", name);
-  await page.keyboard.press("Enter");
-  await page.waitForFunction((want) => [...document.querySelectorAll(".sb-name")].some((node) => node.textContent === want), name);
-};
-const openViaUi = async (page, name) => {
-  await page.click('.sb-open[aria-label="Open sandbox ' + name + '"]');
-  await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
-};
-const focusedId = (page) => page.evaluate(() => document.activeElement.closest(".sb-item")?.dataset.id ?? null);
-
-try {
-  for (let i = 0; i < 50; i++) { if (await fetch(base + "api/config").then((r) => r.ok, () => false)) break; await sleep(200); }
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 } });
-  const page = await context.newPage();
-  watch(page);
+await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 1280, height: 800 }, pageErrors: true }, async ({ page, browser, base, root, check, sleep, onDesktop, opfs }) => {
+  const onPicker = (page) => page.waitForSelector("#sandbox-picker", { timeout: 15000 });
+  const names = (page) => page.$$eval(".sb-item .sb-name", (nodes) => nodes.map((node) => node.textContent));
+  const idOf = (page, name) => page.evaluate((want) => [...document.querySelectorAll(".sb-item")].find((item) => item.querySelector(".sb-name").textContent === want)?.dataset.id ?? null, name);
+  const keys = (page) => page.evaluate(() => Object.keys(localStorage).sort());
+  const createViaUi = async (page, name) => {
+    await page.click(".sb-new");
+    await page.fill("#sb-name", name);
+    await page.keyboard.press("Enter");
+    await page.waitForFunction((want) => [...document.querySelectorAll(".sb-name")].some((node) => node.textContent === want), name);
+  };
+  const openViaUi = async (page, name) => {
+    await page.click('.sb-open[aria-label="Open sandbox ' + name + '"]');
+    await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
+  };
+  const focusedId = (page) => page.evaluate(() => document.activeElement.closest(".sb-item")?.dataset.id ?? null);
 
   await page.goto(base, { waitUntil: "load" });
   await onPicker(page);
@@ -165,7 +124,7 @@ try {
   check("escapeKeepsSandbox", (await names(page)).includes("Gamma Two") && (await page.locator(".sb-dialog").count()) === 0 && (await focusedId(page)) === gamma);
 
   await openViaUi(page, "Alpha");
-  await onDesktop(page, alpha);
+  await onDesktop(alpha);
   check("openAlphaSetsParamAndTitle", new URL(page.url()).searchParams.get("sandbox") === alpha && (await page.title()) === "Web XFCE - Alpha" && (await page.locator(".panel-sandbox").textContent()).includes("Alpha"));
   check("alphaStartsClean", (await page.evaluate(() => window.webxfce.windows().length)) === 0 && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/default.txt"))) && !(await page.evaluate(() => window.webxfce.fs.exists("/workspace/default-ws.txt"))));
   await page.evaluate(() => window.webxfce.vfs.write("/home/user/Documents/alpha.txt", "A"));
@@ -199,7 +158,7 @@ try {
 
   const switched = await page.evaluate((id) => window.webxfce.sandbox.switch(id), beta);
   check("switchApiReturnsTarget", switched.switching === beta);
-  await onDesktop(page, beta);
+  await onDesktop(beta);
   check("betaStartsClean", (await page.evaluate(() => window.webxfce.windows().length)) === 0
     && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/alpha.txt")))
     && !(await page.evaluate(() => window.webxfce.fs.exists("/workspace/alpha-ws.txt")))
@@ -224,7 +183,7 @@ try {
   check("lastOpenedRecorded", betaOpened > 0 && (await page.textContent('.sb-item[data-id="' + beta + '"] .sb-opened')).includes("20"));
 
   await openViaUi(page, "Alpha");
-  await onDesktop(page, alpha);
+  await onDesktop(alpha);
   await sleep(500);
   check("alphaRestoresItsState", (await page.evaluate(() => window.webxfce.windows().some((w) => w.appId === "filemanager")))
     && (await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/alpha.txt")))
@@ -236,7 +195,7 @@ try {
     && (await page.evaluate(() => JSON.parse(localStorage.getItem("web-xfce:sb:" + window.webxfce.sandbox.current().id + ":web-xfce:bookmarks")))).includes("about:blank"));
 
   await page.goto(base + "?sandbox=default", { waitUntil: "load" });
-  await onDesktop(page, "default");
+  await onDesktop("default");
   check("defaultIntact", (await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/default.txt")))
     && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/alpha.txt")))
     && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/beta.txt")))
@@ -249,7 +208,7 @@ try {
   check("apiRefusesResettingOpenSandbox", /open in this tab/.test(refusedCurrent), refusedCurrent);
 
   await page.goto(base + "?sandbox=" + alpha, { waitUntil: "load" });
-  await onDesktop(page, alpha);
+  await onDesktop(alpha);
   check("sandboxParamSkipsPicker", (await page.locator("#sandbox-picker").count()) === 0);
   const created = await page.evaluate(() => window.webxfce.sandbox.create("Made by api"));
   check("apiCreateAndList", (await page.evaluate(() => window.webxfce.sandbox.list().map((entry) => entry.name))).includes("Made by api") && created.id !== "default");
@@ -296,14 +255,4 @@ try {
   await page.waitForFunction(() => document.querySelector(".sb-notice").textContent === "Reset Default.");
   check("resetClearsUnprefixedKeys", await page.evaluate(() => !localStorage.getItem("wallpaper") && !localStorage.getItem("web-xfce:vfs:v1") && !localStorage.getItem("web-xfce:session:v1")));
   check("resetErasesDefaultOnly", !(await opfs(page)).includes("thebird-workspace") && (await names(page)).includes("Default") && (await keys(page)).some((key) => key.startsWith("web-xfce:sb:" + alpha + ":")) && (await opfs(page)).includes("thebird-workspace--" + alpha));
-
-  check("noPageErrors", pageErrors.length === 0, JSON.stringify(pageErrors));
-} finally {
-  await browser?.close();
-  server.kill();
-}
-
-console.log(JSON.stringify(results, null, 2));
-const failed = Object.entries(results).filter(([, ok]) => !ok).map(([name]) => name);
-console.log(failed.length ? "FAILED: " + failed.join(", ") : "ALL " + Object.keys(results).length + " CHECKS PASSED");
-process.exit(failed.length ? 1 : 0);
+});

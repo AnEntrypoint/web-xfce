@@ -1,41 +1,22 @@
-import { spawn } from "node:child_process";
-import fs from "node:fs";
-import path from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { artifact, readJson, scenario } from "./kit/kit.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright-core");
-const port = Number(process.env.PORT ?? 8842);
-const base = process.env.BASE_URL ?? "http://127.0.0.1:" + port + "/";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const inventory = JSON.parse(fs.readFileSync(path.join(root, "docs", "parity-inventory.json"), "utf8")).rows;
-const settings = JSON.parse(fs.readFileSync(path.join(root, "web", "config", "xfconf.json"), "utf8"));
-const panelValue = (path) => settings.channels["xfce4-panel"][path];
+const inventory = readJson("docs", "parity-inventory.json").rows;
+const settings = readJson("web", "config", "xfconf.json");
 const K = "xfconf/xfce4-keyboard-shortcuts:";
 const P = "xfconf/xfce4-panel:";
 const W = "xfconf/xfwm4:";
 
-const server = process.env.BASE_URL ? { kill() {} } : spawn(process.execPath, [path.join(root, "server", "main.mjs")], { cwd: root, env: { ...process.env, PORT: String(port) }, stdio: "ignore" });
-const checks = {};
-const results = {};
-const check = (rowIds, name, passed) => {
-  results[name] = Boolean(passed);
-  for (const id of rowIds) (checks[id] ??= []).push(Boolean(passed));
+const finish = ({ results, rows }) => {
+  const passed = Object.entries(rows).filter(([, list]) => list.length && list.every(Boolean)).map(([id]) => id).sort();
+  const failedRows = Object.entries(rows).filter(([, list]) => list.some((v) => !v)).map(([id]) => id).sort();
+  const unknown = passed.filter((id) => !inventory.some((row) => row.id === id));
+  artifact("web/parity/shell-parity.json", passed);
+  artifact("docs/shell-parity-witness.json", { checks: results, rowsPassing: passed, rowsFailing: failedRows, unknownRows: unknown });
+  return { checks: results, rowsPassing: passed.length, rowsFailing: failedRows, unknown };
 };
 
-let browser;
-try {
-  for (let i = 0; i < 50; i++) { if (await fetch(base + "api/config").then((r) => r.ok, () => false)) break; await sleep(200); }
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
-  const page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
-  const pageErrors = [];
-  page.on("pageerror", (e) => pageErrors.push(e.message));
-  await page.goto(base + "?sandbox=default", { waitUntil: "load" });
-  await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 15000 });
-  await sleep(400);
-
+await scenario("shell-parity", { serve: "desktop", settle: 400, finish, fail: (ctx, printed) => printed.rowsFailing.length || printed.unknown.length }, async ({ page, results, errors, sleep, check: kitCheck }) => {
+  const check = (rowIds, name, passed) => kitCheck(name, passed, "", rowIds);
   const topOrder = await page.evaluate(() => [...document.querySelectorAll("#panel-top > [data-plugin]")].map((n) => n.dataset.plugin));
   const expectedTop = ["applicationsmenu", "tasklist", "separator", "pager", "separator", "systray", "separator", "clock", "separator", "actions"];
   check([P + "panels/panel-1/plugin-ids", ...[1,2,3,4,5,6,7,8,9,10].map((n) => P + "plugins/plugin-" + n)], "top panel plugin order", JSON.stringify(topOrder) === JSON.stringify(expectedTop));
@@ -159,20 +140,5 @@ try {
   await page.keyboard.press("Control+Alt+t");
   await sleep(300);
   check([K + "commands/custom/<Primary><Alt>t"], "ctrl+alt+t opens the Thebird terminal window", (await page.evaluate(() => window.webxfce.windows())).length === winsBeforeTerm + 1);
-  check([], "no page errors", pageErrors.length === 0);
-  await page.screenshot({ path: path.join(root, ".runtime", "web-desktop-parity.png") });
-} catch (error) {
-  results.error = String(error.message ?? error).slice(0, 300);
-} finally {
-  await browser?.close();
-  server.kill("SIGTERM");
-}
-
-const passed = Object.entries(checks).filter(([, list]) => list.length && list.every(Boolean)).map(([id]) => id).sort();
-const failedRows = Object.entries(checks).filter(([, list]) => list.some((v) => !v)).map(([id]) => id).sort();
-const invIds = new Set(inventory.map((row) => row.id));
-const unknown = passed.filter((id) => !invIds.has(id));
-fs.writeFileSync(path.join(root, "web", "parity", "shell-parity.json"), JSON.stringify(passed, null, 2) + "\n");
-fs.writeFileSync(path.join(root, "docs", "shell-parity-witness.json"), JSON.stringify({ checks: results, rowsPassing: passed, rowsFailing: failedRows, unknownRows: unknown }, null, 2) + "\n");
-console.log(JSON.stringify({ checks: results, rowsPassing: passed.length, rowsFailing: failedRows, unknown }, null, 1));
-process.exit(results.error || failedRows.length || unknown.length ? 1 : 0);
+  check([], "no page errors", errors.length === 0);
+});

@@ -1,41 +1,14 @@
-import fs from "node:fs";
-import path from "node:path";
-import { createRequire } from "node:module";
-import { fileURLToPath } from "node:url";
+import { parity, readJson, scenario } from "./kit/kit.mjs";
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
-const require = createRequire(import.meta.url);
-const { chromium } = require("playwright-core");
-const base = process.env.BASE_URL ?? "https://anentrypoint.github.io/web-xfce/";
-const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
-const inventory = JSON.parse(fs.readFileSync(path.join(root, "docs", "parity-inventory.json"), "utf8")).rows;
-const known = new Set(inventory.map((row) => row.id));
+const inventory = readJson("docs", "parity-inventory.json").rows;
 const idEnding = (suffix) => { const hits = inventory.filter((row) => row.id.endsWith(suffix)); if (hits.length !== 1) throw new Error("row lookup " + suffix + " found " + hits.length); return hits[0].id; };
-const rows = {};
-const notes = {};
-const pass = (ids, ok) => { for (const id of [].concat(ids)) rows[id] = (rows[id] === undefined ? true : rows[id]) && ok === true; if (ok !== true) notes[[].concat(ids).join(",")] = "failed"; };
-let browser;
-let page;
 const XW = (key) => idEnding("xfwm4:general/" + key);
-const S = (channel, key, value) => page.evaluate(([c, k, v]) => window.webxfce.settings.set(c, k, v), [channel, key, String(value)]);
-const wm = (key, value) => S("xfwm4", "general/" + key, value);
-const wins = () => page.evaluate(() => window.webxfce.windows());
-const closeAll = async () => { await page.evaluate(() => { window.webxfce.windows().forEach((w) => window.webxfce.close(w.id)); document.querySelectorAll(".popup,#tabwin").forEach((node) => node.remove()); }); await sleep(100); };
-const reset = async () => { await closeAll(); await page.evaluate(() => { window.webxfce.settings.reset(); window.webxfce.switchWorkspace(0); }); await sleep(100); };
-const headCenter = async (id) => { const box = await page.evaluate((i) => window.webxfce.box(i), id); return { x: box.x + box.width / 2, y: box.y + 10 }; };
-const group = async (name, fn) => { try { await fn(); } catch (error) { notes[name] = String(error.message ?? error).slice(0, 200); } finally { await reset(); } };
 
-try {
-  browser = await chromium.launch({ executablePath: process.env.CHROME_BIN ?? "/data/cache/bin/chromium", headless: true, args: ["--no-sandbox", "--disable-gpu"] });
-  page = await browser.newPage({ viewport: { width: 1366, height: 800 } });
-  const errors = [];
-  page.on("pageerror", (error) => errors.push(error.message));
-  await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
-  await page.evaluate(() => localStorage.clear());
-  await page.goto(base + "?sandbox=default", { waitUntil: "load", timeout: 60000 });
-  await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
-  await sleep(500);
-
+await scenario("behaviour5", { clear: true, close: ".popup,#tabwin", pageErrors: true, ignoreErrors: /localStorage/, ...parity("hosted-behaviour5", { diag: ["handlers", "wrapDiag", "geometryDiag", "wrapLayoutDiag"] }) }, async ({ page, check, notes, sleep, api, S, wins, closeAll }) => {
+  const wm = (key, value) => S("xfwm4", "general/" + key, value);
+  const reset = async () => { await closeAll(); await page.evaluate(() => { window.webxfce.settings.reset(); window.webxfce.switchWorkspace(0); }); await sleep(100); };
+  const headCenter = async (id) => { const box = await page.evaluate((i) => window.webxfce.box(i), id); return { x: box.x + box.width / 2, y: box.y + 10 }; };
+  const group = async (name, fn) => { try { await fn(); } catch (error) { notes[name] = String(error.message ?? error).slice(0, 200); } finally { await reset(); } };
   await group("snap_resist", async () => {
     await wm("snap_to_border", "true");
     await wm("snap_width", "10");
@@ -56,7 +29,7 @@ try {
       results.push((await wins())[0].x);
       await page.mouse.up();
     }
-    pass(XW("snap_resist"), results[0] === 0 && results[1] !== 0);
+    check(XW("snap_resist"), results[0] === 0 && results[1] !== 0);
   });
 
   await group("vblank_mode", async () => {
@@ -78,7 +51,7 @@ try {
       }, [win.id, start.x]);
       await page.mouse.up();
     }
-    pass(XW("vblank_mode"), outcome.off !== 0 && outcome.auto === 0);
+    check(XW("vblank_mode"), outcome.off !== 0 && outcome.auto === 0);
   });
 
   await group("placement_ratio", async () => {
@@ -92,7 +65,7 @@ try {
       const win = (await wins())[0];
       xs[ratio] = { x: win.x, centered: Math.round((1366 - win.width) / 2) };
     }
-    pass(XW("placement_ratio"), xs["20"].x === xs["20"].centered && xs["50"].x === 40);
+    check(XW("placement_ratio"), xs["20"].x === xs["20"].centered && xs["50"].x === 40);
   });
 
   await group("wrap_layout", async () => {
@@ -111,7 +84,7 @@ try {
       end.push([vertical, (await page.evaluate(() => window.webxfce.workspaces())).current]);
     }
     notes.wrapLayoutDiag = end;
-    pass(XW("wrap_layout"), end[0][0] === 2 && end[0][1] === 2 && end[1][0] === 0 && end[1][1] === 1);
+    check(XW("wrap_layout"), end[0][0] === 2 && end[0][1] === 2 && end[1][0] === 0 && end[1][1] === 1);
   });
 
   await group("wrap_windows", async () => {
@@ -137,7 +110,7 @@ try {
     out.resisted = await attempt("true", "60", 14);
     out.pushed = await attempt("true", "60", 70);
     notes.wrapDiag = out;
-    pass([XW("wrap_windows"), XW("wrap_resistance")], out.on === 1 && out.off === 0 && out.resisted === 0 && out.pushed === 1);
+    check([XW("wrap_windows"), XW("wrap_resistance")], out.on === 1 && out.off === 0 && out.resisted === 0 && out.pushed === 1);
   });
 
   await group("cycle_hidden", async () => {
@@ -155,7 +128,7 @@ try {
       await sleep(150);
       active.push((await wins()).filter((w) => w.focused && !w.minimized).length);
     }
-    pass(XW("cycle_hidden"), active[0] === 1 && active[1] === 0);
+    check(XW("cycle_hidden"), active[0] === 1 && active[1] === 0);
   });
 
   await group("cycle_minimum", async () => {
@@ -174,7 +147,7 @@ try {
       await sleep(150);
       landed.push((await wins()).find((w) => w.focused)?.title);
     }
-    pass(XW("cycle_minimum"), landed[0] === "Task Manager" && landed[1] !== "Task Manager");
+    check(XW("cycle_minimum"), landed[0] === "Task Manager" && landed[1] !== "Task Manager");
   });
 
   await group("horiz_scroll_opacity", async () => {
@@ -191,7 +164,7 @@ try {
       await sleep(100);
       opacity[value] = await page.evaluate(() => document.querySelector(".window").style.opacity || "1");
     }
-    pass(XW("horiz_scroll_opacity"), Number(opacity.true) < 1 && Number(opacity.false) === 1);
+    check(XW("horiz_scroll_opacity"), Number(opacity.true) < 1 && Number(opacity.false) === 1);
   });
 
   await group("unredirect_overlays", async () => {
@@ -205,7 +178,7 @@ try {
       await sleep(100);
       flagged[value] = await page.evaluate(() => document.querySelector(".window").classList.contains("unredirected"));
     }
-    pass(XW("unredirect_overlays"), flagged.true === true && flagged.false === false);
+    check(XW("unredirect_overlays"), flagged.true === true && flagged.false === false);
   });
 
   await group("zoom_pointer", async () => {
@@ -223,7 +196,7 @@ try {
       shown[value] = await page.evaluate(() => !document.getElementById("zoom-pointer").hidden);
       await page.evaluate(() => { document.documentElement.style.zoom = "1"; });
     }
-    pass(XW("zoom_pointer"), shown.true === true && shown.false === false);
+    check(XW("zoom_pointer"), shown.true === true && shown.false === false);
   });
 
   await group("accels", async () => {
@@ -253,8 +226,8 @@ try {
     const before = await page.locator(".desk-icon.selected").count();
     await press({ key: " ", code: "Space", location: 3, ctrlKey: true });
     const after = await page.locator(".desk-icon.selected").count();
-    pass([idEnding("XfdesktopIconView/activate-2"), idEnding("XfdesktopIconView/activate-4"), idEnding("XfdesktopFileIconManager/properties-2")], activated2 && activated4 && props);
-    pass(idEnding("XfdesktopIconView/toggle-cursor-2"), before !== after);
+    check([idEnding("XfdesktopIconView/activate-2"), idEnding("XfdesktopIconView/activate-4"), idEnding("XfdesktopFileIconManager/properties-2")], activated2 && activated4 && props);
+    check(idEnding("XfdesktopIconView/toggle-cursor-2"), before !== after);
   });
 
   await group("commands", async () => {
@@ -265,12 +238,12 @@ try {
     await page.keyboard.press("Alt+Meta+s");
     await sleep(100);
     const off = await page.evaluate(() => window.webxfce.screenReader());
-    pass(idEnding("commands/custom/<Alt><Super>s"), !readerBefore && on && !off);
+    check(idEnding("commands/custom/<Alt><Super>s"), !readerBefore && on && !off);
     const mailBefore = await page.evaluate(() => window.webxfce.mailLaunches());
     await page.evaluate(() => window.addEventListener("click", (event) => { if (event.target?.dataset?.launched === "mail") event.preventDefault(); }, true));
     await page.evaluate(() => document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "LaunchMail", bubbles: true, cancelable: true })));
     await sleep(100);
-    pass(idEnding("commands/custom/XF86Mail"), (await page.evaluate(() => window.webxfce.mailLaunches())) === mailBefore + 1);
+    check(idEnding("commands/custom/XF86Mail"), (await page.evaluate(() => window.webxfce.mailLaunches())) === mailBefore + 1);
   });
 
   await group("overrides", async () => {
@@ -285,7 +258,7 @@ try {
     await page.keyboard.press("Alt+F5");
     await sleep(100);
     const withoutOverride = await fullscreenCount();
-    pass(idEnding("xfwm4/custom/override"), withOverride === 0 && withoutOverride === 1);
+    check(idEnding("xfwm4/custom/override"), withOverride === 0 && withoutOverride === 1);
     await closeAll();
     const shotBefore = await page.evaluate(() => window.webxfce.windows().length);
     await page.keyboard.press("Control+Alt+b");
@@ -294,7 +267,7 @@ try {
     await S("xfce4-keyboard-shortcuts", "commands/custom/override", "false");
     await page.keyboard.press("Control+Alt+b");
     await sleep(300);
-    pass(idEnding("commands/custom/override"), noDefault && (await wins()).some((w) => w.title === "Web Browser"));
+    check(idEnding("commands/custom/override"), noDefault && (await wins()).some((w) => w.title === "Web Browser"));
   });
 
   await group("brightness", async () => {
@@ -306,7 +279,7 @@ try {
     await P("brightness-switch", "1");
     const refused = await page.evaluate(() => window.webxfce.brightness(30));
     const unchanged = await filter();
-    pass(idEnding("xfce4-power-manager/brightness-switch"), dimmed === "brightness(0.5)" && refused === false && unchanged === dimmed);
+    check(idEnding("xfce4-power-manager/brightness-switch"), dimmed === "brightness(0.5)" && refused === false && unchanged === dimmed);
     await P("brightness-switch", "0");
     await P("brightness-switch-restore-on-exit", "false");
     await page.evaluate(() => window.webxfce.brightness(60));
@@ -320,7 +293,7 @@ try {
     await page.locator(".logout-confirm").click();
     await sleep(200);
     const restored = (await page.evaluate(() => window.webxfce.brightness())) === 100;
-    pass(idEnding("brightness-switch-restore-on-exit"), keptAfterReload && restored);
+    check(idEnding("brightness-switch-restore-on-exit"), keptAfterReload && restored);
   });
 
   await group("geometry", async () => {
@@ -333,7 +306,7 @@ try {
     await sleep(500);
     const clipped = await page.evaluate(() => [...document.querySelectorAll(".desk-icon")].filter((icon) => icon.getBoundingClientRect().bottom > window.innerHeight).length);
     notes.geometryDiag = await page.evaluate(() => [...document.querySelectorAll(".desk-icon")].map((icon) => [icon.dataset.app, Math.round(icon.getBoundingClientRect().bottom)]).slice(0, 20));
-    pass(idEnding("icons.screen0.yaml:monitor geometry"), clipped === 0);
+    check(idEnding("icons.screen0.yaml:monitor geometry"), clipped === 0);
     await page.setViewportSize({ width: 1366, height: 800 });
     await page.reload({ waitUntil: "load" });
     await page.waitForFunction(() => Boolean(window.webxfce));
@@ -350,7 +323,7 @@ try {
     await sleep(300);
     await page.locator(".sm-pane", { hasText: "Display" }).click();
     const second = await page.locator(".sm-display-info").innerText();
-    pass(idEnding("displays:ActiveProfile"), first.includes("Active profile: Default") && second.includes("Active profile: Docked"));
+    check(idEnding("displays:ActiveProfile"), first.includes("Active profile: Default") && second.includes("Active profile: Docked"));
   });
 
   await group("migrations", async () => {
@@ -362,8 +335,8 @@ try {
     const values = await page.evaluate(() => [window.webxfce.settings.get("xfce4-panel", "configver"), window.webxfce.settings.get("xfce4-desktop", "last-settings-migration-version")]);
     const panel = ran.find((m) => m.key === "configver");
     const desktop = ran.find((m) => m.key === "last-settings-migration-version");
-    pass(idEnding("xfce4-panel:configver"), panel.from === 1 && panel.to === 2 && String(values[0]) === "2");
-    pass(idEnding("last-settings-migration-version"), desktop.from === 0 && desktop.to === 1 && String(values[1]) === "1");
+    check(idEnding("xfce4-panel:configver"), panel.from === 1 && panel.to === 2 && String(values[0]) === "2");
+    check(idEnding("last-settings-migration-version"), desktop.from === 0 && desktop.to === 1 && String(values[1]) === "1");
   });
 
   await group("panel_length", async () => {
@@ -373,7 +346,7 @@ try {
     const fixedSmall = await dock();
     await S("xfce4-panel", "panels/panel-2/length", "50");
     const fixedHalf = await dock();
-    pass(idEnding("panels/panel-2/length"), adjusted.adjust === "true" && adjusted.width > 48 && fixedSmall.width <= 60 && Math.abs(fixedHalf.width - 683) < 3);
+    check(idEnding("panels/panel-2/length"), adjusted.adjust === "true" && adjusted.width > 48 && fixedSmall.width <= 60 && Math.abs(fixedHalf.width - 683) < 3);
   });
 
   await group("decoration_layout", async () => {
@@ -386,7 +359,7 @@ try {
     await page.evaluate(() => window.webxfce.launch("settings"));
     await sleep(300);
     const custom = await header();
-    pass(idEnding("xsettings:Gtk/DecorationLayout"), owner.left.join() === "icon,menu" && owner.right.join() === "minimize,maximize,close" && custom.left.join() === "close" && custom.right.join() === "minimize");
+    check(idEnding("xsettings:Gtk/DecorationLayout"), owner.left.join() === "icon,menu" && owner.right.join() === "minimize,maximize,close" && custom.left.join() === "close" && custom.right.join() === "minimize");
   });
 
   await group("launcher_fields", async () => {
@@ -399,7 +372,7 @@ try {
       const entry = entries.find((candidate) => candidate.id === match[1]);
       const shown = { Version: entry?.version, "X-XFCE-Source": entry?.source, "X-XFCE-MimeType": entry?.mime, "X-AppStream-Ignore": entry?.ignore }[match[2]];
       const expected = match[2] === "X-AppStream-Ignore" ? String(row.value).toLowerCase() : row.value;
-      pass(row.id, entry !== undefined && shown === expected);
+      check(row.id, entry !== undefined && shown === expected);
     }
     await closeAll();
     const directory = await page.evaluate(() => window.webxfce.handlerFor("inode/directory"));
@@ -409,20 +382,7 @@ try {
     await page.evaluate(() => window.webxfce.openUri("https://example.org/"));
     await sleep(300);
     const browserOpened = (await wins()).some((w) => w.title === "Web Browser");
-    pass(fields.filter((row) => row.id.endsWith("X-XFCE-MimeType")).map((row) => row.id), Boolean(directory) && Boolean(http) && browserOpened);
+    check(fields.filter((row) => row.id.endsWith("X-XFCE-MimeType")).map((row) => row.id), Boolean(directory) && Boolean(http) && browserOpened);
   });
 
-  const real = errors.filter((message) => !message.includes("localStorage"));
-  pass("noPageErrors", real.length === 0);
-  if (real.length) notes.pageErrors = real.slice(0, 3);
-} catch (error) {
-  notes.error = String(error.message ?? error).slice(0, 300);
-} finally {
-  await browser?.close();
-}
-const failing = Object.entries(rows).filter(([id, ok]) => !ok && id !== "noPageErrors").map(([id]) => id);
-const passing = Object.entries(rows).filter(([id, ok]) => ok && known.has(id)).map(([id]) => id).sort();
-const unknownIds = Object.keys(rows).filter((id) => id !== "noPageErrors" && !known.has(id));
-fs.writeFileSync(path.join(root, "web", "parity", "hosted-behaviour5.json"), JSON.stringify(passing, null, 2) + "\n");
-console.log(JSON.stringify({ passing: passing.length, failing, unknownIds, noPageErrors: rows.noPageErrors === true, notes }, null, 1));
-process.exit(notes.error || failing.length || Object.keys(notes).some((key) => !["handlers", "wrapDiag", "geometryDiag", "wrapLayoutDiag"].includes(key)) || rows.noPageErrors !== true ? 1 : 0);
+});
