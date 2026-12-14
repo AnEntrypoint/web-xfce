@@ -6,8 +6,8 @@ runs/
 .gm/
 .playwriter/
 .claude/
-dist/
-pages/
+/dist/
+/pages/
 dist-noshake/
 .build/
 .artifacts/
