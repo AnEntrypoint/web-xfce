@@ -42,6 +42,7 @@ Witness (Playwright, Chromium; `node server/main.mjs` on port 4200 with `?sandbo
 
 Limits:
 
+- Every Freddie session is also a gm session record in the sandbox's `/workspace/.gm/sessions/<id>.json` under the same id, and every gm session record there is listed and openable in Freddie (thebird docs/freddie-page-host.md, "Sessions shared with the terminal's gm"), so the Terminal window's `gm sessions` and `gm --resume <id>` and the Freddie window show one set of conversations. A Freddie session already open in the hidden host picks up gm turns written meanwhile only after the host page reloads.
 - Sessions, workspaces, attachments and settings persist across a reload in thebird's OPFS folder `thebird-freddie--<id>` (thebird docs/freddie-page-host.md), per sandbox; deleting a sandbox erases it with the workspace folder.
 - The page answers the typert routes of Files, Artifacts, commands and the plugin list (`workspaceFiles`, `sessionArtifacts`, `commands`, `dynamicCordisRunner`, `pluginInventory`) with Freddie's own gateway and services (thebird docs/freddie-page-host.md); terminal, job, plugin-manager, goals, file references, message feedback and session references still answer 404 and their views report an error. Chat, workspaces, sessions, settings (Settings, Plugins, Agent loop is saved and survives a reload), the directory picker, the model list, Files and Artifacts work.
 - The hidden host is the primary Thebird page of the sandbox; a second primary page (another browser tab of the same thebird) would be a second host with its own sessions.
