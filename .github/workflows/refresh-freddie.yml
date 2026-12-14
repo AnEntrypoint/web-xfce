@@ -1,0 +1,51 @@
+name: refresh-freddie
+
+on:
+  schedule:
+    - cron: '23 5 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: refresh-freddie
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: AnEntrypoint/freddie
+          ref: main
+          path: freddie
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: 24
+      - run: npm install -g pnpm
+      - run: cd freddie && pnpm install --frozen-lockfile
+      - name: Snapshot the Freddie web client
+        run: |
+          mkdir -p "$RUNNER_TEMP/freddie-home"
+          FREDDIE_HOME="$RUNNER_TEMP/freddie-home" node freddie/apps/cli/src/bin.js web --port 3080 --no-open > "$RUNNER_TEMP/freddie-web.log" 2>&1 &
+          pid=$!
+          for _ in $(seq 1 90); do curl -sf -o /dev/null http://127.0.0.1:3080/ && break; sleep 1; done
+          FREDDIE_REPO="$GITHUB_WORKSPACE/freddie" node scripts/vendor-freddie-ui.mjs
+          kill "$pid"
+      - name: Open or update the refresh pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          [ -z "$(git status --porcelain -- web/vendor/freddie-ui)" ] && { echo "freddie snapshot is current"; exit 0; }
+          sha=$(git -C freddie rev-parse --short=8 HEAD)
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -C chore/refresh-freddie
+          git add web/vendor/freddie-ui
+          git commit -m "chore(vendor): re-snapshot the Freddie UI at $sha"
+          git push --force-with-lease origin chore/refresh-freddie
+          gh pr view chore/refresh-freddie >/dev/null 2>&1 || gh pr create --base main --head chore/refresh-freddie --title "chore(vendor): re-snapshot the Freddie UI at $sha" --body "Scheduled refresh: \`node scripts/vendor-freddie-ui.mjs\` against Freddie main at $sha."
