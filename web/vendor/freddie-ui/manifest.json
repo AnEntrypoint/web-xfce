@@ -1,10 +1,10 @@
 {
   "generator": "scripts/vendor-freddie-ui.mjs",
   "source": "freddie web (client snapshot)",
-  "commit": "e952bd31b3201c39ddb50212425408d40b6b5493",
+  "commit": "8aad380132b4a7848f9f4299b2105bdf56677e8c",
   "files": 981,
-  "bytes": 7761936,
-  "sha256": "eacc71363453c26b4adb902fc9a8313ffefb21bfcb5f27321634779784c8755b",
+  "bytes": 7762807,
+  "sha256": "e9f189032fa3272ac0a1f8af5c50dccf9f206e14cf215736441003ba03ad8cc2",
   "failures": [
     "/vendor/mdast-util-from-markdown@2.0.3/lib/types.js 404",
     "/vendor/regex@6.1.0/src/regex.js 404",
