@@ -57,3 +57,7 @@ Limits:
 Witness (same setup as Stage 2): the prompt "Use the bash tool to run: echo BASHOK > bash3.txt && cat bash3.txt . Then use the thebird_desktop tool with action list. Then reply with the single word finished." produced in the Freddie UI "Bash: Run bash echo and cat", "Bash succeeded — now listing desktop interfaces.", "Tool call thebird_desktop · list", "finished", "Ran for 3s · 3 steps"; `bash 'ls /workspace && cat /workspace/bash3.txt'` in the thebird frame returned `bash3.txt\npackage.json\nBASHOK`.
 
 Not done: a background shell command (the page has no process model; the call is refused), and an agent-visible view of the other Thebird windows' terminals.
+
+## One engine frame per desktop
+
+`web/js/engine-frame.mjs` keeps one hidden frame per backend page address. The craft loader (`rootUrl`) and the Freddie tunnel (`terminalUrl`) name the same page, so whichever role starts first boots the thebird engine and the other reuses that frame; the tunnel recognises the frame's `ready` whichever role created it. Witness: with a Freddie window and a craft app open the desktop holds one backend page (it held two before); the Freddie UI lists its sessions and workspaces through the shared frame. A visible Thebird window is the user's own page and still boots its own engine.

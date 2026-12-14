@@ -1,12 +1,13 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installFreddieTunnel } from "../web/js/freddie-tunnel.mjs";
+import { engineFrame } from "../web/js/engine-frame.mjs";
 import { createTunnelFetch } from "../web/js/freddie-ui-transport.mjs";
 import { fakeWindow as plainWindow } from "./kit/fake-window.mjs";
 
 const fakeWindow = (origin) => plainWindow(origin, { document: (win) => ({
   querySelectorAll: () => win.frames.filter((frame) => frame.ui).map((frame) => ({ contentWindow: frame })),
-  createElement: () => ({ dataset: {}, remove() {}, contentWindow: fakeWindow("about:blank") }),
+  createElement: () => ({ dataset: {}, style: {}, setAttribute() {}, remove() {}, contentWindow: fakeWindow("about:blank") }),
   body: { append: (node) => { win.host = node; } },
 }) });
 
@@ -94,4 +95,16 @@ test("a failure from the host rejects the fetch that is waiting for its head", a
   assert.equal(data.body, "{}");
   win.receive({ ns: "freddie-tunnel", id: data.id, kind: "fail", message: "host down" }, target, "https://desk.test");
   await assert.rejects(pending, /host down/);
+});
+
+test("a frame the craft loader already started is the Freddie host, so the engine boots once", () => {
+  const { desktop, ui } = setup();
+  const crafted = engineFrame(backend.terminalUrl(), desktop);
+  assert.equal(desktop.host, crafted);
+  desktop.host = null;
+  desktop.receive(request("s"), ui, "https://desk.test");
+  assert.equal(desktop.host, null, "the tunnel appended no second frame");
+  desktop.receive({ ns: "freddie-tunnel", kind: "ready" }, crafted.contentWindow, "https://thebird.test");
+  assert.equal(crafted.contentWindow.sent.length, 1);
+  assert.equal(engineFrame(backend.terminalUrl(), desktop), crafted);
 });
