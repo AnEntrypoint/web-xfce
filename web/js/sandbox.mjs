@@ -86,11 +86,15 @@ const freshId = (name, entries) => {
   }
 };
 
-export const create = (name) => {
-  const error = nameError(name);
+const checked = (name, exceptId = null) => {
+  const error = nameError(name, exceptId);
   if (error) throw new Error(error);
+  return squash(name);
+};
+
+export const create = (name) => {
+  const clean = checked(name);
   return mutate((entries) => {
-    const clean = squash(name);
     const slot = entries.length % COLORS.length;
     const entry = { id: freshId(clean, entries), name: clean, created: Date.now(), lastOpened: null, color: COLORS[slot], icon: ICONS[slot] };
     entries.push(entry);
@@ -104,21 +108,11 @@ const entryFor = (entries, id) => {
   return entry;
 };
 
-export const rename = (id, name) => {
-  const error = nameError(name, id);
-  if (error) throw new Error(error);
-  return mutate((entries) => {
-    const entry = entryFor(entries, id);
-    entry.name = squash(name);
-    return { ...entry };
-  });
-};
+const update = (id, patch) => mutate((entries) => ({ ...Object.assign(entryFor(entries, id), patch) }));
 
-export const touch = (id) => mutate((entries) => {
-  const entry = entryFor(entries, id);
-  entry.lastOpened = Date.now();
-  return { ...entry };
-});
+export const rename = (id, name) => update(id, { name: checked(name, id) });
+
+export const touch = (id) => update(id, { lastOpened: Date.now() });
 
 let currentId = DEFAULT_ID;
 let activated = false;
@@ -159,39 +153,36 @@ const removeWorkspace = async (id) => {
 };
 
 const eraseData = async (id) => {
+  entryFor(list(), id);
   if (id === currentId && activated) throw new Error("sandbox " + id + " is open in this tab; switch to another sandbox first");
   for (const key of dataKeys(id)) store().removeItem(key);
   await removeWorkspace(id);
 };
 
 export const reset = async (id) => {
-  entryFor(list(), id);
   await eraseData(id);
   return get(id);
 };
 
 export const remove = async (id) => {
   if (id === DEFAULT_ID) throw new Error("the default sandbox cannot be deleted; reset it instead");
-  entryFor(list(), id);
   await eraseData(id);
   mutate((entries) => entries.splice(0, entries.length, ...entries.filter((entry) => entry.id !== id)));
 };
 
 export const sandboxUrl = (id, href = globalThis.location.href) => {
   const url = new URL(href);
-  url.searchParams.set(PARAM, id);
+  if (id === null) url.searchParams.delete(PARAM);
+  else url.searchParams.set(PARAM, id);
   return url.href;
 };
 
-export const pickerUrl = (href = globalThis.location.href) => {
-  const url = new URL(href);
-  url.searchParams.delete(PARAM);
-  return url.href;
-};
+export const pickerUrl = (href = globalThis.location.href) => sandboxUrl(null, href);
 
 export const openPicker = () => globalThis.location.assign(pickerUrl());
 
 export const requestedId = (search = globalThis.location.search) => new URLSearchParams(search).get(PARAM);
 
-export const readView = () => (store()?.getItem(VIEW_KEY) === "list" ? "list" : "grid");
-export const writeView = (view) => store()?.setItem(VIEW_KEY, view === "list" ? "list" : "grid");
+const viewOf = (view) => (view === "list" ? "list" : "grid");
+export const readView = () => viewOf(store()?.getItem(VIEW_KEY));
+export const writeView = (view) => store()?.setItem(VIEW_KEY, viewOf(view));

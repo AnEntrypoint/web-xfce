@@ -56,7 +56,7 @@ thebird's file system mounts the OPFS folder `thebird-workspace`. The thebird pa
 - another id: `thebird-workspace--<id>`;
 - an id that is not 1 to 40 letters, digits or dashes fails the page loudly instead of falling back, so a bad id can neither escape the folder nor silently land in the default workspace.
 
-The parameter is carried to everything that mounts the file system: the shell worker URL (the worker has its own location), the embedded terminal and panel pages (`?embed=term`, `?embed=panel:<name>`). web-xfce adds `sandbox=<id>` to every URL it opens on the backend's origin through `backend.scope()` in `web/js/backend.mjs`: app and terminal windows (`appUrl`, `terminalUrl`), the hidden craft loader frame (`rootUrl`), and interface URLs reported by thebird (terminal windows and panels). It passes `sandbox=default` for the default sandbox, which older thebird builds ignore.
+The parameter is carried to everything that mounts the file system: the shell worker URL (the worker has its own location), the embedded terminal and panel pages (`?embed=term`, `?embed=panel:<name>`). web-xfce adds `sandbox=<id>` to every URL it opens on the backend's origin through `backend.scope()` (the `scoped` row of `web/js/hosts.mjs`, [hosts.md](hosts.md)): app and terminal windows (`appUrl`, `terminalUrl`), the hidden craft loader frame (`rootUrl`), and interface URLs reported by thebird (terminal windows and panels). It passes `sandbox=default` for the default sandbox, which older thebird builds ignore.
 
 web-xfce's own `WorkspaceFs` reads the same folder when thebird and the desktop share an origin (the Pages deployment); when they do not, the desktop's view of `/workspace` is its own origin's folder of the same name, separate from thebird's.
 

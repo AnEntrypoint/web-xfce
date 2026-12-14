@@ -1,24 +1,14 @@
-// The Freddie window is the Freddie web UI; the Freddie host is the Thebird
-// page. The UI and the host are both frames of this page and cannot see each
-// other, so this relay carries the UI's API calls to the host and the host's
-// responses (including the event streams) back.
-//
-// UI to host: {ns: "freddie-tunnel", kind: "request" | "abort"} from a frame
-// marked data-freddie-ui, at this page's origin. Ids are rewritten to relay ids
-// because every UI frame mints its own.
-// Host to UI: head, chunk, end and fail messages from the host frame, at the
-// backend's origin. A response goes to the UI frame that asked, with its own id.
-// The host is a hidden Thebird page, created on the first request. The page
-// tells this relay {kind: "ready"} once it listens; requests wait for that.
+// Carries the Freddie UI frame's API calls to the hidden Freddie host frame and the host's
+// responses (event streams included) back. Contract: docs/freddie-host.md; machinery: docs/channels.md.
 
-export const NAMESPACE = "freddie-tunnel";
+import { TAGS, frames, listen, post, createRelay, createGate } from "./channel.mjs";
+
+const UI = "iframe[data-freddie-ui]";
 
 export const installFreddieTunnel = ({ backend, win = window } = {}) => {
-  const routes = new Map();
-  const waiting = [];
+  const relay = createRelay({ alive: () => new Set(frames(win, UI)) });
+  const gate = createGate();
   let host = null;
-  let ready = false;
-  let sequence = 0;
 
   const hostFrame = () => {
     if (host) return host;
@@ -31,60 +21,28 @@ export const installFreddieTunnel = ({ backend, win = window } = {}) => {
     return host;
   };
 
-  const sendToHost = (message) => hostFrame().contentWindow.postMessage({ ns: NAMESPACE, ...message }, backend.origin);
+  const sendToHost = (message) => post(hostFrame().contentWindow, TAGS.tunnel, message, backend.origin);
+  const answer = (event, message) => relay.reply(message, { keep: message.kind !== "end" && message.kind !== "fail", transfer: message.bytes ? [message.bytes.buffer] : [] });
 
-  const fromUi = (event, message) => {
-    if (event.origin !== win.location.origin) return;
-    const frame = [...win.document.querySelectorAll("iframe[data-freddie-ui]")].find((node) => node.contentWindow === event.source);
-    if (!frame) return;
-    if (message.kind === "request") {
-      const id = "relay-" + ++sequence;
-      routes.set(id, { source: event.source, id: message.id });
-      const forwarded = { ...message, id };
-      if (ready) sendToHost(forwarded);
-      else {
-        hostFrame();
-        waiting.push(forwarded);
-      }
-      return;
-    }
-    if (message.kind === "abort") {
-      for (const [id, route] of routes) {
-        if (route.source === event.source && route.id === message.id) {
-          routes.delete(id);
-          if (ready) sendToHost({ kind: "abort", id });
-          else {
-            const at = waiting.findIndex((queued) => queued.id === id);
-            if (at !== -1) waiting.splice(at, 1);
-          }
-        }
-      }
-    }
-  };
-
-  const fromHost = (event, message) => {
-    if (!host || event.source !== host.contentWindow || event.origin !== backend.origin) return;
-    if (message.kind === "ready") {
-      ready = true;
-      for (const queued of waiting.splice(0)) sendToHost(queued);
-      return;
-    }
-    const route = routes.get(message.id);
-    if (!route) return;
-    if (message.kind === "end" || message.kind === "fail") routes.delete(message.id);
-    const transfer = message.bytes ? [message.bytes.buffer] : [];
-    route.source.postMessage({ ...message, id: route.id }, win.location.origin, transfer);
-  };
-
-  const onMessage = (event) => {
-    const message = event.data;
-    if (!message || message.ns !== NAMESPACE) return;
-    if (host && event.source === host.contentWindow) fromHost(event, message);
-    else fromUi(event, message);
-  };
-  win.addEventListener("message", onMessage);
+  const stop = listen(win, TAGS.tunnel, [
+    { is: (source) => host !== null && source === host.contentWindow, origin: (origin) => origin === backend.origin, on: { ready: () => gate.open(), "*": answer } },
+    {
+      is: (source) => frames(win, UI).includes(source),
+      origin: (origin) => origin === win.location.origin,
+      on: {
+        request: (event, message) => {
+          const forwarded = relay.route(event, message);
+          hostFrame();
+          gate.run(forwarded.id, () => sendToHost(forwarded));
+        },
+        abort: (event, message) => {
+          for (const id of relay.drop(event.source, message.id)) if (!gate.cancel(id)) sendToHost({ kind: "abort", id });
+        },
+      },
+    },
+  ]);
   return () => {
-    win.removeEventListener("message", onMessage);
+    stop();
     host?.remove();
   };
 };

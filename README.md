@@ -44,7 +44,7 @@ Freddie is the front end for thebird: its web UI opens as the Freddie app window
 
     npx @freddie/freddie web --port 3080 --no-open
 
-web/js/freddie.mjs holds the host address and the probe. Running the host inside thebird's in-page engine, so the hosted page needs no server, is the next stage.
+The `freddie` row of web/js/hosts.mjs holds the host address and the probe ([docs/hosts.md](docs/hosts.md)). Running the host inside thebird's in-page engine, so the hosted page needs no server, is the next stage.
 
 ## Hosted page
 

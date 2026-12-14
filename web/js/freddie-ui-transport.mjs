@@ -1,18 +1,14 @@
-export const NAMESPACE = "freddie-tunnel";
+import { TAGS, listen, post, createCalls } from "./channel.mjs";
 
 export const createTunnelFetch = ({ target = window.parent, win = window } = {}) => {
-  const pending = new Map();
-  win.addEventListener("message", (event) => {
-    const message = event.data;
-    if (event.source !== target || event.origin !== win.location.origin || !message || message.ns !== NAMESPACE) return;
-    pending.get(message.id)?.(message);
-  });
-  const post = (message) => target.postMessage({ ns: NAMESPACE, ...message }, win.location.origin);
+  const calls = createCalls({ nextId: () => crypto.randomUUID() });
+  listen(win, TAGS.tunnel, [{ is: (source) => source === target, origin: (origin) => origin === win.location.origin, on: (event, message) => calls.settle(message) }]);
+  const send = (message) => post(target, TAGS.tunnel, message, win.location.origin);
   return async (input, init) => {
     const request = new Request(input, init);
     if (request.signal.aborted) throw request.signal.reason ?? new DOMException("aborted", "AbortError");
     const url = new URL(request.url);
-    const id = crypto.randomUUID();
+    const id = calls.nextId();
     const body = request.method === "GET" || request.method === "HEAD" ? null : await request.text();
     return new Promise((resolve, reject) => {
       let controller;
@@ -20,33 +16,35 @@ export const createTunnelFetch = ({ target = window.parent, win = window } = {})
         start: (next) => {
           controller = next;
         },
-        cancel: () => {
-          pending.delete(id);
-          post({ kind: "abort", id });
-        },
+        cancel: () => abort(),
       });
-      const finish = () => pending.delete(id);
-      request.signal.addEventListener("abort", () => {
-        post({ kind: "abort", id });
+      const finish = () => calls.forget(id);
+      const abort = () => {
+        send({ kind: "abort", id });
         finish();
+      };
+      request.signal.addEventListener("abort", () => {
+        abort();
         const reason = request.signal.reason ?? new DOMException("aborted", "AbortError");
         controller?.error(reason);
         reject(reason);
       }, { once: true });
-      pending.set(id, (message) => {
-        if (message.kind === "head") resolve(new Response(stream, { status: message.status, headers: message.headers }));
-        else if (message.kind === "chunk") controller.enqueue(message.bytes);
-        else if (message.kind === "end") {
+      const handlers = {
+        head: (message) => resolve(new Response(stream, { status: message.status, headers: message.headers })),
+        chunk: (message) => controller.enqueue(message.bytes),
+        end: () => {
           finish();
           controller.close();
-        } else if (message.kind === "fail") {
+        },
+        fail: (message) => {
           finish();
           const failure = new Error(message.message);
           controller.error(failure);
           reject(failure);
-        }
-      });
-      post({ kind: "request", id, method: request.method, path: url.pathname + url.search, headers: [...request.headers], body });
+        },
+      };
+      calls.expect(id, (message) => handlers[message.kind]?.(message));
+      send({ kind: "request", id, method: request.method, path: url.pathname + url.search, headers: [...request.headers], body });
     });
   };
 };
