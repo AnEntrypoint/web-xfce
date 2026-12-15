@@ -1,6 +1,6 @@
 {
   "generator": "scripts/vendor-gm-events.mjs",
   "source": "gm-lib src/core/event-sources.js",
-  "commit": "09b87bc0d380ea8b088fd0f5cfaec8c1b6c7f4d2",
+  "commit": "7f4700a0fccd50aed4fa6e1dcc9d11258f1a3406",
   "sha256": "86f8a6bf244ae9fb3adc363149c680cf5306a1c51384487f90872b98b6d3ea9c"
 }
