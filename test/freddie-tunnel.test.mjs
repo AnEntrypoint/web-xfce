@@ -18,8 +18,8 @@ const setup = () => {
   const ui = Object.assign(fakeWindow("https://desk.test"), { ui: true });
   const other = Object.assign(fakeWindow("https://desk.test"), { ui: true });
   desktop.frames.push(ui, other);
-  installFreddieTunnel({ backend, win: desktop });
-  return { desktop, ui, other };
+  const tunnel = installFreddieTunnel({ backend, win: desktop });
+  return { desktop, ui, other, tunnel };
 };
 
 const request = (id) => ({ ns: "freddie-tunnel", kind: "request", id, method: "POST", path: "/api/host.describe", headers: [], body: "{}" });
@@ -107,4 +107,20 @@ test("a frame the craft loader already started is the Freddie host, so the engin
   desktop.receive({ ns: "freddie-tunnel", kind: "ready" }, crafted.contentWindow, "https://thebird.test");
   assert.equal(crafted.contentWindow.sent.length, 1);
   assert.equal(engineFrame(backend.terminalUrl(), desktop), crafted);
+});
+
+test("warm boots the host frame and starts the host once, with an aborted request nobody hears", () => {
+  const { desktop, ui, other, tunnel } = setup();
+  tunnel.warm();
+  tunnel.warm();
+  assert.ok(desktop.host, "warm creates the hidden host frame before any UI request");
+  const host = desktop.host.contentWindow;
+  assert.deepEqual(host.sent, []);
+  desktop.receive({ ns: "freddie-tunnel", kind: "ready" }, host, "https://thebird.test");
+  assert.deepEqual(host.sent.map((item) => item.data.kind), ["request", "abort"]);
+  assert.equal(host.sent[0].data.id, host.sent[1].data.id);
+  desktop.receive({ ns: "freddie-tunnel", kind: "head", id: host.sent[0].data.id, status: 200, headers: [] }, host, "https://thebird.test");
+  assert.deepEqual([ui.sent, other.sent], [[], []]);
+  desktop.receive(request("a"), ui, "https://desk.test");
+  assert.equal(host.sent.length, 3, "a UI request after warm goes straight to the open host");
 });

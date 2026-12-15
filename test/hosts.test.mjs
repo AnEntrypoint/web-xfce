@@ -49,6 +49,9 @@ test("freddie derives its mode, ui address and start command", () => {
   assert.equal(freddie.start, "run freddie");
   assert.equal(createHost("freddie", { mode: "server" }, options).inPage, false);
   assert.equal(createHost("freddie", {}, options).start, "");
+  assert.equal(freddie.prewarm, "open");
+  assert.equal(createHost("freddie", { prewarm: "idle" }, options).prewarm, "idle");
+  assert.throws(() => createHost("freddie", { prewarm: "eager" }, options), /freddie\.prewarm must be one of open, idle/);
 });
 
 test("a query override applies only on a loopback page to a loopback address, and freddie's switches to server mode", () => {

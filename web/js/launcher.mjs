@@ -637,7 +637,10 @@ export class Launcher {
       width: app.width,
       height: app.height,
       render: (body) => {
-        if (this.freddie.inPage) body.append(pageFrame());
+        if (this.freddie.inPage) {
+          this.freddieHost?.warm();
+          body.append(pageFrame());
+        }
         else this.freddie.reachable().then((up) => body.append(up ? frame() : missing()));
       },
     });

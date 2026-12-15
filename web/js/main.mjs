@@ -27,10 +27,9 @@ import { currentSandbox } from "./sandbox.mjs";
 
 await chooseSandbox();
 
-const config = await loadConfig();
+const [config, settings] = await Promise.all([loadConfig(), loadSettings()]);
 const { apps, live } = config;
 const { backend, freddie } = createHosts(config, { sandbox: currentSandbox().id });
-const settings = await loadSettings();
 const layout = valueOf(settings, "xfwm4", "general/button_layout", "O|SHMC");
 const workspaceCount = Number(valueOf(settings, "xfwm4", "general/workspace_count", 4));
 const workspaceNames = String(valueOf(settings, "xfwm4", "general/workspace_names", "Workspace 1, Workspace 2, Workspace 3, Workspace 4")).split(",").map((name) => name.trim()).slice(0, workspaceCount);
@@ -89,7 +88,8 @@ launcher.shell = shell;
 installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird, migrations, handlerFor, workspace, events: agentEvents });
 installBackendBridge({ backend });
 installBirdmanRelay({ backend });
-installFreddieTunnel({ backend });
+launcher.freddieHost = installFreddieTunnel({ backend });
+if (freddie.inPage && freddie.prewarm === "idle") (window.requestIdleCallback ?? setTimeout)(() => launcher.freddieHost.warm(), { timeout: 3000 });
 installKeyboard({ settings, manager, shell, events: agentEvents });
 installAppearance({ settings, manager });
 installScreensaver({ settings, shell });
