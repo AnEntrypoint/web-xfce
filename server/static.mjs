@@ -35,7 +35,7 @@ export const chooseVariant = (header, exists) => {
   return VARIANTS.find(([encoding, suffix]) => (accepted.get(encoding) ?? wildcard) > 0 && exists(suffix)) ?? null;
 };
 
-const HASHED = /-[A-Z0-9]{8}\.(?:m?js|css)$/;
+const HASHED = /(?:-[A-Z0-9]{8}\.(?:m?js|css|woff2)|\/chunks\/[A-Z0-9]{8}\.js)$/;
 
 export const cacheControlFor = (file) => (HASHED.test(file) ? "public, max-age=31536000, immutable" : "no-cache");
 
