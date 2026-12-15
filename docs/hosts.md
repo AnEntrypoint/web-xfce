@@ -11,7 +11,7 @@ web/js/hosts.mjs is the one place web-xfce learns where a named host lives. A ho
 | `scoped` | URLs on the host's origin carry `sandbox=<id>` (`scope`) | yes | no |
 | `home` | the URL of an app that names none | none | `{freddie}/` |
 | `probeMs` | gives the host `reachable()`, a `no-cors` fetch of its root that times out | none | 2500 |
-| `extend` | the fields only this host has | `kind`, `terminalUrl(command)` | `inPage`, `uiUrl`, `start` |
+| `extend` | the fields only this host has | `kind`, `terminalUrl(command)` | `inPage`, `uiUrl`, `start`, `prewarm` (`open` or `idle`, [freddie-host.md](freddie-host.md#warm-start-freddieprewarm)) |
 
 Every host has `url` (no trailing slash), `origin` (`null` without a url), `resolve(text)`, `scope(href)` (identity unless `scoped`), `appUrl(app, query)` (`scope(resolve(app.url ?? home) + query)`) and `rootUrl()`. A new host is a new row: no new module.
 

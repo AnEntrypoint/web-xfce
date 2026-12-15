@@ -5,6 +5,7 @@ import { TAGS, frames, listen, post, createRelay, createGate } from "./channel.m
 import { engineFrame, peekEngineFrame } from "./engine-frame.mjs";
 
 const UI = "iframe[data-freddie-ui]";
+const WARM = "warm";
 
 export const installFreddieTunnel = ({ backend, win = window } = {}) => {
   const relay = createRelay({ alive: () => new Set(frames(win, UI)) });
@@ -31,5 +32,15 @@ export const installFreddieTunnel = ({ backend, win = window } = {}) => {
       },
     },
   ]);
-  return stop;
+  let started = false;
+  const warm = () => {
+    hostFrame();
+    if (started) return;
+    started = true;
+    gate.run(WARM, () => {
+      sendToHost({ kind: "request", id: WARM, method: "GET", path: "/api/events.host", headers: [], body: null });
+      sendToHost({ kind: "abort", id: WARM });
+    });
+  };
+  return { stop, warm };
 };

@@ -193,7 +193,7 @@
       "plugins/plugin-5/style": "0",
       "plugins/plugin-5": "separator",
       "plugins/plugin-6/square-icons": "true",
-      "plugins/plugin-6/known-items": "blueman, nm-applet",
+      "plugins/plugin-6/known-items": "",
       "plugins/plugin-6": "systray",
       "plugins/plugin-7/style": "0",
       "plugins/plugin-7": "separator",

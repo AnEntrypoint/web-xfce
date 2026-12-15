@@ -14,6 +14,7 @@ const option = (name, fallback) => {
 const shake = !args.includes("--no-shake");
 const minify = !args.includes("--no-minify");
 const compress = !args.includes("--no-compress");
+const metafilePath = option("metafile", null);
 const dist = resolve(option("out", join(root, "dist")));
 const work = join(root, ".build");
 const web = join(root, "web");
@@ -116,6 +117,7 @@ const result = await build({
 });
 if (absent.size) console.log(`browser-unavailable modules stubbed (reached only through never-run dynamic imports):\n  ${[...absent].join("\n  ")}`);
 
+if (metafilePath) writeFileSync(resolve(metafilePath), JSON.stringify(result.metafile));
 const outputs = result.metafile.outputs;
 const outputOf = new Map();
 for (const [file, meta] of Object.entries(outputs)) if (meta.entryPoint) outputOf.set(resolve(root, meta.entryPoint.replace(/^[^:]*:/, "")), resolve(root, file));
@@ -153,7 +155,7 @@ const desktopCss = await emitCss(["css/desktop.css", "css/sandbox.css"].map((fil
 const preloads = (fromDir, files) => files.map((file) => `<link rel="modulepreload" href="${urlFrom(fromDir, file)}">`).join("");
 
 let index = readFileSync(join(web, "index.html"), "utf8")
-  .replace(/<link rel="stylesheet" href="css\/desktop\.css">\s*<link rel="stylesheet" href="css\/sandbox\.css">/, `<link rel="stylesheet" href="${urlFrom(dist, desktopCss)}">${preloads(dist, staticClosure(desktopOut))}`)
+  .replace(/<link rel="stylesheet" href="css\/desktop\.css">\s*<link rel="stylesheet" href="css\/sandbox\.css">/, `<link rel="stylesheet" href="${urlFrom(dist, desktopCss)}">${preloads(dist, staticClosure(desktopOut))}${["apps", "xfconf"].map((name) => `<link rel="preload" href="config/${name}.json" as="fetch" crossorigin>`).join("")}`)
   .replace('<script type="module" src="js/main.mjs"></script>', `<script type="module" src="${urlFrom(dist, desktopOut)}"></script>`);
 if (index.includes("js/main.mjs") || index.includes("css/desktop.css")) throw new Error("web/index.html still references unbundled sources");
 writeFileSync(join(dist, "index.html"), await minifyHtml(index));

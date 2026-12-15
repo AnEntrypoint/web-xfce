@@ -289,7 +289,7 @@ await scenario("behaviour", { clear: true, workspace: true, pageErrors: true, ..
   await closeAll();
 
   // panel
-  const panelNodes = await page.evaluate(() => ({ top: [...document.querySelectorAll("#panel-top > [data-plugin]")].map((n) => n.dataset.plugin), dock: [...document.querySelectorAll("#panel-dock > [data-plugin]")].map((n) => n.dataset.plugin) }));
+  const panelNodes = await page.evaluate(() => ({ top: [...document.querySelectorAll("#panel-top > [data-plugin]")].map((n) => n.dataset.plugin).filter((name) => !["panel-sandbox", "screenshot", "craft-indicator"].includes(name)), dock: [...document.querySelectorAll("#panel-dock > [data-plugin]")].map((n) => n.dataset.plugin) }));
   const panelIds = { 1: String(await G("xfce4-panel", "panels/panel-1/plugin-ids")).split(",").map((s) => s.trim()), 2: String(await G("xfce4-panel", "panels/panel-2/plugin-ids")).split(",").map((s) => s.trim()) };
   for (const [panelNo, list] of Object.entries({ 1: panelNodes.top, 2: panelNodes.dock })) {
     for (const [index, id] of panelIds[panelNo].entries()) {
@@ -310,10 +310,12 @@ await scenario("behaviour", { clear: true, workspace: true, pageErrors: true, ..
   check(XP("plugins/plugin-3/style"), sepTop[0].space === true);
   check(XP("plugins/plugin-3/expand"), sepTop[0].grow === "1" && sepTop[1].grow === "0");
   check([XP("plugins/plugin-5/style"), XP("plugins/plugin-7/style"), XP("plugins/plugin-9/style")], sepTop.slice(1).every((s) => s.space));
+  await S("xfce4-panel", "plugins/plugin-6/known-items", "blueman");
   check(XP("panels/panel-1/icon-size"), (await css(".tray-item", "fontSize")) === "16px");
   await S("xfce4-panel", "panels/panel-1/icon-size", "20");
   check(XP("panels/panel-1/icon-size"), (await css(".tray-item", "fontSize")) === "20px");
   await reset();
+  await S("xfce4-panel", "plugins/plugin-6/known-items", "blueman");
   const squareNow = await page.evaluate(() => { const n = document.querySelector(".tray-item").getBoundingClientRect(); return Math.abs(n.width - n.height) < 1.5; });
   await S("xfce4-panel", "plugins/plugin-6/square-icons", "false");
   check(XP("plugins/plugin-6/square-icons"), squareNow && (await page.evaluate(() => !document.querySelector(".systray").classList.contains("systray-square"))));

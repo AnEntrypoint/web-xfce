@@ -3,6 +3,12 @@
 import { DEFAULT_ID, PARAM } from "./sandbox.mjs";
 
 const LOOPBACK = new Set(["127.0.0.1", "localhost"]);
+const PREWARM = ["open", "idle"];
+
+const prewarmOf = (value = "open") => {
+  if (!PREWARM.includes(value)) throw new Error("freddie.prewarm must be one of " + PREWARM.join(", ") + ", not " + JSON.stringify(value));
+  return value;
+};
 
 export const HOSTS = {
   backend: {
@@ -24,6 +30,7 @@ export const HOSTS = {
       inPage: (config.mode ?? "page") === "page",
       uiUrl: new URL(config.ui ?? "vendor/freddie-ui/index.html", base).href,
       start: config.start ?? "",
+      prewarm: prewarmOf(config.prewarm),
     }),
   },
 };

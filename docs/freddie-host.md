@@ -77,3 +77,18 @@ An iframe cannot be moved in the DOM without reloading, so the engine frame itse
 What still boots a page of its own: a second Terminal window (the engine frame has one seat), a Terminal opened with a command (`options.run`, the page runs it at load, `?run=` is another address), and "New terminal window" (`?embed=term`, the page's own extra terminal session). Each is a separate thebird page and engine, as before.
 
 Witness (2026-12-14, Chromium, thebird built from `scripts/build-pages.mjs` served on 127.0.0.1): Freddie, WordCraft's figcraft and the Terminal open together hold one backend frame (two before this change); typing `echo seated-ok` in the window prints it; dragging, resizing, maximizing, minimizing and closing the window keep the frame on the window body without a reload. `npm run test:engine-seat` (a fake backend page, no thebird needed) and `THEBIRD_URL=... npm run test:engine-seat-thebird` (the real pair) grade it.
+
+## Warm start (`freddie.prewarm`)
+
+Without a warm start the window opens in a chain: the UI frame boots (51 plugin modules, about 650 KB gzip), its first API request creates the engine frame, the thebird page loads and posts `ready`, and only the first tunnelled request makes the page import and start the host (`vendor/freddie/host.js`, 328 KB gzip, 1.2 MB decoded). Same-site frames share one main thread, so the engine's script work and the UI's boot add up instead of overlapping ([measurements](performance.md)).
+
+`installFreddieTunnel` returns `{ stop, warm }`. `warm()` creates the engine frame (the one the craft loader and the Terminal share) and, once the frame posts `ready`, sends one `GET /api/events.host` request followed at once by its `abort`. The thebird page awaits the host's `start()` before it serves any request, so the host is imported and started and the aborted request returns nothing. The replies carry the id `warm`, which has no route in the relay, so they are dropped. It runs once; later calls only ensure the frame.
+
+`freddie.prewarm` in `web/config/apps.json` chooses when:
+
+| Value | When `warm()` runs |
+|---|---|
+| `"idle"` | in a `requestIdleCallback` (3 s timeout) after the desktop is up, so the click finds the host running. The shipped setting |
+| `"open"` | when the Freddie window opens. The default when the field is absent; it overlaps the engine with the UI boot but saves little on a fast link |
+
+Any other value fails at load (`createHost`). The warm start is only for `mode: "page"`. `idle` makes every desktop visit download and start the thebird page (and its service worker's package download); set `"open"` where that cost is unwelcome.
