@@ -13,7 +13,9 @@ await scenario("agent-settings", { serve: "desktop", viewport: { width: 1280, he
   const result = await page.evaluate(async () => {
     const { agentSettingsForm } = await import("/js/agent-settings.mjs");
     const saved = [];
-    const stub = { contentWindow: { THEBIRD_SETTINGS: { get: () => ({ apiKey: "••••abcd", model: "m1", provider: "p1", baseUrl: "https://x/v1", fallbackModels: "m2" }), save: (patch) => saved.push(patch) } } };
+    let current = { apiKey: "••••abcd", model: "m1", provider: "p1", baseUrl: "https://x/v1", fallbackModels: "m2" };
+    const listeners = [];
+    const stub = { contentWindow: { THEBIRD_SETTINGS: { get: () => current, save: (patch) => saved.push(patch), subscribe: (listener) => (listeners.push(listener), () => listeners.splice(listeners.indexOf(listener), 1)) } } };
     const root = agentSettingsForm({ frame: () => stub });
     document.body.append(root);
     await new Promise((resolve) => setTimeout(resolve, 600));
@@ -25,10 +27,17 @@ await scenario("agent-settings", { serve: "desktop", viewport: { width: 1280, he
     submit();
     form.querySelector('input[name="apiKey"]').value = "k-test";
     submit();
-    return { hidden: form.hidden, read, placeholder, saved };
+    current = { apiKey: "••••wxyz", model: "m7", provider: "p7", baseUrl: "https://y/v1", fallbackModels: "m8" };
+    listeners.forEach((listener) => listener(current));
+    const followed = { model: form.querySelector('input[name="model"]').value, provider: form.querySelector('input[name="provider"]').value, placeholder: form.querySelector('input[name="apiKey"]').placeholder };
+    root.remove();
+    listeners.forEach((listener) => listener(current));
+    return { hidden: form.hidden, read, placeholder, saved, followed, listenersLeft: listeners.length };
   });
   check("formFillsFromTheEngine", !result.hidden && result.read.model === "m1" && result.read.provider === "p1" && result.read.fallbackModels === "m2" && result.read.apiKey === "");
   check("keyShownMaskedNeverInTheField", result.placeholder === "••••abcd");
   check("blankKeyIsLeftOutOfTheSave", result.saved.length === 2 && result.saved[0].model === "m9" && !("apiKey" in result.saved[0]));
   check("typedKeyIsSaved", result.saved[1].apiKey === "k-test");
+  check("paneFollowsChangesMadeElsewhere", result.followed.model === "m7" && result.followed.provider === "p7" && result.followed.placeholder === "••••wxyz");
+  check("detachedPaneUnsubscribes", result.listenersLeft === 0);
 });
