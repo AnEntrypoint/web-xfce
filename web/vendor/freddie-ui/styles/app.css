@@ -5525,6 +5525,16 @@
   background: var(--freddie-alias-interactive-bg-hover);
 }
 
+.freddie-button__danger {
+  border: 1px solid var(--freddie-alias-border-l2);
+  background: transparent;
+  color: var(--freddie-alias-state-error-primary);
+}
+
+.freddie-button__danger:hover:not(:disabled) {
+  background: var(--freddie-alias-interactive-bg-hover-danger);
+}
+
 .freddie-button__toolbar {
   background: var(--freddie-alias-button-tool-bar-fill);
 }
@@ -6324,6 +6334,19 @@ body[data-ds-dark-theme] .freddie-jsonTree__root {
   min-width: 0;
   margin-top: 20px;
   padding: 0 24px;
+}
+
+.freddie-modal__status {
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--freddie-alias-label-secondary);
+}
+
+.freddie-modal__error {
+  margin-top: 8px;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--freddie-alias-state-error-primary);
 }
 
 .freddie-modal__footer {
@@ -10096,6 +10119,10 @@ select.freddie-modelsSection__input {
   font-size: 13px;
 }
 
+.freddie-superagentTree__subagentRetired {
+  opacity: 0.55;
+}
+
 .freddie-superagentTree__chevron,
 .freddie-superagentTree__chevronSpacer {
   flex: none;
@@ -10177,6 +10204,78 @@ select.freddie-modelsSection__input {
 
 .freddie-superagentTree__lineLive .freddie-superagentTree__lineText {
   color: var(--freddie-alias-label-primary);
+}
+
+.freddie-superagentTree__iconButton {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border: none;
+  border-radius: 4px;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  color: var(--freddie-alias-label-tertiary);
+}
+
+.freddie-superagentTree__iconButton:hover {
+  color: var(--freddie-alias-label-primary);
+}
+
+.freddie-superagentTree__rowActions {
+  flex: none;
+  display: none;
+  align-items: center;
+  margin-left: auto;
+}
+
+.freddie-superagentTree__row:hover .freddie-superagentTree__rowActions,
+.freddie-superagentTree__row:focus-visible .freddie-superagentTree__rowActions,
+.freddie-superagentTree__row:has(:focus-visible) .freddie-superagentTree__rowActions,
+.freddie-superagentTree__rowActionsOpen {
+  display: inline-flex;
+}
+
+.freddie-superagentTree__archived {
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid var(--freddie-alias-border-l2);
+}
+
+.freddie-superagentTree__archivedToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 26px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  font-size: 12px;
+  color: var(--freddie-alias-label-tertiary);
+}
+
+.freddie-superagentTree__archivedToggle:hover {
+  color: var(--freddie-alias-label-secondary);
+}
+
+.freddie-superagentTree__archivedRow {
+  height: 26px;
+  color: var(--freddie-alias-label-secondary);
+  font-size: 13px;
+}
+
+.freddie-superagentTree__archivedKind {
+  flex: none;
+  min-width: 52px;
+  font-size: 11px;
+  color: var(--freddie-alias-label-tertiary);
 }
 
 .freddie-superagentTree__empty,
@@ -14585,14 +14684,47 @@ freddie-search-results {
   color: var(--freddie-alias-state-error-primary);
 }
 
-.freddie-workspaceBrowser__deleteAction:not(:disabled) {
-  color: var(--freddie-alias-state-error-primary);
+.freddie-workspaceBrowser__archived {
+  flex: none;
+  margin-top: 6px;
+  padding-top: 4px;
+  border-top: 1px solid var(--freddie-alias-border-l2);
 }
 
-.freddie-workspaceBrowser__deleteStatus {
+.freddie-workspaceBrowser__archivedToggle {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
   font-size: 12px;
-  line-height: 18px;
+  color: var(--freddie-alias-label-tertiary);
+}
+
+.freddie-workspaceBrowser__archivedToggle:hover {
   color: var(--freddie-alias-label-secondary);
+}
+
+.freddie-workspaceBrowser__archivedChevron {
+  display: inline-flex;
+  transition: transform 120ms ease;
+}
+
+.freddie-workspaceBrowser__archivedChevronOpen {
+  transform: rotate(90deg);
+}
+
+.freddie-workspaceBrowser__archivedList {
+  display: flex;
+  flex-direction: column;
+  max-height: 30vh;
+  overflow-y: auto;
 }
 
 @media (prefers-reduced-motion: reduce) {
