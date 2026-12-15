@@ -70,6 +70,26 @@ The 3 s warm composer is slower than before because the engine's script work fro
 
 For scale, the unbundled source loop (`npm start`) needs 850 requests with a depth of 17 for the same window: 4.5 s to the composer cold throttled (one run). It is not what is deployed.
 
+## Service worker
+
+GitHub Pages sends `max-age=600` for every file, so the first visit after ten minutes revalidated each of the 135 to 180 files the window needs. `scripts/build-dist.mjs` now emits `sw.js` (from `scripts/lib/sw-template.js`) and the built `index.html` registers it on `load`.
+
+- Content-hashed files (`HASHED` in `server/static.mjs`: chunks, `-HASH` js/css/woff2) are cache-first: a name never changes its bytes, so a cached one is never revalidated. After the page is idle it asks the worker to fetch the hashed files it does not hold yet, four at a time.
+- The unhashed files (`index.html`, `config/*.json`, the Freddie UI frame page, its manifest and icon) are stale-while-revalidate: served from the cache at once, refreshed in the background with a conditional request, so a deploy shows from the second load.
+- `sw.js` carries the build's file list and a version hash, so a new deploy is a new worker. It takes over at once. The hashed files of the new build and of the one before stay cached, so a page still holding the previous `index.html` finds its chunks after Pages has removed them; older ones are deleted.
+- The thebird page keeps its own worker and package cache under its own scope.
+
+Medians of 3 runs on the built site with the Pages imitation (`maxage=0` for stale, 600 for cold; baseline is the same build without the registration). Unthrottled stale: requests to usable 135 to 2, usable 551 to 396 ms, composer 432 to 345 ms. Throttled (10 Mbps, 40 ms RTT, 4x CPU):
+
+| Scenario | Metric | Without | With |
+|---|---|---|---|
+| stale | requests to usable | 181 | 7 |
+| stale | composer / usable (ms) | 2525 / 2898 | 2419 / 3212 |
+| cold | composer / usable (ms) | 4286 / 4848 | 3933 / 4756 |
+| cold | requests / KB in the click window | 89 / 630 | 4 / 0 |
+
+The cold click window is empty because the worker's idle precache fetches the Freddie UI's files in the 3 s before the click, as the engine warm-up already did for the engine. The throttled stale usable time moved within the 10 to 20% spread of the harness; what changed is that a visit performs 7 requests where it performed 181.
+
 ## Tried and not kept
 
 Each was built and run against the same harness. The last row is the reason the shipped warm start sends a request.

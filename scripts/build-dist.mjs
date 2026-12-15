@@ -5,6 +5,7 @@ import { basename, dirname, join, relative, resolve } from "node:path";
 import { materialize, root } from "./lib/artifacts.mjs";
 import { minifyHtml } from "./lib/html.mjs";
 import { precompress, walk } from "./lib/precompress.mjs";
+import { HASHED } from "../server/static.mjs";
 
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
@@ -154,9 +155,11 @@ const desktopOut = outputFor(join(web, "js", "main.mjs"));
 const desktopCss = await emitCss(["css/desktop.css", "css/sandbox.css"].map((file) => readFileSync(join(web, file), "utf8")).join("\n"), "desktop");
 const preloads = (fromDir, files) => files.map((file) => `<link rel="modulepreload" href="${urlFrom(fromDir, file)}">`).join("");
 
+const SW_REGISTER = 'if("serviceWorker"in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").then(()=>navigator.serviceWorker.ready).then((registration)=>(window.requestIdleCallback||setTimeout)(()=>registration.active.postMessage("precache"),{timeout:10000})).catch(()=>{}))';
 let index = readFileSync(join(web, "index.html"), "utf8")
   .replace(/<link rel="stylesheet" href="css\/desktop\.css">\s*<link rel="stylesheet" href="css\/sandbox\.css">/, `<link rel="stylesheet" href="${urlFrom(dist, desktopCss)}">${preloads(dist, staticClosure(desktopOut))}${["apps", "xfconf"].map((name) => `<link rel="preload" href="config/${name}.json" as="fetch" crossorigin>`).join("")}`)
   .replace('<script type="module" src="js/main.mjs"></script>', `<script type="module" src="${urlFrom(dist, desktopOut)}"></script>`);
+index = index.replace("</body>", `<script>${SW_REGISTER}</script></body>`);
 if (index.includes("js/main.mjs") || index.includes("css/desktop.css")) throw new Error("web/index.html still references unbundled sources");
 writeFileSync(join(dist, "index.html"), await minifyHtml(index));
 
@@ -209,6 +212,12 @@ cpSync(join(freddie.dir, "manifest.webmanifest"), join(freddieDir, "manifest.web
 mkdirSync(join(dist, "config"), { recursive: true });
 for (const name of ["apps.json", "xfconf.json"]) writeFileSync(join(dist, "config", name), JSON.stringify(JSON.parse(readFileSync(join(web, "config", name), "utf8"))));
 writeFileSync(join(dist, ".nojekyll"), "");
+
+const files = walk(dist).map((file) => posix(relative(dist, file)));
+const hashed = files.filter((file) => HASHED.test(file));
+const shell = files.filter((file) => !HASHED.test(file) && file !== ".nojekyll");
+const version = createHash("sha256").update(hashed.join("\n")).update(shell.map((file) => readFileSync(join(dist, file))).join("\0")).digest("hex").slice(0, 16);
+writeFileSync(join(dist, "sw.js"), readFileSync(join(import.meta.dirname, "lib", "sw-template.js"), "utf8").replace("__VERSION__", version).replace("__HASHED__", JSON.stringify(hashed)).replace("__SHELL__", JSON.stringify(shell)));
 
 rmSync(work, { recursive: true, force: true });
 const table = compress ? precompress(dist) : walk(dist).map((file) => ({ file: posix(relative(dist, file)), raw: readFileSync(file).length }));
