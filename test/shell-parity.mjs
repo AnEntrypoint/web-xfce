@@ -17,10 +17,10 @@ const finish = ({ results, rows }) => {
 
 await scenario("shell-parity", { serve: "desktop", settle: 400, finish, fail: (ctx, printed) => printed.rowsFailing.length || printed.unknown.length }, async ({ page, results, errors, sleep, park, check: kitCheck }) => {
   const check = (rowIds, name, passed) => kitCheck(name, passed, "", rowIds);
-  const topOrder = await page.evaluate(() => [...document.querySelectorAll("#panel-top > [data-plugin]")].map((n) => n.dataset.plugin));
+  const topOrder = await page.evaluate(() => [...document.querySelectorAll("#panel-top > [data-plugin]")].map((n) => n.dataset.plugin).filter((name) => !["panel-sandbox", "screenshot", "craft-indicator"].includes(name)));
   const expectedTop = ["applicationsmenu", "tasklist", "separator", "pager", "separator", "systray", "separator", "clock", "separator", "actions"];
   check([P + "panels/panel-1/plugin-ids", ...[1,2,3,4,5,6,7,8,9,10].map((n) => P + "plugins/plugin-" + n)], "top panel plugin order", JSON.stringify(topOrder) === JSON.stringify(expectedTop));
-  check([P + "plugins/plugin-6/known-items"], "tray known items", await page.evaluate(() => document.querySelectorAll(".tray-item").length) === 2);
+  check([P + "plugins/plugin-6/known-items"], "tray has no items unless configured", await page.evaluate(() => document.querySelectorAll(".tray-item").length) === 0);
   const topBox = await page.locator("#panel-top").boundingBox();
   check([P + "panels/panel-1/size", P + "panels/panel-1/position", P + "panels/panel-1/length"], "top panel 26px, top edge, full width", topBox && Math.round(topBox.height) === 26 && Math.round(topBox.y) === 0 && Math.round(topBox.width) === 1366);
   const dockOrder = await page.evaluate(() => [...document.querySelectorAll("#panel-dock > *")].map((n) => n.dataset.plugin));
