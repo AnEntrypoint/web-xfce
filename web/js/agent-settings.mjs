@@ -40,9 +40,13 @@ export const agentSettingsForm = ({ frame, timeoutMs = 30000 }) => {
       else setTimeout(wait, 250);
       return;
     }
-    const current = api.get();
-    for (const [name] of FIELDS) if (name !== "apiKey") inputs[name].value = current[name] ?? "";
-    inputs.apiKey.placeholder = current.apiKey ?? "not set";
+    const show = () => {
+      const current = api.get();
+      for (const [name] of FIELDS) if (name !== "apiKey" && inputs[name] !== inputs[name].ownerDocument.activeElement) inputs[name].value = current[name] ?? "";
+      inputs.apiKey.placeholder = current.apiKey ?? "not set";
+    };
+    show();
+    const off = api.subscribe?.(() => (form.isConnected ? show() : off()));
     status.textContent = "Shared by Freddie, the Terminal and gm: every agent on this desktop uses these.";
     form.hidden = false;
     form.onsubmit = (event) => {

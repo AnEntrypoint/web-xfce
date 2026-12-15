@@ -56,6 +56,6 @@ export const installTunnelTransport = (AbstractApiClient, options) => {
       return tunnelFetch(input, init);
     }
   }
-  globalThis.__FREDDIE_TRANSPORT__ = { createApiClient: () => new TunnelApiClient(), fetch: tunnelFetch };
+  globalThis.__FREDDIE_TRANSPORT__ = { createApiClient: () => new TunnelApiClient(), fetch: tunnelFetch, isLoopback: true };
   return globalThis.__FREDDIE_TRANSPORT__;
 };

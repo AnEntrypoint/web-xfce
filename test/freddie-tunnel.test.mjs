@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { installFreddieTunnel } from "../web/js/freddie-tunnel.mjs";
 import { engineFrame } from "../web/js/engine-frame.mjs";
-import { createTunnelFetch } from "../web/js/freddie-ui-transport.mjs";
+import { createTunnelFetch, installTunnelTransport } from "../web/js/freddie-ui-transport.mjs";
 import { fakeWindow as plainWindow } from "./kit/fake-window.mjs";
 
 const fakeWindow = (origin) => plainWindow(origin, { document: (win) => ({
@@ -123,4 +123,19 @@ test("warm boots the host frame and starts the host once, with an aborted reques
   assert.deepEqual([ui.sent, other.sent], [[], []]);
   desktop.receive(request("a"), ui, "https://desk.test");
   assert.equal(host.sent.length, 3, "a UI request after warm goes straight to the open host");
+});
+
+test("the installed transport asserts the host is local, because the tunnel ends at this browser's own backend frame whatever host served the UI", () => {
+  const win = fakeWindow("https://anentrypoint.github.io");
+  const target = fakeWindow("https://anentrypoint.github.io");
+  class ApiClient {}
+  try {
+    const transport = installTunnelTransport(ApiClient, { target, win });
+    assert.equal(globalThis.__FREDDIE_TRANSPORT__, transport);
+    assert.equal(transport.isLoopback, true);
+    assert.ok(transport.createApiClient() instanceof ApiClient);
+    assert.equal(typeof transport.fetch, "function");
+  } finally {
+    delete globalThis.__FREDDIE_TRANSPORT__;
+  }
 });
