@@ -11,7 +11,7 @@
     "serve:dist": "WEB_ROOT=dist node server/main.mjs",
     "artifacts": "node scripts/artifacts.mjs",
     "x:fetch": "sh scripts/fetch-x-runtime.sh",
-    "check": "node --check server/main.mjs && node --check server/displays.mjs && node --check web/js/main.mjs && node --check web/js/sandbox.mjs && node --check web/js/picker.mjs && node --check server/static.mjs && node --check scripts/build-dist.mjs && node --check scripts/artifacts.mjs && node --check scripts/lib/artifacts.mjs && node --check scripts/lib/html.mjs && node --check scripts/lib/precompress.mjs",
+    "check": "node --check server/main.mjs && node --check server/displays.mjs && node --check web/js/main.mjs && node --check web/js/sandbox.mjs && node --check web/js/picker.mjs && node --check server/static.mjs && node --check scripts/build-dist.mjs && node --check scripts/artifacts.mjs && node --check scripts/lib/artifacts.mjs && node --check scripts/lib/html.mjs && node --check scripts/lib/precompress.mjs && node --check scripts/perf/serve-pages.mjs && node --check scripts/perf/freddie-open.mjs && node --check scripts/perf/record-backend.mjs",
     "test:e2e": "node test/e2e-hosted.mjs",
     "test:sandbox": "node test/sandbox.test.mjs",
     "test:sandbox-thebird": "node test/sandbox-thebird.test.mjs",
@@ -40,6 +40,9 @@
     "test:all-local": "node test/kit/all.mjs",
     "test:all": "node test/kit/all.mjs --all",
     "test:dry": "KIT_DRY=1 node test/kit/all.mjs --all",
+    "perf:record-backend": "node scripts/perf/record-backend.mjs",
+    "perf:serve": "node scripts/perf/serve-pages.mjs",
+    "perf:freddie-open": "node scripts/perf/freddie-open.mjs",
     "vendor:freddie-ui": "node scripts/vendor-freddie-ui.mjs",
     "vendor:freddie-fresh": "node scripts/freddie-freshness.mjs web/vendor/freddie-ui/manifest.json"
   },
