@@ -221,7 +221,8 @@ export class AppWindow {
       this.maximized = true;
       this.el.classList.add("maximized");
     }
-    this.applyRect();
+    if (this.maximized) this.applyRect();
+    else this.keepVisible();
     this.manager.changed();
   }
 
@@ -252,9 +253,13 @@ export class AppWindow {
   }
 
   keepVisible() {
-    if (this.maximized) {
-      const area = this.manager.area();
+    const area = this.manager.area();
+    if (this.maximized || this.fullscreenActive) {
       this.rect = { x: 0, y: 0, width: area.width, height: area.height };
+    } else if (this.rect.width > area.width || this.rect.height > area.height) {
+      const width = Math.min(this.rect.width, area.width);
+      const height = Math.min(this.rect.height, area.height);
+      this.rect = { x: clamp(this.rect.x, 0, area.width - width), y: clamp(this.rect.y, 0, area.height - height), width, height };
     }
     this.moveTo(this.rect.x, this.rect.y);
   }
