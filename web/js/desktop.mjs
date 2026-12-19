@@ -173,8 +173,9 @@ export class Desktop {
     input.addEventListener("keydown", (event) => {
       event.stopPropagation();
       if (event.key === "Enter") {
+        const next = input.value.trim();
         try {
-          this.vfs.rename(path, input.value.trim() || baseName(path));
+          if (next && next !== baseName(path)) this.vfs.rename(path, next);
         } catch (error) {
           this.launcher.announce?.(error.message);
         }
