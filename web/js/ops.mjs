@@ -108,54 +108,49 @@ const craftCall = async (c, id, method, ...args) => {
     }
   };
   const waking = setInterval(wake, 150);
-  let canvasSince = null;
-  let frameWaitSince = null;
-  const noApi = () => {
-    const view = views().find(Boolean);
-    let painted = false;
-    try {
-      painted = Boolean(view?.document?.querySelector("canvas")) && !view[id]?.request && !view[id]?.command && Boolean(view.wasmBindings);
-    } catch {
-      painted = false;
-    }
-    if (!painted) {
-      canvasSince = null;
-      return false;
-    }
-    canvasSince ??= Date.now();
-    return Date.now() - canvasSince > 60000;
-  };
-  if (!appApi() && !manager.windows.some((w) => w.appId === id)) launcher.open(id);
-  const deadline = Date.now() + 240000;
-  const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-  let failure = null;
-  while (Date.now() < deadline) {
-    const target = appApi();
-    if (target) {
+  try {
+    let canvasSince = null;
+    let frameWaitSince = null;
+    const noApi = () => {
+      const view = views().find(Boolean);
+      let painted = false;
       try {
-        const limit = new Promise((_, reject) => setTimeout(() => reject(new Error(id + " " + method + " did not answer within 30 s")), 30000));
-        const value = JSON.parse(JSON.stringify((await Promise.race([target(...args), limit])) ?? null));
-        clearInterval(waking);
-        return value;
-      } catch (error) {
-        failure = error;
-        const frameless = /draw a frame/i.test(String(error.message ?? error));
-        if (frameless) frameWaitSince ??= Date.now();
-        if ((frameless && Date.now() - frameWaitSince > 20000) || !/wbindgen|undefined|not ready|memory access|initiali|draw a frame|not running yet/i.test(String(error.message ?? error))) {
-          clearInterval(waking);
-          throw error;
+        painted = Boolean(view?.document?.querySelector("canvas")) && !view[id]?.request && !view[id]?.command && Boolean(view.wasmBindings);
+      } catch {
+        painted = false;
+      }
+      if (!painted) {
+        canvasSince = null;
+        return false;
+      }
+      canvasSince ??= Date.now();
+      return Date.now() - canvasSince > 60000;
+    };
+    if (!appApi() && !manager.windows.some((w) => w.appId === id)) launcher.open(id);
+    const deadline = Date.now() + 240000;
+    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+    let failure = null;
+    while (Date.now() < deadline) {
+      const target = appApi();
+      if (target) {
+        try {
+          const limit = new Promise((_, reject) => setTimeout(() => reject(new Error(id + " " + method + " did not answer within 30 s")), 30000));
+          return JSON.parse(JSON.stringify((await Promise.race([target(...args), limit])) ?? null));
+        } catch (error) {
+          failure = error;
+          const frameless = /draw a frame/i.test(String(error.message ?? error));
+          if (frameless) frameWaitSince ??= Date.now();
+          if ((frameless && Date.now() - frameWaitSince > 20000) || !/wbindgen|undefined|not ready|memory access|initiali|draw a frame|not running yet/i.test(String(error.message ?? error))) throw error;
         }
       }
+      if (noApi()) throw new Error(id + " is running but this build publishes no control API (no window." + id + ".request); drive its window with desktop_click, desktop_type, desktop_key and desktop_screenshot");
+      await wait(1000);
     }
-    if (noApi()) {
-      clearInterval(waking);
-      throw new Error(id + " is running but this build publishes no control API (no window." + id + ".request); drive its window with desktop_click, desktop_type, desktop_key and desktop_screenshot");
-    }
-    await wait(1000);
+    const status = craft?.status(id);
+    throw new Error(id + " did not come up" + (failure ? ": " + failure.message : "") + (status ? " (loader: " + status.state + (status.error ? ", " + status.error : "") + ")" : ""));
+  } finally {
+    clearInterval(waking);
   }
-  clearInterval(waking);
-  const status = craft?.status(id);
-  throw new Error(id + " did not come up" + (failure ? ": " + failure.message : "") + (status ? " (loader: " + status.state + (status.error ? ", " + status.error : "") + ")" : ""));
 };
 
 /* One row per operation: [name, description, args, run(ctx, ...args), more].
