@@ -148,7 +148,7 @@ export class Displays {
         { env, detached: true, stdio: ["ignore", log, log] },
       );
       children.push(xvfb);
-      xvfb.on("exit", () => this.close(number));
+      xvfb.on("exit", () => this.close(number, session));
       await waitUntil(() => fs.existsSync(`/tmp/.X11-unix/X${number}`), 15000, "the X server");
 
       if (app.command) {
@@ -158,8 +158,8 @@ export class Displays {
           stdio: ["ignore", log, log],
         });
         children.push(application);
-        application.on("exit", () => this.close(number));
-        application.on("error", () => this.close(number));
+        application.on("exit", () => this.close(number, session));
+        application.on("error", () => this.close(number, session));
       }
     } catch (error) {
       await this.close(number);
@@ -168,9 +168,9 @@ export class Displays {
     return { ...this.describe(session), cookie, token };
   }
 
-  async close(number) {
+  async close(number, expected = null) {
     const session = this.sessions.get(number);
-    if (!session) return;
+    if (!session || (expected && session !== expected)) return;
     clearTimeout(session.timer);
     this.sessions.delete(number);
     for (const child of session.children) killGroup(child.pid);
