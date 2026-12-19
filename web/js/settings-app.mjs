@@ -73,7 +73,7 @@ export const openSettingsManager = ({ manager, settings, app, pane = "Appearance
       }
     }
     const agent = current === "Agent" && agentFrame;
-    if (agent) agentForm ??= agentSettingsForm({ frame: agentFrame });
+    if (agent && !agentForm?.isConnected) agentForm = agentSettingsForm({ frame: agentFrame });
     rows.replaceChildren(...(agent ? [agentForm] : items));
     search.hidden = Boolean(agent);
     displayInfo.hidden = current !== "Display";
