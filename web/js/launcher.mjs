@@ -184,14 +184,14 @@ export class Launcher {
       }
     };
     const toolbar = el("div", { class: "browser-toolbar" },
-      el("button", { class: "browser-back", title: "Back", text: "←", on: { click: () => { if (index > 0) { index -= 1; load(history[index], false); } } } }),
-      el("button", { class: "browser-forward", title: "Forward", text: "→", on: { click: () => { if (index < history.length - 1) { index += 1; load(history[index], false); } } } }),
-      el("button", { class: "browser-reload", title: "Reload", text: "⟳", on: { click: () => { if (frame.src) frame.src = frame.src; } } }),
+      el("button", { class: "browser-back", title: "Back", "aria-label": "Back", text: "←", on: { click: () => { if (index > 0) { index -= 1; load(history[index], false); } } } }),
+      el("button", { class: "browser-forward", title: "Forward", "aria-label": "Forward", text: "→", on: { click: () => { if (index < history.length - 1) { index += 1; load(history[index], false); } } } }),
+      el("button", { class: "browser-reload", title: "Reload", "aria-label": "Reload", text: "⟳", on: { click: () => { if (frame.src) frame.src = frame.src; } } }),
       address,
       el("button", { class: "browser-go", title: "Go", text: "Go", on: { click: () => address.value.trim() && load(address.value.trim()) } }),
-      el("button", { class: "browser-bookmark", title: "Bookmark this page", text: "★", on: { click: () => { if (address.value) { const marks = readBookmarks(); if (!marks.includes(address.value)) writeBookmarks([...marks, address.value]); this.announce("Bookmarked " + address.value); } } } }),
-      el("button", { class: "browser-bookmarks", title: "Bookmarks", text: "☰", on: { click: (event) => { const marks = readBookmarks(); openPopup({ anchor: event.currentTarget, items: marks.length ? marks.map((mark) => ({ label: mark, action: () => load(mark) })) : [{ label: "No bookmarks yet", action: () => {} }] }); } } }),
-      el("button", { class: "browser-external", title: "Open in a browser tab", text: "↗", on: { click: () => address.value && window.open(address.value, "_blank", "noopener") } }),
+      el("button", { class: "browser-bookmark", title: "Bookmark this page", "aria-label": "Bookmark this page", text: "★", on: { click: () => { if (address.value) { const marks = readBookmarks(); if (!marks.includes(address.value)) writeBookmarks([...marks, address.value]); this.announce("Bookmarked " + address.value); } } } }),
+      el("button", { class: "browser-bookmarks", title: "Bookmarks", "aria-label": "Bookmarks", text: "☰", on: { click: (event) => { const marks = readBookmarks(); openPopup({ anchor: event.currentTarget, items: marks.length ? marks.map((mark) => ({ label: mark, action: () => load(mark) })) : [{ label: "No bookmarks yet", action: () => {} }] }); } } }),
+      el("button", { class: "browser-external", title: "Open in a browser tab", "aria-label": "Open in a browser tab", text: "↗", on: { click: () => address.value && window.open(address.value, "_blank", "noopener") } }),
     );
     address.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && address.value.trim()) load(address.value.trim());
@@ -422,13 +422,13 @@ export class Launcher {
       applyView();
     };
     const toolbar = el("div", { class: "fm-toolbar" },
-      el("button", { class: "fm-view-icon", title: "Icon View", text: "▦", on: { click: () => setView("ThunarIconView") } }),
-      el("button", { class: "fm-view-list", title: "List View", text: "☰", on: { click: () => setView("ThunarDetailsView") } }),
-      el("button", { class: "fm-view-compact", title: "Compact View", text: "▤", on: { click: () => setView("ThunarCompactView") } }),
-      el("button", { class: "fm-zoom-out", title: "Zoom Out", text: "−", on: { click: () => setZoom(-1) } }),
-      el("button", { class: "fm-zoom-in", title: "Zoom In", text: "+", on: { click: () => setZoom(1) } }),
-      el("button", { class: "fm-up", title: "Open Parent", text: "↑", on: { click: () => go(parentOf(cwd)) } }),
-      el("button", { class: "fm-home", title: "Home", text: "⌂", on: { click: () => go(HOME) } }),
+      el("button", { class: "fm-view-icon", title: "Icon View", "aria-label": "Icon View", text: "▦", on: { click: () => setView("ThunarIconView") } }),
+      el("button", { class: "fm-view-list", title: "List View", "aria-label": "List View", text: "☰", on: { click: () => setView("ThunarDetailsView") } }),
+      el("button", { class: "fm-view-compact", title: "Compact View", "aria-label": "Compact View", text: "▤", on: { click: () => setView("ThunarCompactView") } }),
+      el("button", { class: "fm-zoom-out", title: "Zoom Out", "aria-label": "Zoom Out", text: "−", on: { click: () => setZoom(-1) } }),
+      el("button", { class: "fm-zoom-in", title: "Zoom In", "aria-label": "Zoom In", text: "+", on: { click: () => setZoom(1) } }),
+      el("button", { class: "fm-up", title: "Open Parent", "aria-label": "Open Parent", text: "↑", on: { click: () => go(parentOf(cwd)) } }),
+      el("button", { class: "fm-home", title: "Home", "aria-label": "Home", text: "⌂", on: { click: () => go(HOME) } }),
       el("button", { class: "fm-new-folder", title: "New Folder", text: "New Folder", on: { click: () => create("dir") } }),
       el("button", { class: "fm-new-file", title: "New File", text: "New File", on: { click: () => create("file") } }),
       el("button", { class: "fm-delete", title: "Move to Trash", text: "Move to Trash", on: { click: () => removeSelected() } }),

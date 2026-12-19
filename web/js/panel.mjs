@@ -141,7 +141,7 @@ export class Panels {
     }
     if (plugin.name === "clock") { this.clock = el("time", { class: "clock" }); return this.clock; }
     if (plugin.name === "actions") {
-      const button = el("button", { class: "actions-button", title: "Session", text: "⏻" });
+      const button = el("button", { class: "actions-button", title: "Session", "aria-label": "Session", text: "⏻" });
       button.addEventListener("click", () => this.shell.sessionMenu(button));
       return button;
     }
@@ -175,21 +175,21 @@ export class Panels {
 
   dockNode(plugin) {
     if (plugin.name === "showdesktop") {
-      const button = el("button", { class: "dock-button", title: "Show desktop", text: "▭" });
+      const button = el("button", { class: "dock-button", title: "Show desktop", "aria-label": "Show desktop", text: "▭" });
       button.addEventListener("click", () => this.manager.showDesktop());
       return button;
     }
     if (plugin.name === "separator") return this.separator(plugin);
     if (plugin.name === "directorymenu") {
       const base = String(this.value("plugins/plugin-" + plugin.id + "/base-directory", "~"));
-      const button = el("button", { class: "dock-button", title: "Home", text: "\u{1F5C0}" });
+      const button = el("button", { class: "dock-button", title: "Home", "aria-label": "Home", text: "\u{1F5C0}" });
       button.addEventListener("click", () => this.shell.launcher.open("filemanager", { path: base === "~" ? HOME : base }));
       return button;
     }
     if (plugin.name === "launcher") {
       const entry = this.launcherEntries().find((candidate) => plugin.items.some((file) => candidate.id.endsWith("/" + file.replace(/\.desktop$/, ""))));
       if (!entry) return null;
-      const button = el("button", { class: "dock-button", title: entry.Name, text: ICON_GLYPH[entry.Icon] ?? "□" });
+      const button = el("button", { class: "dock-button", title: entry.Name, "aria-label": entry.Name, text: ICON_GLYPH[entry.Icon] ?? "□" });
       if (entry.Comment) button.setAttribute("aria-description", entry.Comment);
       button.addEventListener("click", () => this.shell.launchEntry(entry));
       return button;

@@ -22,7 +22,7 @@ export const csdHeader = (settings, windowOf) => {
   const part = (name) => {
     if (name === "icon") return el("span", { class: "csd-icon", text: "⚙" });
     const spec = { menu: ["≡", () => windowOf().openMenu(windowOf().head)], minimize: ["–", () => windowOf().minimize()], maximize: ["□", () => windowOf().toggleMaximize()], close: ["×", () => windowOf().close()] }[name];
-    return spec ? el("button", { class: "csd-button csd-" + name, text: spec[0], title: name, on: { click: spec[1] } }) : null;
+    return spec ? el("button", { class: "csd-button csd-" + name, text: spec[0], title: name, "aria-label": name, on: { click: spec[1] } }) : null;
   };
   const side = (text) => el("div", { class: "csd-side" }, ...text.split(",").map((name) => part(name.trim())).filter(Boolean));
   const header = el("div", { class: "csd-header", "data-layout": layout }, side(left), el("span", { class: "csd-title", text: "Settings Manager" }), side(right));
