@@ -49,12 +49,13 @@ export class Desktop {
     for (const entry of this.layout) placed.set(entry.id, { row: entry.row, col: entry.col });
     const taken = new Set([...placed.values()].map((cell) => cell.row + "," + cell.col));
     const rows = Math.max(1, Math.floor(Math.min(this.iconsElement.clientHeight || Infinity, window.innerHeight - 26) / ROW));
+    const cols = Math.max(1, Math.floor(((this.iconsElement.clientWidth || window.innerWidth) - ORIGIN.x) / COLUMN));
     this.rowCount = rows;
     const free = () => {
       for (let col = 0; ; col += 1) for (let row = 0; row < rows; row += 1) if (!taken.has(row + "," + col)) return { row, col };
     };
     for (const [id, cell] of placed) {
-      if (cell.row < rows) continue;
+      if (cell.row < rows && cell.col < cols) continue;
       taken.delete(cell.row + "," + cell.col);
       const moved = free();
       placed.set(id, moved);
@@ -63,9 +64,10 @@ export class Desktop {
     let next = 0;
     for (const app of this.visible()) {
       if (app.desktop && placed.has(app.desktop)) continue;
-      while (taken.has(Math.floor(next / 8) + "," + (next % 8))) next += 1;
-      placed.set(app.id, { row: Math.floor(next / 8), col: next % 8 });
-      taken.add(Math.floor(next / 8) + "," + (next % 8));
+      const across = Math.min(8, cols);
+      while (taken.has(Math.floor(next / across) + "," + (next % across))) next += 1;
+      placed.set(app.id, { row: Math.floor(next / across), col: next % across });
+      taken.add(Math.floor(next / across) + "," + (next % across));
       next += 1;
     }
     return placed;
