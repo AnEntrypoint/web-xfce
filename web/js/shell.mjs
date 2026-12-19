@@ -275,7 +275,7 @@ export class Shell {
 
   logout() {
     if (document.getElementById("logout-dialog")) return false;
-    const dialog = el("div", { id: "logout-dialog", class: "logout-dialog" },
+    const dialog = el("div", { id: "logout-dialog", class: "logout-dialog", role: "alertdialog", "aria-label": "Log Out" },
       el("h3", { text: "Log Out" }),
       el("p", { text: "Are you sure you want to log out? Open windows are closed and the desktop restarts." }),
       el("button", { class: "logout-confirm", text: "Log Out", on: { click: () => { this.manager.windows.slice().forEach((win) => win.close()); this.exitBrightness(); dialog.remove(); this.notify("Logged out"); } } }),
@@ -411,11 +411,15 @@ export class Shell {
     return !this.settings || Number(this.settings.get("xfce4-power-manager", "xfce4-power-manager/brightness-switch") ?? 0) === 0;
   }
 
+  applyBrightness(value) {
+    this.brightness = value;
+    document.getElementById("desktop")?.style.setProperty("filter", value === 100 ? "" : "brightness(" + value / 100 + ")");
+  }
+
   setBrightness(percent) {
     if (!this.brightnessEnabled()) return false;
     const value = Math.min(100, Math.max(10, Math.round(percent)));
-    this.brightness = value;
-    document.getElementById("desktop")?.style.setProperty("filter", value === 100 ? "" : "brightness(" + value / 100 + ")");
+    this.applyBrightness(value);
     sandboxStorage.setItem(KEYS.brightness, String(value));
     return true;
   }
@@ -427,7 +431,8 @@ export class Shell {
   exitBrightness() {
     if (!bool(this.settings?.get("xfce4-power-manager", "xfce4-power-manager/brightness-switch-restore-on-exit") ?? "false")) return false;
     sandboxStorage.removeItem(KEYS.brightness);
-    return this.setBrightness(100);
+    this.applyBrightness(100);
+    return true;
   }
 
   openApplicationsMenu(anchor) {

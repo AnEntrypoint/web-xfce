@@ -28,14 +28,14 @@ import { currentSandbox } from "./sandbox.mjs";
 await chooseSandbox();
 
 const [config, settings] = await Promise.all([loadConfig(), loadSettings()]);
-const { apps, live } = config;
+const { apps } = config;
 const { backend, freddie } = createHosts(config, { sandbox: currentSandbox().id });
 const layout = valueOf(settings, "xfwm4", "general/button_layout", "O|SHMC");
 const workspaceCount = Number(valueOf(settings, "xfwm4", "general/workspace_count", 4));
 const workspaceNames = String(valueOf(settings, "xfwm4", "general/workspace_names", "Workspace 1, Workspace 2, Workspace 3, Workspace 4")).split(",").map((name) => name.trim()).slice(0, workspaceCount);
 const manager = new WindowManager(document.getElementById("surface"), { ...wmOptions(settings), workspaceNames });
 const craft = new CraftLoader({ backend });
-const launcher = new Launcher({ manager, apps, live, backend, freddie, craft });
+const launcher = new Launcher({ manager, apps, backend, freddie, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
 launcher.notify = (text) => shell.notify(text);
 shell.settings = settings;

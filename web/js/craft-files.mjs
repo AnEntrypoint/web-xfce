@@ -118,7 +118,7 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
         input.files = transfer.files;
         input.dispatchEvent(new w.Event("input", { bubbles: true }));
         input.dispatchEvent(new w.Event("change", { bubbles: true }));
-      });
+      }).catch(failed);
     };
     w.HTMLInputElement.prototype.click = choose;
     w.HTMLInputElement.prototype.showPicker = choose;
@@ -153,7 +153,8 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
       const href = String(this.href ?? "");
       if (!this.hasAttribute("download") || !/^(blob:|data:)/.test(href)) return anchorClick.call(this);
       const name = this.getAttribute("download") || "download";
-      w.fetch(href).then((response) => response.arrayBuffer()).then((buffer) => save({ name, bytes: buffer, saveAs: false }));
+      w.fetch(href).then((response) => response.arrayBuffer()).then((buffer) => save({ name, bytes: buffer, saveAs: false }))
+        .catch(failed);
     };
   };
 
@@ -166,14 +167,14 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
           tell("host", { version: "1", handoff: true });
           const pending = state.pending;
           state.pending = null;
-          if (pending) send(pending.path, pending.bytes);
+          if (pending) send(pending.path, pending.bytes).catch(failed);
         },
-        save: (event, data) => save(data),
+        save: (event, data) => save(data).catch(failed),
         dirty: (event, data) => {
           state.dirty = Boolean(data.dirty);
           title();
         },
-        handoff: (event, data) => bytesOf(data.bytes ?? data.file).then((bytes) => handoff(data.name, bytes)),
+        handoff: (event, data) => bytesOf(data.bytes ?? data.file).then((bytes) => handoff(data.name, bytes)).catch(failed),
         failed: (event, data) => notify(app.name + ": " + (data.error ?? "failed")),
       },
     },

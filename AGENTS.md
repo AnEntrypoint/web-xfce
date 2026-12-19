@@ -1,6 +1,6 @@
 # web-xfce
 
-A buildless web desktop that hosts thebird, Freddie, gm-lib and Birdman, with an X protocol bridge for native apps.
+A buildless web desktop that hosts thebird, Freddie, gm-lib and Birdman.
 
 ## Design constraint
 

@@ -12,10 +12,9 @@ import { ICON_GLYPH, launcherEntries, showsInXfce } from "./launchers.mjs";
 import { KEYS, storage as sandboxStorage, openPicker } from "./sandbox.mjs";
 
 export class Launcher {
-  constructor({ manager, apps, live, backend, freddie, craft = null }) {
+  constructor({ manager, apps, backend, freddie, craft = null }) {
     this.manager = manager;
     this.apps = apps;
-    this.live = live;
     this.backend = backend;
     this.freddie = freddie;
     this.craft = craft;
@@ -104,15 +103,16 @@ export class Launcher {
     const area = el("textarea", { class: "editor", "aria-label": "Editor", spellcheck: "false" });
     area.value = content;
     const mark = () => editorWindow?.setTitle(name() + (area.value !== savedText ? " *" : ""));
-    const saveTo = (target) => {
+    const saveTo = async (target) => {
+      const text = area.value;
       try {
-        this.vfs.write(target, area.value);
+        await this.vfs.write(target, text);
       } catch (error) {
         this.announce(error.message);
         return false;
       }
       savedPath = target;
-      savedText = area.value;
+      savedText = text;
       if (editorWindow?.session) editorWindow.session.options.path = target;
       this.announce("Saved " + target);
       mark();
@@ -124,13 +124,17 @@ export class Launcher {
       saveBar.hidden = true;
       area.focus();
     };
+    const saveAsTyped = async () => {
+      const target = saveInput.value.trim();
+      if (target && (await saveTo(target))) closeBar();
+    };
     saveInput.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeBar();
       if (event.key !== "Enter") return;
       event.preventDefault();
-      if (saveInput.value.trim() && saveTo(saveInput.value.trim())) closeBar();
+      saveAsTyped();
     });
-    saveBar.append(el("span", { text: "Save as " }), saveInput, el("button", { class: "editor-save-confirm", text: "Save", on: { click: () => saveInput.value.trim() && saveTo(saveInput.value.trim()) && closeBar() } }));
+    saveBar.append(el("span", { text: "Save as " }), saveInput, el("button", { class: "editor-save-confirm", text: "Save", on: { click: () => saveAsTyped() } }));
     const saveAs = () => {
       saveInput.value = savedPath ?? HOME + "/Documents/" + (file || "untitled.txt");
       saveBar.hidden = false;
@@ -184,14 +188,14 @@ export class Launcher {
       }
     };
     const toolbar = el("div", { class: "browser-toolbar" },
-      el("button", { class: "browser-back", title: "Back", text: "←", on: { click: () => { if (index > 0) { index -= 1; load(history[index], false); } } } }),
-      el("button", { class: "browser-forward", title: "Forward", text: "→", on: { click: () => { if (index < history.length - 1) { index += 1; load(history[index], false); } } } }),
-      el("button", { class: "browser-reload", title: "Reload", text: "⟳", on: { click: () => { if (frame.src) frame.src = frame.src; } } }),
+      el("button", { class: "browser-back", title: "Back", "aria-label": "Back", text: "←", on: { click: () => { if (index > 0) { index -= 1; load(history[index], false); } } } }),
+      el("button", { class: "browser-forward", title: "Forward", "aria-label": "Forward", text: "→", on: { click: () => { if (index < history.length - 1) { index += 1; load(history[index], false); } } } }),
+      el("button", { class: "browser-reload", title: "Reload", "aria-label": "Reload", text: "⟳", on: { click: () => { if (frame.src) frame.src = frame.src; } } }),
       address,
       el("button", { class: "browser-go", title: "Go", text: "Go", on: { click: () => address.value.trim() && load(address.value.trim()) } }),
-      el("button", { class: "browser-bookmark", title: "Bookmark this page", text: "★", on: { click: () => { if (address.value) { const marks = readBookmarks(); if (!marks.includes(address.value)) writeBookmarks([...marks, address.value]); this.announce("Bookmarked " + address.value); } } } }),
-      el("button", { class: "browser-bookmarks", title: "Bookmarks", text: "☰", on: { click: (event) => { const marks = readBookmarks(); openPopup({ anchor: event.currentTarget, items: marks.length ? marks.map((mark) => ({ label: mark, action: () => load(mark) })) : [{ label: "No bookmarks yet", action: () => {} }] }); } } }),
-      el("button", { class: "browser-external", title: "Open in a browser tab", text: "↗", on: { click: () => address.value && window.open(address.value, "_blank", "noopener") } }),
+      el("button", { class: "browser-bookmark", title: "Bookmark this page", "aria-label": "Bookmark this page", text: "★", on: { click: () => { if (address.value) { const marks = readBookmarks(); if (!marks.includes(address.value)) writeBookmarks([...marks, address.value]); this.announce("Bookmarked " + address.value); } } } }),
+      el("button", { class: "browser-bookmarks", title: "Bookmarks", "aria-label": "Bookmarks", text: "☰", on: { click: (event) => { const marks = readBookmarks(); openPopup({ anchor: event.currentTarget, items: marks.length ? marks.map((mark) => ({ label: mark, action: () => load(mark) })) : [{ label: "No bookmarks yet", action: () => {} }] }); } } }),
+      el("button", { class: "browser-external", title: "Open in a browser tab", "aria-label": "Open in a browser tab", text: "↗", on: { click: () => address.value && window.open(address.value, "_blank", "noopener") } }),
     );
     address.addEventListener("keydown", (event) => {
       if (event.key === "Enter" && address.value.trim()) load(address.value.trim());
@@ -305,7 +309,7 @@ export class Launcher {
         if (!name) return paint();
         try {
           if (kind === "dir") vfs.mkdir(joinPath(cwd, name));
-          else vfs.write(joinPath(cwd, name), "");
+          else vfs.write(joinPath(cwd, name), "").catch((error) => this.announce(error.message));
         } catch (error) {
           this.announce(error.message);
         }
@@ -330,8 +334,7 @@ export class Launcher {
     };
     const removeSelected = (permanent = false) => {
       if (!selected) return;
-      if (inTrash() || permanent) vfs.remove(selected);
-      else vfs.trash(selected);
+      (inTrash() || permanent ? vfs.remove(selected) : vfs.trash(selected)).catch((error) => this.announce(error.message));
       selected = null;
       paint();
     };
@@ -422,13 +425,13 @@ export class Launcher {
       applyView();
     };
     const toolbar = el("div", { class: "fm-toolbar" },
-      el("button", { class: "fm-view-icon", title: "Icon View", text: "▦", on: { click: () => setView("ThunarIconView") } }),
-      el("button", { class: "fm-view-list", title: "List View", text: "☰", on: { click: () => setView("ThunarDetailsView") } }),
-      el("button", { class: "fm-view-compact", title: "Compact View", text: "▤", on: { click: () => setView("ThunarCompactView") } }),
-      el("button", { class: "fm-zoom-out", title: "Zoom Out", text: "−", on: { click: () => setZoom(-1) } }),
-      el("button", { class: "fm-zoom-in", title: "Zoom In", text: "+", on: { click: () => setZoom(1) } }),
-      el("button", { class: "fm-up", title: "Open Parent", text: "↑", on: { click: () => go(parentOf(cwd)) } }),
-      el("button", { class: "fm-home", title: "Home", text: "⌂", on: { click: () => go(HOME) } }),
+      el("button", { class: "fm-view-icon", title: "Icon View", "aria-label": "Icon View", text: "▦", on: { click: () => setView("ThunarIconView") } }),
+      el("button", { class: "fm-view-list", title: "List View", "aria-label": "List View", text: "☰", on: { click: () => setView("ThunarDetailsView") } }),
+      el("button", { class: "fm-view-compact", title: "Compact View", "aria-label": "Compact View", text: "▤", on: { click: () => setView("ThunarCompactView") } }),
+      el("button", { class: "fm-zoom-out", title: "Zoom Out", "aria-label": "Zoom Out", text: "−", on: { click: () => setZoom(-1) } }),
+      el("button", { class: "fm-zoom-in", title: "Zoom In", "aria-label": "Zoom In", text: "+", on: { click: () => setZoom(1) } }),
+      el("button", { class: "fm-up", title: "Open Parent", "aria-label": "Open Parent", text: "↑", on: { click: () => go(parentOf(cwd)) } }),
+      el("button", { class: "fm-home", title: "Home", "aria-label": "Home", text: "⌂", on: { click: () => go(HOME) } }),
       el("button", { class: "fm-new-folder", title: "New Folder", text: "New Folder", on: { click: () => create("dir") } }),
       el("button", { class: "fm-new-file", title: "New File", text: "New File", on: { click: () => create("file") } }),
       el("button", { class: "fm-delete", title: "Move to Trash", text: "Move to Trash", on: { click: () => removeSelected() } }),
@@ -437,7 +440,7 @@ export class Launcher {
       el("button", { class: "fm-cut", title: "Cut (Ctrl+X)", text: "Cut", on: { click: () => stash(true) } }),
       el("button", { class: "fm-paste", title: "Paste (Ctrl+V)", text: "Paste", on: { click: () => paste() } }),
       el("button", { class: "fm-restore", title: "Restore", text: "Restore", on: { click: () => restore() } }),
-      el("button", { class: "fm-empty-trash", title: "Empty Trash", text: "Empty Trash", on: { click: () => { vfs.emptyTrash(); go(cwd); } } }),
+      el("button", { class: "fm-empty-trash", title: "Empty Trash", text: "Empty Trash", on: { click: () => { vfs.emptyTrash().catch((error) => this.announce(error.message)); go(cwd); } } }),
       pathBar,
     );
     const places = [["Home", HOME], ["Workspace", WORKSPACE], ["Documents", HOME + "/Documents"], ["Music", HOME + "/Music"], ["Pictures", HOME + "/Pictures"], ["Videos", HOME + "/Videos"], ["Downloads", HOME + "/Downloads"], ["Trash", TRASH], ["File System", "/"]];
@@ -460,7 +463,8 @@ export class Launcher {
       status.textContent = entries.length + " items";
       toolbar.querySelector(".fm-restore").hidden = !inTrash();
       toolbar.querySelector(".fm-empty-trash").hidden = !inTrash();
-      toolbar.querySelector(".fm-delete").textContent = inTrash() ? "Delete Permanently" : "Move to Trash";
+      const remove = toolbar.querySelector(".fm-delete");
+      remove.textContent = remove.title = inTrash() ? "Delete Permanently" : "Move to Trash";
     };
     managerWindow = this.manager.open({
       appId: app.id,

@@ -7,6 +7,8 @@ const WORKSPACE_TRASH = WORKSPACE + "/.trash";
 const HIDDEN_IN_WORKSPACE = new Set([".trash", ".thebird"]);
 export const HOME = "/home/user";
 export const TRASH = "/.trash";
+const FIXED = new Set(["/", TRASH, WORKSPACE, WORKSPACE_TRASH]);
+export const inTrash = (path) => [TRASH, WORKSPACE_TRASH].some((dir) => path === dir || path.startsWith(dir + "/"));
 
 const SEED = {
   "/": { type: "dir" },
@@ -150,11 +152,12 @@ export class Vfs extends EventTarget {
     }
   }
 
-  remove(path) {
-    if (!this.exists(path) || path === "/" || path === WORKSPACE) return false;
+  async remove(path) {
+    if (!this.exists(path) || FIXED.has(path)) return false;
     if (this.mounted(path)) {
-      this.mount.remove(path);
+      const done = this.mount.remove(path);
       this.dispatchEvent(new Event("change"));
+      await done;
       return true;
     }
     for (const key of Object.keys(this.entries)) if (key === path || key.startsWith(path + "/")) delete this.entries[key];
@@ -191,6 +194,8 @@ export class Vfs extends EventTarget {
   }
 
   rename(path, name) {
+    if (name.includes("/") || name === "." || name === "..") throw new Error("\"" + name + "\" is not a valid name");
+    if (FIXED.has(path)) throw new Error(path + " cannot be renamed");
     const target = joinPath(parentOf(path), name);
     if (this.exists(target)) throw new Error(name + " already exists");
     if (this.mounted(path)) {
@@ -208,7 +213,7 @@ export class Vfs extends EventTarget {
   }
 
   move(path, targetDir) {
-    if (!this.exists(path) || path === "/" || path === WORKSPACE || targetDir === path || targetDir.startsWith(path + "/")) return null;
+    if (!this.exists(path) || FIXED.has(path) || targetDir === path || targetDir.startsWith(path + "/")) return null;
     const target = joinPath(targetDir, this.uniqueName(targetDir, baseName(path)));
     if (this.mounted(path) && this.mounted(targetDir)) {
       this.mount.move(path, target);
@@ -256,20 +261,21 @@ export class Vfs extends EventTarget {
     return target;
   }
 
-  emptyTrash() {
-    for (const entry of this.list(TRASH)) this.remove(entry.path);
+  async emptyTrash() {
+    await Promise.all(this.list(TRASH).map((entry) => this.remove(entry.path)));
     return true;
   }
 
-  trash(path) {
-    if (!this.exists(path) || path === "/" || path === TRASH || path === WORKSPACE || path === WORKSPACE_TRASH) return false;
+  async trash(path) {
+    if (!this.exists(path) || FIXED.has(path)) return false;
     if (this.mounted(path)) {
       if (!this.mount.entries.has(WORKSPACE_TRASH)) this.mount.entries.set(WORKSPACE_TRASH, { type: "dir" });
       const target = joinPath(WORKSPACE_TRASH, this.uniqueName(WORKSPACE_TRASH, baseName(path)));
       const origins = this.trashOrigins();
       origins[target] = path;
       this.storage.setItem(TRASH_ORIGINS, JSON.stringify(origins));
-      this.mount.mkdir(WORKSPACE_TRASH).then(() => this.mount.move(path, target));
+      await this.mount.mkdir(WORKSPACE_TRASH);
+      await this.mount.move(path, target);
       return true;
     }
     const origin = path;

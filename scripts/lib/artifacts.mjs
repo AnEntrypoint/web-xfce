@@ -32,9 +32,14 @@ export const verifyTree = (dir, manifest) => {
   return found.length;
 };
 
+const entryOf = (lock, name) => {
+  const entry = lock.artifacts[name];
+  if (!entry) throw new Error(`artifacts.lock.json has no entry for ${name} (it has ${Object.keys(lock.artifacts).join(", ")})`);
+  return entry;
+};
+
 export const materialize = async (name) => {
-  const entry = readLock().artifacts[name];
-  if (!entry) throw new Error(`artifacts.lock.json has no entry for ${name}`);
+  const entry = entryOf(readLock(), name);
   if (!entry.tag) return { name, dir: join(root, entry.fallback), source: `vendored ${entry.fallback} (no release pinned)` };
   const dir = join(CACHE, name, entry.sha256.slice(0, 16));
   const marker = join(dir, ".verified");
@@ -57,7 +62,7 @@ export const materialize = async (name) => {
 
 export const pin = async (name, tag) => {
   const lock = readLock();
-  const entry = lock.artifacts[name];
+  const entry = entryOf(lock, name);
   const manifest = JSON.parse((await download(releaseUrl(entry.repo, tag, "manifest.json"))).toString("utf8"));
   if (manifest.name !== name) throw new Error(`${entry.repo}@${tag} publishes ${manifest.name}, not ${name}`);
   const archive = await download(releaseUrl(entry.repo, tag, entry.asset));

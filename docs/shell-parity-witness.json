@@ -1,7 +1,7 @@
 {
   "checks": {
     "top panel plugin order": true,
-    "tray known items": true,
+    "tray has no items unless configured": true,
     "top panel 26px, top edge, full width": true,
     "dock plugin order": true,
     "dock autohide": true,
@@ -40,7 +40,7 @@
     "ctrl+alt+d shows the desktop": true,
     "alt+space opens the window menu": true,
     "alt+F1 opens the applications menu": true,
-    "ctrl+alt+t opens the Thebird terminal window": true,
+    "ctrl+alt+t opens the Terminal window": true,
     "no page errors": true
   },
   "rowsPassing": [

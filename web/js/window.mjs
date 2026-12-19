@@ -89,7 +89,7 @@ export class AppWindow {
     const make = (code) => {
       const spec = BUTTONS[code];
       if (!spec) return null;
-      const button = el("button", { class: "window-button " + (spec.className ?? ""), title: spec.title, text: spec.text });
+      const button = el("button", { class: "window-button " + (spec.className ?? ""), title: spec.title, "aria-label": spec.title, text: spec.text });
       button.addEventListener("click", (event) => {
         event.stopPropagation();
         if (spec.side === "left") return this.openMenu(button);

@@ -19,8 +19,8 @@ A check passes only when its value is `=== true`; the run prints the results obj
 
 ## Running
 
-- `pnpm run test:all-local` runs every locally runnable test (`test/kit/all.mjs`, `--skip a,b` to drop some, names to select); `pnpm run test:all` adds the hosted tests; `pnpm run test:dry` is the dry run below. The old per-test scripts still work.
-- Needs Node 24, Playwright (`NODE_PATH`) and a Chromium (`CHROME_BIN`, default `/data/cache/bin/chromium` then `/usr/bin/chromium`). Servers pick the first free port in 4500-4599 (`PORT` for the first).
+- `npm run test:all-local` runs every locally runnable test (`test/kit/all.mjs`, `--skip a,b` to drop some, names to select); `npm run test:all` adds the hosted tests; `npm run test:dry` is the dry run below. The old per-test scripts still work.
+- Needs Node 22 or later (the local suite gives the same results on 22 and 24; CI builds on 24 and only a Freddie checkout needs it), the repository's `playwright-core` (`npm install`; `PLAYWRIGHT_CORE` names another) and a Chromium (`CHROME_BIN`, default `/data/cache/bin/chromium` then `/usr/bin/chromium`). Servers pick the first free port in 4500-4599 (`PORT` for the first).
 - Hosted tests target the deployed site; `KIT_SERVE=static` serves local `web/` instead.
 
 | Variable | Effect |

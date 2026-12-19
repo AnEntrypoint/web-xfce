@@ -4,29 +4,7 @@ const json = async (response) => {
   return body;
 };
 
-const guarded = { "x-web-xfce": "1" };
-
-export const api = {
-  config: () => fetch("api/config").then(json),
-  openDisplay: (app, width, height) =>
-    fetch("api/displays", {
-      method: "POST",
-      headers: { ...guarded, "content-type": "application/json" },
-      body: JSON.stringify({ app, width, height }),
-    }).then(json),
-  closeDisplay: (id, token) =>
-    fetch("api/displays/" + id, {
-      method: "DELETE",
-      headers: { ...guarded, authorization: "Bearer " + token },
-    }).then(json),
-};
-
 export const loadConfig = async () => {
   const file = await fetch("config/apps.json").then(json);
-  return {
-    live: false,
-    backend: file.backend,
-    freddie: file.freddie,
-    apps: file.apps.filter((app) => !app.local),
-  };
+  return { backend: file.backend, freddie: file.freddie, apps: file.apps };
 };

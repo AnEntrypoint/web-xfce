@@ -173,8 +173,9 @@ export class Desktop {
     input.addEventListener("keydown", (event) => {
       event.stopPropagation();
       if (event.key === "Enter") {
+        const next = input.value.trim();
         try {
-          this.vfs.rename(path, input.value.trim() || baseName(path));
+          if (next && next !== baseName(path)) this.vfs.rename(path, next);
         } catch (error) {
           this.launcher.announce?.(error.message);
         }
@@ -190,10 +191,15 @@ export class Desktop {
 
   trashSelected(permanent) {
     const paths = this.fileSelection();
-    for (const path of paths) permanent ? this.vfs.remove(path) : this.vfs.trash(path);
+    for (const path of paths) (permanent ? this.vfs.remove(path) : this.vfs.trash(path)).catch((error) => this.launcher.announce?.(error.message));
     this.selection = new Set();
     this.renderIcons();
     return paths.length > 0;
+  }
+
+  emptyTrash() {
+    this.vfs.emptyTrash().catch((error) => this.launcher.announce?.(error.message));
+    return true;
   }
 
   copySelected(cut) {
@@ -208,10 +214,8 @@ export class Desktop {
     const dir = into ? this.fileSelection().find((path) => this.vfs.isDir(path)) ?? this.desktopDir() : this.desktopDir();
     for (const path of this.clipboard.paths) {
       if (!this.vfs.exists(path)) continue;
-      if (this.clipboard.cut) {
-        const target = this.vfs.copy(path, dir);
-        if (target) this.vfs.remove(path);
-      } else this.vfs.copy(path, dir);
+      if (this.clipboard.cut) this.vfs.move(path, dir);
+      else this.vfs.copy(path, dir);
     }
     if (this.clipboard.cut) this.clipboard = null;
     this.renderIcons();
@@ -223,7 +227,7 @@ export class Desktop {
     if (!path) return false;
     const entry = this.vfs.entries[path];
     const body = entry.type === "file" ? (entry.content ?? "").length + " bytes" : this.vfs.list(path).length + " items";
-    const dialog = el("div", { id: "properties-dialog", class: "logout-dialog" },
+    const dialog = el("div", { id: "properties-dialog", class: "logout-dialog", role: "dialog", "aria-label": baseName(path) + " Properties" },
       el("h3", { text: baseName(path) + " Properties" }),
       el("p", { class: "props-type", text: "Type: " + (entry.type === "dir" ? "folder" : "file") }),
       el("p", { class: "props-size", text: "Size: " + body }),
@@ -311,7 +315,7 @@ export class Desktop {
       "XfdesktopFileIconManager/toggle-show-hidden": () => { this.showHidden = !this.showHidden; this.renderIcons(); },
       "XfdesktopFileIconManager/open-trash": () => this.launcher.open("filemanager", { path: TRASH }),
       "XfdesktopFileIconManager/open-filesystem": () => this.launcher.open("filemanager", { path: "/" }),
-      "XfdesktopFileIconManager/empty-trash": () => { for (const entry of this.vfs.list(TRASH)) this.vfs.remove(entry.path); this.renderIcons(); },
+      "XfdesktopFileIconManager/empty-trash": () => { this.emptyTrash(); this.renderIcons(); },
       "XfdesktopIconView/toggle-cursor": () => this.toggleCursor(),
       "XfdesktopIconView/toggle-cursor-2": () => this.toggleCursor(),
       "XfdesktopIconView/arrange-icons": () => this.renderIcons(),
@@ -359,7 +363,7 @@ export class Desktop {
             ]
           : []),
         { label: "Open Trash", action: () => this.launcher.open("filemanager", { path: TRASH }) },
-        { label: "Empty Trash", action: () => { for (const entry of this.vfs.list(TRASH)) this.vfs.remove(entry.path); } },
+        { label: "Empty Trash", action: () => this.emptyTrash() },
         { label: "Open File System", action: () => this.launcher.open("filemanager", { path: "/" }) },
         { separator: true },
         { label: "Next wallpaper", action: () => this.nextWallpaper() },
