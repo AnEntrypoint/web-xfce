@@ -275,7 +275,7 @@ export class Shell {
 
   logout() {
     if (document.getElementById("logout-dialog")) return false;
-    const dialog = el("div", { id: "logout-dialog", class: "logout-dialog" },
+    const dialog = el("div", { id: "logout-dialog", class: "logout-dialog", role: "alertdialog", "aria-label": "Log Out" },
       el("h3", { text: "Log Out" }),
       el("p", { text: "Are you sure you want to log out? Open windows are closed and the desktop restarts." }),
       el("button", { class: "logout-confirm", text: "Log Out", on: { click: () => { this.manager.windows.slice().forEach((win) => win.close()); this.exitBrightness(); dialog.remove(); this.notify("Logged out"); } } }),
