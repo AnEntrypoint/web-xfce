@@ -148,8 +148,15 @@ export class Displays {
         { env, detached: true, stdio: ["ignore", log, log] },
       );
       children.push(xvfb);
+      let spawnFailure = null;
+      xvfb.on("error", (error) => {
+        spawnFailure = error;
+      });
       xvfb.on("exit", () => this.close(number, session));
-      await waitUntil(() => fs.existsSync(`/tmp/.X11-unix/X${number}`), 15000, "the X server");
+      await waitUntil(() => {
+        if (spawnFailure) throw spawnFailure;
+        return fs.existsSync(`/tmp/.X11-unix/X${number}`);
+      }, 15000, "the X server");
 
       if (app.command) {
         const application = spawn(app.command[0], app.command.slice(1), {
