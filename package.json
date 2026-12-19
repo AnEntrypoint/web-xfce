@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.1.0",
   "type": "module",
-  "description": "Buildless web XFCE-style desktop with X protocol (Xvfb + VNC over WebSocket) app bridge for thebird",
+  "description": "Buildless web XFCE-style desktop for thebird",
   "scripts": {
     "start": "node server/main.mjs",
     "build": "node scripts/build-dist.mjs",
@@ -17,9 +17,6 @@
     "test:sandbox-thebird": "node test/sandbox-thebird.test.mjs",
     "test:x": "node test/local-x/x-direct.mjs",
     "test:edge-x": "node test/local-x/edge-x.mjs",
-    "test:edge-app": "node test/local-x/edge-app.mjs",
-    "test:x-view": "node test/local-x/x-view.mjs",
-    "test:x-scope": "node test/local-x/x-scope.mjs",
     "test:birdman-relay": "node --test test/birdman-relay.test.mjs",
     "test:birdman-embedded": "node test/birdman-embedded.test.mjs",
     "test:freddie-tunnel": "node --test test/freddie-tunnel.test.mjs",
@@ -48,8 +45,7 @@
   },
   "dependencies": {
     "agent-desktop": "^1.4.1",
-    "playwright-core": "^1.65.1",
-    "ws": "^8.18.0"
+    "playwright-core": "^1.65.1"
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",

@@ -1,22 +1,20 @@
 # web-xfce
 
-A web desktop in the XFCE layout, buildless in development and built with esbuild for Pages: a bottom panel with an Applications menu, task list and clock; a window manager with drag, resize, maximize, minimize and close; desktop icons; and a context menu. Native X apps run on real X servers and show in the browser as a real X view. Structure and interaction patterns follow HeyPuter/puter's GUI. The code here is new and does not copy Puter's files. Puter is AGPL-3.0, so copying code from it later would carry that license.
+A web desktop in the XFCE layout, buildless in development and built with esbuild for Pages: a bottom panel with an Applications menu, task list and clock; a window manager with drag, resize, maximize, minimize and close; desktop icons; and a context menu. Structure and interaction patterns follow HeyPuter/puter's GUI. The code here is new and does not copy Puter's files. Puter is AGPL-3.0, so copying code from it later would carry that license.
 
 ## Run
 
     npm install
-    npm run x:fetch      # apt-get download + dpkg -x of Xvfb into .xroot/
     npm start            # http://127.0.0.1:8800
 
-Environment: PORT (8800), HOST (127.0.0.1), THEBIRD_URL (http://127.0.0.1:4173), XHOST (the address edge processes use to reach displays; default is the first non-loopback IPv4).
+Environment: PORT (8800), HOST (127.0.0.1), THEBIRD_URL (http://127.0.0.1:4173).
 
 ## Layout
 
-- server/main.mjs: static files, the JSON API, and the raw X socket bridge on /x/<id>.
-- server/displays.mjs: one Xvfb per native app on TCP 6000+N (N in 100-199), MIT-MAGIC-COOKIE-1 auth, and the app itself with DISPLAY set.
-- config/ is web/config/apps.json: the app registry. kind "web" opens an iframe; kind "x" runs a whitelisted command on a display; kind "edge" opens a display for an edge process (see below). Clients never send a command.
-- web/js: ES modules, no bundler. xview.mjs is the X view; launcher.mjs opens apps and windows; wm.mjs, window.mjs, panel.mjs, desktop.mjs, popup.mjs and api.mjs hold the rest.
-- web/xclient/xclient.cjs: the X client used for edge processes. It runs under host Node and under the edge runtime.
+- server/main.mjs: static files and `GET /api/config` (the registry and the backend block).
+- config/ is web/config/apps.json: the app registry. kind "web" opens an iframe; "craft", "editor" and the built-in kinds open their own windows.
+- web/js: ES modules, no bundler. launcher.mjs opens apps and windows; wm.mjs, window.mjs, panel.mjs, desktop.mjs, popup.mjs and api.mjs hold the rest.
+- server/displays.mjs and web/xclient/xclient.cjs: the X protocol test harness (below).
 
 ## Sandboxes
 
@@ -26,21 +24,15 @@ The desktop starts on a picker: choose, create, rename and delete sandboxes, bro
 
 The top panel's screenshot button (next to the clock) copies a screenshot to the clipboard: the whole screen, the active window or a dragged region. It captures the current tab with `getDisplayMedia` (the browser asks once per capture and includes iframe content such as the Freddie window) and falls back to a DOM raster, which draws iframes as blank, when capture is unavailable or declined. The `xfce4-screenshooter` shortcuts still save to `~/Pictures`.
 
-## Native X apps and the X view
+## X protocol harness
 
-The browser speaks X11 wire protocol over the display socket: connection setup with the cookie, then GetImage on the root window about 12 times a second, painted to a canvas. Input is not forwarded yet, so the view is read-only. Nothing VNC-like runs.
+The desktop has no native X apps: the hosted desktop (11ebbcd) removed the X and edge apps from the registry, and the browser X view, the display API and the socket bridge that served only them are gone too. What remains is a test harness for the X client. `server/displays.mjs` starts one Xvfb on TCP 6000+N (N in 100-199) with MIT-MAGIC-COOKIE-1 auth; `npm run x:fetch` puts Xvfb in `.xroot/` (apt-get download + dpkg -x). `web/xclient/xclient.cjs` is an X client that runs under host Node (`npm run test:x`) and inside edgejs (`npm run test:edge-x`).
 
-## Credentials
-
-Each display returns a cookie (the X server's authentication) and a token. The token is required to close the display (DELETE with Authorization: Bearer) and to open its socket (?token=). The API accepts only requests carrying the x-web-xfce: 1 header from the same origin, and the config listing never includes a cookie or a token.
-
-## Edge processes
-
-Processes inside edgejs reach a display over the thebird Wisp proxy: the edge sandbox cannot use its own loopback, so the client connects to the host's LAN address. thebird must allow exactly the display ports for the host's own addresses, set where thebird runs:
+Inside edgejs the client reaches the display over the thebird Wisp proxy: the edge sandbox cannot use its own loopback, so it connects to the host's address (`XHOST`, default the first non-loopback IPv4). thebird must allow exactly the display ports for the host's own addresses, set where thebird runs:
 
     THEBIRD_WISP_ALLOW_LOCAL_PORTS=6100-6199
 
-Without it the connection fails with write EIO. The desktop's edge window opens a display and a process window; the process window's button opens the thebird terminal in its own tab, because an embedded frame cannot start the edge engine (its storage is partitioned). The process runs xclient.cjs, which draws into the display, and the display window shows it.
+Without it the connection fails with write EIO.
 
 ## Freddie
 
@@ -70,7 +62,7 @@ The built `index.html` also preloads `config/apps.json` and `config/xfconf.json`
 
 ## Hosted page
 
-The GitHub Pages site serves the static desktop. Web apps and the Thebird window work there; native X apps and edge processes show a notice and need the local server.
+The GitHub Pages site serves the static desktop, which needs no local server: `server/main.mjs` adds only `/api/config` and precompressed files.
 
 ## Tests
 
@@ -79,15 +71,7 @@ The GitHub Pages site serves the static desktop. Web apps and the Thebird window
     THEBIRD_URL=http://127.0.0.1:4173 npm run test:sandbox-thebird   # the same coupling inside an embedded thebird build
     npm run test:engine-seat                                         # the Terminal window shows the shared engine frame (fake backend)
     THEBIRD_URL=http://127.0.0.1:4173 npm run test:engine-seat-thebird   # the same with Freddie, craft and the Terminal on one real page
-    npm run test:x          # X client against a display, direct
-    npm run test:x-view     # the browser X view draws a real X client's frames
-    npm run test:x-scope    # token, header and origin rules for displays
+    npm run test:x          # X client against a display, direct (needs npm run x:fetch)
     npm run test:edge-x     # X client inside edgejs through Wisp (needs ../thebird)
-    npm run test:edge-app   # desktop edge window to the Thebird tab (needs ../thebird)
 
 Browsers default to /data/cache/bin/chromium (the open-source Chromium); CHROME_BIN overrides it. Google Chrome is not allowed here.
-
-## Not done
-
-- Input (keyboard and pointer) through the X view.
-- The edge launcher witness (test:edge-app) needs a clean ../thebird checkout; see the queue.

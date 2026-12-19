@@ -12,10 +12,9 @@ import { ICON_GLYPH, launcherEntries, showsInXfce } from "./launchers.mjs";
 import { KEYS, storage as sandboxStorage, openPicker } from "./sandbox.mjs";
 
 export class Launcher {
-  constructor({ manager, apps, live, backend, freddie, craft = null }) {
+  constructor({ manager, apps, backend, freddie, craft = null }) {
     this.manager = manager;
     this.apps = apps;
-    this.live = live;
     this.backend = backend;
     this.freddie = freddie;
     this.craft = craft;
