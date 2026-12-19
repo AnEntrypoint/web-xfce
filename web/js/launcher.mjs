@@ -103,15 +103,16 @@ export class Launcher {
     const area = el("textarea", { class: "editor", "aria-label": "Editor", spellcheck: "false" });
     area.value = content;
     const mark = () => editorWindow?.setTitle(name() + (area.value !== savedText ? " *" : ""));
-    const saveTo = (target) => {
+    const saveTo = async (target) => {
+      const text = area.value;
       try {
-        this.vfs.write(target, area.value);
+        await this.vfs.write(target, text);
       } catch (error) {
         this.announce(error.message);
         return false;
       }
       savedPath = target;
-      savedText = area.value;
+      savedText = text;
       if (editorWindow?.session) editorWindow.session.options.path = target;
       this.announce("Saved " + target);
       mark();
@@ -123,13 +124,17 @@ export class Launcher {
       saveBar.hidden = true;
       area.focus();
     };
+    const saveAsTyped = async () => {
+      const target = saveInput.value.trim();
+      if (target && (await saveTo(target))) closeBar();
+    };
     saveInput.addEventListener("keydown", (event) => {
       if (event.key === "Escape") closeBar();
       if (event.key !== "Enter") return;
       event.preventDefault();
-      if (saveInput.value.trim() && saveTo(saveInput.value.trim())) closeBar();
+      saveAsTyped();
     });
-    saveBar.append(el("span", { text: "Save as " }), saveInput, el("button", { class: "editor-save-confirm", text: "Save", on: { click: () => saveInput.value.trim() && saveTo(saveInput.value.trim()) && closeBar() } }));
+    saveBar.append(el("span", { text: "Save as " }), saveInput, el("button", { class: "editor-save-confirm", text: "Save", on: { click: () => saveAsTyped() } }));
     const saveAs = () => {
       saveInput.value = savedPath ?? HOME + "/Documents/" + (file || "untitled.txt");
       saveBar.hidden = false;
@@ -304,7 +309,7 @@ export class Launcher {
         if (!name) return paint();
         try {
           if (kind === "dir") vfs.mkdir(joinPath(cwd, name));
-          else vfs.write(joinPath(cwd, name), "");
+          else vfs.write(joinPath(cwd, name), "").catch((error) => this.announce(error.message));
         } catch (error) {
           this.announce(error.message);
         }
@@ -329,8 +334,7 @@ export class Launcher {
     };
     const removeSelected = (permanent = false) => {
       if (!selected) return;
-      if (inTrash() || permanent) vfs.remove(selected);
-      else vfs.trash(selected);
+      (inTrash() || permanent ? vfs.remove(selected) : vfs.trash(selected)).catch((error) => this.announce(error.message));
       selected = null;
       paint();
     };
@@ -436,7 +440,7 @@ export class Launcher {
       el("button", { class: "fm-cut", title: "Cut (Ctrl+X)", text: "Cut", on: { click: () => stash(true) } }),
       el("button", { class: "fm-paste", title: "Paste (Ctrl+V)", text: "Paste", on: { click: () => paste() } }),
       el("button", { class: "fm-restore", title: "Restore", text: "Restore", on: { click: () => restore() } }),
-      el("button", { class: "fm-empty-trash", title: "Empty Trash", text: "Empty Trash", on: { click: () => { vfs.emptyTrash(); go(cwd); } } }),
+      el("button", { class: "fm-empty-trash", title: "Empty Trash", text: "Empty Trash", on: { click: () => { vfs.emptyTrash().catch((error) => this.announce(error.message)); go(cwd); } } }),
       pathBar,
     );
     const places = [["Home", HOME], ["Workspace", WORKSPACE], ["Documents", HOME + "/Documents"], ["Music", HOME + "/Music"], ["Pictures", HOME + "/Pictures"], ["Videos", HOME + "/Videos"], ["Downloads", HOME + "/Downloads"], ["Trash", TRASH], ["File System", "/"]];

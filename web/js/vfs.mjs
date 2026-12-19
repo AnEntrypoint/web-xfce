@@ -152,11 +152,12 @@ export class Vfs extends EventTarget {
     }
   }
 
-  remove(path) {
+  async remove(path) {
     if (!this.exists(path) || FIXED.has(path)) return false;
     if (this.mounted(path)) {
-      this.mount.remove(path);
+      const done = this.mount.remove(path);
       this.dispatchEvent(new Event("change"));
+      await done;
       return true;
     }
     for (const key of Object.keys(this.entries)) if (key === path || key.startsWith(path + "/")) delete this.entries[key];
@@ -260,12 +261,12 @@ export class Vfs extends EventTarget {
     return target;
   }
 
-  emptyTrash() {
-    for (const entry of this.list(TRASH)) this.remove(entry.path);
+  async emptyTrash() {
+    await Promise.all(this.list(TRASH).map((entry) => this.remove(entry.path)));
     return true;
   }
 
-  trash(path) {
+  async trash(path) {
     if (!this.exists(path) || FIXED.has(path)) return false;
     if (this.mounted(path)) {
       if (!this.mount.entries.has(WORKSPACE_TRASH)) this.mount.entries.set(WORKSPACE_TRASH, { type: "dir" });
@@ -273,7 +274,8 @@ export class Vfs extends EventTarget {
       const origins = this.trashOrigins();
       origins[target] = path;
       this.storage.setItem(TRASH_ORIGINS, JSON.stringify(origins));
-      this.mount.mkdir(WORKSPACE_TRASH).then(() => this.mount.move(path, target));
+      await this.mount.mkdir(WORKSPACE_TRASH);
+      await this.mount.move(path, target);
       return true;
     }
     const origin = path;
