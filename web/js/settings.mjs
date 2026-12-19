@@ -51,7 +51,7 @@ export const loadSettings = async () => {
     for (const key of Object.keys(overrides)) {
       const [channel, path] = key.split(SEP);
       if (path in (defaults[channel] ?? {})) settings.channels[channel][path] = defaults[channel][path];
-      else delete settings.channels[channel][path];
+      else delete settings.channels[channel]?.[path];
     }
     overrides = {};
     persist();
