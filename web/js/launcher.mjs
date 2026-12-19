@@ -460,7 +460,8 @@ export class Launcher {
       status.textContent = entries.length + " items";
       toolbar.querySelector(".fm-restore").hidden = !inTrash();
       toolbar.querySelector(".fm-empty-trash").hidden = !inTrash();
-      toolbar.querySelector(".fm-delete").textContent = inTrash() ? "Delete Permanently" : "Move to Trash";
+      const remove = toolbar.querySelector(".fm-delete");
+      remove.textContent = remove.title = inTrash() ? "Delete Permanently" : "Move to Trash";
     };
     managerWindow = this.manager.open({
       appId: app.id,
