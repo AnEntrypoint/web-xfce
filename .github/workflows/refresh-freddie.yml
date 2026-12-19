@@ -58,4 +58,7 @@ jobs:
           git fetch origin chore/refresh-freddie 2>/dev/null || true
           lease=$(git rev-parse -q --verify refs/remotes/origin/chore/refresh-freddie || true)
           git push --force-with-lease="chore/refresh-freddie:$lease" origin chore/refresh-freddie
-          gh pr view chore/refresh-freddie >/dev/null 2>&1 || gh pr create --base main --head chore/refresh-freddie --title "chore(vendor): re-snapshot the Freddie UI at $sha" --body "Scheduled refresh: \`node scripts/vendor-freddie-ui.mjs\` against Freddie main at $sha."
+          title="chore(vendor): re-snapshot the Freddie UI at $sha"
+          body="Scheduled refresh: \`node scripts/vendor-freddie-ui.mjs\` against Freddie main at $sha."
+          open=$(gh pr list --head chore/refresh-freddie --state open --json number --jq '.[].number' | head -n 1)
+          if [ -n "$open" ]; then gh pr edit "$open" --title "$title" --body "$body"; else gh pr create --base main --head chore/refresh-freddie --title "$title" --body "$body"; fi
