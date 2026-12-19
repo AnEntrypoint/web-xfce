@@ -191,6 +191,7 @@ export class Vfs extends EventTarget {
   }
 
   rename(path, name) {
+    if (name.includes("/") || name === "." || name === "..") throw new Error("\"" + name + "\" is not a valid name");
     const target = joinPath(parentOf(path), name);
     if (this.exists(target)) throw new Error(name + " already exists");
     if (this.mounted(path)) {
