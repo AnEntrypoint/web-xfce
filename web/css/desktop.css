@@ -83,7 +83,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
   display: block; width: 100%; padding: 6px 10px; border: 0; border-radius: 4px; background: none;
   font: inherit; text-align: left; cursor: pointer;
 }
-.popup-item:hover { background: var(--accent); color: #fff; }
+.popup-item:hover, .popup-item:focus-visible { background: var(--accent); color: #fff; outline: none; }
 .popup-header { padding: 6px 10px 2px; color: #666; font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; }
 .popup-separator { height: 1px; margin: 4px 6px; background: #d0d3d8; }
 #panel-top {

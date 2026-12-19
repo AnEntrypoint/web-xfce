@@ -1,17 +1,21 @@
 import { el } from "./dom.mjs";
 
 let current = null;
+let opener = null;
 
 const escape = (event) => {
-  if (event.key === "Escape") closePopup();
+  if (event.key === "Escape") closePopup({ restoreFocus: true });
 };
 
-export const closePopup = () => {
+export const closePopup = ({ restoreFocus = false } = {}) => {
   if (!current) return;
+  const refocus = restoreFocus && opener?.isConnected ? opener : null;
   current.remove();
   current = null;
+  opener = null;
   document.removeEventListener("pointerdown", dismiss, true);
   document.removeEventListener("keydown", escape, true);
+  refocus?.focus();
 };
 
 const dismiss = (event) => {
@@ -28,21 +32,35 @@ const place = (menu, { anchor, x, y }) => {
   menu.style.top = `${Math.max(4, Math.min(top, innerHeight - size.height - 4))}px`;
 };
 
+const MOVES = { ArrowDown: (at, n) => (at + 1) % n, ArrowUp: (at, n) => (at - 1 + n) % n, Home: () => 0, End: (at, n) => n - 1 };
+
+const navigate = (menu, event) => {
+  if (event.key === "Tab") return closePopup({ restoreFocus: true });
+  const move = !event.altKey && !event.ctrlKey && !event.metaKey && MOVES[event.key];
+  if (!move) return;
+  event.preventDefault();
+  const items = [...menu.querySelectorAll(".popup-item")];
+  if (items.length) items[move(items.indexOf(document.activeElement), items.length)].focus();
+};
+
 export const openPopup = ({ items, anchor, x = 0, y = 0 }) => {
+  const previous = opener;
   closePopup();
+  opener = previous ?? (document.activeElement instanceof HTMLElement && document.activeElement !== document.body ? document.activeElement : null);
   const menu = el(
     "div",
-    { class: "popup", role: "menu" },
+    { class: "popup", role: "menu", on: { keydown: (event) => navigate(menu, event) } },
     ...items.map((item) => {
-      if (item.separator) return el("div", { class: "popup-separator" });
-      if (item.header) return el("div", { class: "popup-header", text: item.header });
+      if (item.separator) return el("div", { class: "popup-separator", role: "separator" });
+      if (item.header) return el("div", { class: "popup-header", role: "presentation", text: item.header });
       return el("button", {
         class: "popup-item",
         role: "menuitem",
+        tabindex: "-1",
         text: item.label,
         on: {
           click: () => {
-            closePopup();
+            closePopup({ restoreFocus: true });
             item.action?.();
           },
         },
@@ -52,6 +70,7 @@ export const openPopup = ({ items, anchor, x = 0, y = 0 }) => {
   document.body.append(menu);
   place(menu, { anchor, x, y });
   current = menu;
+  menu.querySelector(".popup-item")?.focus({ preventScroll: true });
   setTimeout(() => {
     if (current !== menu) return;
     document.addEventListener("pointerdown", dismiss, true);
