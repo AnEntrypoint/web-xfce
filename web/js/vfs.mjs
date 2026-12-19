@@ -8,6 +8,7 @@ const HIDDEN_IN_WORKSPACE = new Set([".trash", ".thebird"]);
 export const HOME = "/home/user";
 export const TRASH = "/.trash";
 const FIXED = new Set(["/", TRASH, WORKSPACE, WORKSPACE_TRASH]);
+export const inTrash = (path) => [TRASH, WORKSPACE_TRASH].some((dir) => path === dir || path.startsWith(dir + "/"));
 
 const SEED = {
   "/": { type: "dir" },

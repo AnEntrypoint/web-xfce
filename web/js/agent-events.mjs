@@ -4,6 +4,7 @@
 // desktop API and the MCP server read.
 
 import { defineSources, matchesTrigger } from "../vendor/gm-events/event-sources.js";
+import { inTrash } from "./vfs.mjs";
 
 const TYPES = {
   "window.opened": ["string", "window title", "title, appId", "Document"],
@@ -70,6 +71,7 @@ export const createAgentEvents = ({ now = () => Date.now() } = {}) => {
 const snapshotFiles = (vfs) => {
   const paths = new Set(Object.keys(vfs.entries ?? {}));
   for (const path of vfs.mount?.entries?.keys?.() ?? []) paths.add(path);
+  for (const path of paths) if (inTrash(path)) paths.delete(path);
   return paths;
 };
 
@@ -78,7 +80,7 @@ export const watchFiles = (vfs, events) => {
   const diff = () => {
     const next = snapshotFiles(vfs);
     for (const path of next) if (!known.has(path)) events.emit("file.created", path);
-    for (const path of known) if (!next.has(path) && !path.startsWith("/.trash")) events.emit("file.removed", path);
+    for (const path of known) if (!next.has(path)) events.emit("file.removed", path);
     known = next;
   };
   vfs.addEventListener("change", diff);

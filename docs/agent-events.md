@@ -11,10 +11,12 @@ The desktop emits typed events, each `{ type, value }` (web/js/agent-events.mjs)
 | notification | a desktop notification is shown | its text |
 | clipboard.changed | the user copies or cuts text on the desktop | the text, at most 240 characters |
 | shortcut.pressed | a bound keyboard shortcut runs | chord, e.g. Control+Alt+Right |
-| file.created | a file or folder appears in the desktop file system (including /workspace) | its path |
-| file.removed | one disappears | its path |
+| file.created | a file or folder appears in the desktop file system (including /workspace), restores from the trash included | its path |
+| file.removed | one disappears, moves to the trash included | its path |
 | icon.launched | a desktop icon is double-clicked | the app id |
 | mcp.call | an MCP tool is called on the desktop | the tool name |
+
+Paths inside the trash (`/.trash`, `/workspace/.trash`) emit neither file event, so emptying the trash is silent.
 
 Desktop API: `events.catalog()`, `events.recent(n)`. MCP: `desktop_events_catalog`, `desktop_events_recent`; each MCP tool call also emits `mcp.call`.
 
