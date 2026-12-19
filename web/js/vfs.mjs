@@ -7,6 +7,7 @@ const WORKSPACE_TRASH = WORKSPACE + "/.trash";
 const HIDDEN_IN_WORKSPACE = new Set([".trash", ".thebird"]);
 export const HOME = "/home/user";
 export const TRASH = "/.trash";
+const FIXED = new Set(["/", TRASH, WORKSPACE, WORKSPACE_TRASH]);
 
 const SEED = {
   "/": { type: "dir" },
@@ -151,7 +152,7 @@ export class Vfs extends EventTarget {
   }
 
   remove(path) {
-    if (!this.exists(path) || path === "/" || path === WORKSPACE) return false;
+    if (!this.exists(path) || FIXED.has(path)) return false;
     if (this.mounted(path)) {
       this.mount.remove(path);
       this.dispatchEvent(new Event("change"));
@@ -192,6 +193,7 @@ export class Vfs extends EventTarget {
 
   rename(path, name) {
     if (name.includes("/") || name === "." || name === "..") throw new Error("\"" + name + "\" is not a valid name");
+    if (FIXED.has(path)) throw new Error(path + " cannot be renamed");
     const target = joinPath(parentOf(path), name);
     if (this.exists(target)) throw new Error(name + " already exists");
     if (this.mounted(path)) {
@@ -209,7 +211,7 @@ export class Vfs extends EventTarget {
   }
 
   move(path, targetDir) {
-    if (!this.exists(path) || path === "/" || path === WORKSPACE || targetDir === path || targetDir.startsWith(path + "/")) return null;
+    if (!this.exists(path) || FIXED.has(path) || targetDir === path || targetDir.startsWith(path + "/")) return null;
     const target = joinPath(targetDir, this.uniqueName(targetDir, baseName(path)));
     if (this.mounted(path) && this.mounted(targetDir)) {
       this.mount.move(path, target);
@@ -263,7 +265,7 @@ export class Vfs extends EventTarget {
   }
 
   trash(path) {
-    if (!this.exists(path) || path === "/" || path === TRASH || path === WORKSPACE || path === WORKSPACE_TRASH) return false;
+    if (!this.exists(path) || FIXED.has(path)) return false;
     if (this.mounted(path)) {
       if (!this.mount.entries.has(WORKSPACE_TRASH)) this.mount.entries.set(WORKSPACE_TRASH, { type: "dir" });
       const target = joinPath(WORKSPACE_TRASH, this.uniqueName(WORKSPACE_TRASH, baseName(path)));
