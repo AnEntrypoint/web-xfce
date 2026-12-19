@@ -164,6 +164,8 @@ export class Displays {
     } catch (error) {
       await this.close(number);
       throw error;
+    } finally {
+      fs.closeSync(log);
     }
     return { ...this.describe(session), cookie, token };
   }
