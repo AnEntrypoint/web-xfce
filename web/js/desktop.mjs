@@ -26,6 +26,9 @@ export class Desktop {
     this.wallpaper = Math.max(0, WALLPAPERS.indexOf(sandboxStorage.getItem(KEYS.wallpaper)));
     this.applyWallpaper();
     this.renderIcons();
+    this.vfs?.addEventListener("change", () => {
+      if (!this.iconsElement.querySelector(".desk-rename")) this.renderIcons();
+    });
     root.addEventListener("contextmenu", (event) => this.onContextMenu(event));
     root.addEventListener("pointerdown", (event) => {
       if (event.target === root || event.target === iconsElement) {
