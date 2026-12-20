@@ -291,12 +291,18 @@ export class Launcher {
     const list = el("div", { class: "fm-list" });
     const sidebar = el("div", { class: "fm-sidebar" });
     const status = el("div", { class: "fm-status" });
+    const main = el("div", { class: "fm-main", tabindex: "0", role: "group", "aria-label": "Files" }, sidebar, list);
     let managerWindow = null;
+    let shown = new Map();
     const go = (path) => {
       cwd = path;
       if (managerWindow?.session) managerWindow.session.options.path = path;
       selected = null;
       paint();
+    };
+    const select = (entry) => {
+      selected = entry.path;
+      list.querySelectorAll(".fm-item").forEach((node) => node.classList.toggle("selected", node.dataset.path === entry.path));
     };
     const openEntry = (entry) => {
       if (entry.type === "dir") return go(entry.path);
@@ -308,7 +314,10 @@ export class Launcher {
         const name = input.value.trim();
         if (!name) return paint();
         try {
-          if (kind === "dir") vfs.mkdir(joinPath(cwd, name));
+          if (kind === "dir") {
+            vfs.mkdir(joinPath(cwd, name));
+            selected = joinPath(cwd, name);
+          }
           else vfs.write(joinPath(cwd, name), "").catch((error) => this.announce(error.message));
         } catch (error) {
           this.announce(error.message);
@@ -377,10 +386,17 @@ export class Launcher {
       input.focus();
       input.select();
     };
+    const ARROWS = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 };
     const keys = (event) => {
       if (event.target.closest?.("input")) return;
       const key = event.key.toLowerCase();
-      if (event.key === "F2") rename();
+      const item = event.target.closest?.(".fm-item");
+      const items = [...list.querySelectorAll(".fm-item")];
+      const at = items.indexOf(item);
+      if (event.key === "Enter" && item) openEntry(shown.get(item.dataset.path));
+      else if (ARROWS[event.key] && items.length) items[Math.max(0, Math.min(items.length - 1, at < 0 ? 0 : at + ARROWS[event.key]))].focus();
+      else if ((event.key === "Home" || event.key === "End") && items.length) items[event.key === "Home" ? 0 : items.length - 1].focus();
+      else if (event.key === "F2") rename();
       else if (event.ctrlKey && key === "c") stash(false);
       else if (event.ctrlKey && key === "x") stash(true);
       else if (event.ctrlKey && key === "v") paste();
@@ -448,19 +464,22 @@ export class Launcher {
     const paint = () => {
       pathBar.textContent = cwd;
       const entries = vfs.list(cwd);
+      const refocus = document.activeElement === main || list.contains(document.activeElement);
+      shown = new Map(entries.map((entry) => [entry.path, entry]));
       list.replaceChildren(
         ...entries.map((entry) => {
           const node = el("button", {
             class: "fm-item" + (entry.type === "dir" ? " fm-dir" : "") + (entry.path === selected ? " selected" : ""),
             "data-name": entry.name,
             "data-path": entry.path,
-            on: { contextmenu: (event) => itemMenu(event, entry), click: () => { selected = entry.path; list.querySelectorAll(".fm-item").forEach((node) => node.classList.toggle("selected", node.dataset.name === entry.name)); }, dblclick: () => openEntry(entry) },
+            on: { contextmenu: (event) => itemMenu(event, entry), focus: () => select(entry), click: () => select(entry), dblclick: () => openEntry(entry) },
           }, el("span", { class: "fm-glyph", text: entry.type === "dir" ? (entry.link ? "🔗" : "📁") : "📄" }), el("span", { class: "fm-name", text: entry.name }));
           if (entry.type === "file") installFileDrag(node, entry.path);
           return node;
         }),
       );
       status.textContent = entries.length + " items";
+      if (refocus) (list.querySelector(".fm-item.selected") ?? list.querySelector(".fm-item") ?? main).focus();
       toolbar.querySelector(".fm-restore").hidden = !inTrash();
       toolbar.querySelector(".fm-empty-trash").hidden = !inTrash();
       const remove = toolbar.querySelector(".fm-delete");
@@ -473,7 +492,6 @@ export class Launcher {
       width: 720,
       height: 460,
       render: (body) => {
-        const main = el("div", { class: "fm-main", tabindex: "0" }, sidebar, list);
         main.addEventListener("keydown", keys);
         body.append(toolbar, main, status);
       },
