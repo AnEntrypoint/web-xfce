@@ -168,6 +168,7 @@ export class AppWindow {
     const target = targets[position];
     if (!target) return false;
     if (this.maximized) this.toggleMaximize();
+    this.untiledRect ??= { ...this.rect };
     this.rect = { x: Math.round(target[0]), y: Math.round(target[1]), width: Math.round(target[2]), height: Math.round(target[3]) };
     this.applyRect();
     this.manager.changed();
@@ -275,7 +276,7 @@ export class AppWindow {
   startDrag(event, surface = this.head) {
     if (event.button !== 0 || this.maximized || event.target.closest(".window-buttons")) return;
     event.preventDefault();
-    const offsetX = event.clientX - this.rect.x;
+    let offsetX = event.clientX - this.rect.x;
     const offsetY = event.clientY - this.rect.y;
     surface.setPointerCapture(event.pointerId);
     this.el.classList.add("moving");
@@ -321,7 +322,17 @@ export class AppWindow {
       manager.switchWorkspace(target);
       manager.focus(this);
     };
+    const untile = (moveEvent) => {
+      if (!this.untiledRect || Math.hypot(moveEvent.clientX - event.clientX, moveEvent.clientY - event.clientY) < 4) return;
+      const { width, height } = this.untiledRect;
+      offsetX = Math.round((offsetX * width) / this.rect.width);
+      this.untiledRect = null;
+      this.rect = { ...this.rect, width, height };
+      if (outline) Object.assign(outline.style, { width: width + "px", height: height + "px" });
+      else this.applyRect();
+    };
     const move = (moveEvent) => {
+      untile(moveEvent);
       const x = moveEvent.clientX - offsetX;
       const y = moveEvent.clientY - offsetY;
       wrapAtEdge(moveEvent);
@@ -384,6 +395,7 @@ export class AppWindow {
     };
     this.el.classList.add("resizing");
     const stop = () => {
+      this.untiledRect = null;
       if (outline) {
         this.rect.width = parseFloat(outline.style.width);
         this.rect.height = parseFloat(outline.style.height);
