@@ -76,5 +76,6 @@ web-xfce's own `WorkspaceFs` reads the same folder when thebird and the desktop 
 - Provider settings and other thebird state outside the workspace folder (for example the model provider and key in the thebird page's own storage) are shared by all sandboxes. Only the workspace and Freddie folders are split.
 - The sandboxes are not a security boundary: they share one origin, so a page in one sandbox can read the others' localStorage and OPFS.
 - Deleting or resetting a sandbox that another tab has open removes its data under that tab; that tab keeps writing until reloaded. Only the tab that shows the picker is protected from deleting itself.
+- Freddie runs in one tab per sandbox (thebird holds its store under a Web Lock). Each desktop tab holds a shared Web Lock `web-xfce:open:<id>`, so the picker marks sandboxes "Open in another tab", and a desktop opened on a sandbox another tab already shows says so in a notification that stays until dismissed, with "Switch sandbox…"; its Freddie window waits until the other tab closes.
 - The registry lives in localStorage, so clearing site data removes the list and the sandboxes' data together; an OPFS folder whose registry entry is lost is not found again.
 - Hosted tests (`*-hosted.test.mjs`) open `?sandbox=default`; they target the deployed site and were not run when this was written.

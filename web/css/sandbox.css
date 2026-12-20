@@ -47,12 +47,15 @@
 .sb-actions .sb-button { min-width: 76px; }
 .sb-list .sb-actions { width: 170px; justify-content: flex-end; }
 .sb-grid .sb-item { flex-direction: column; }
-.sb-grid .sb-open { grid-template-columns: 44px 1fr; grid-template-areas: "icon name" "icon created" "icon opened"; column-gap: 10px; align-items: center; padding: 10px 10px 6px; }
+.sb-grid .sb-open { grid-template-columns: 44px 1fr; grid-template-areas: "icon name" "icon created" "icon opened" ". elsewhere"; column-gap: 10px; align-items: center; padding: 10px 10px 6px; }
 .sb-grid .sb-icon { grid-area: icon; width: 44px; height: 44px; border-radius: 8px; font-size: 22px; }
 .sb-grid .sb-name { grid-area: name; }
 .sb-grid .sb-meta { white-space: normal; }
 .sb-grid .sb-created { grid-area: created; }
 .sb-grid .sb-opened { grid-area: opened; }
+.sb-grid .sb-elsewhere { grid-area: elsewhere; }
+.sb-elsewhere { color: #1d4f91; font-weight: 600; }
+.sb-list .sb-elsewhere { grid-column: 2 / -1; }
 .sb-grid .sb-actions { padding: 4px 10px 10px; }
 .sb-list .sb-item { align-items: center; padding-right: 8px; }
 .sb-list .sb-open { grid-template-columns: 32px minmax(120px, 2fr) minmax(150px, 1fr) minmax(170px, 1fr); column-gap: 12px; align-items: center; padding: 6px 10px; }

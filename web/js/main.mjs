@@ -23,7 +23,7 @@ import { runMigrations } from "./migrations.mjs";
 import { createAgentEvents, watchFiles, watchWindows } from "./agent-events.mjs";
 import { handlerFor } from "./launchers.mjs";
 import { chooseSandbox } from "./picker.mjs";
-import { currentSandbox } from "./sandbox.mjs";
+import { currentSandbox, holdTab, openPicker } from "./sandbox.mjs";
 
 await chooseSandbox();
 
@@ -39,6 +39,7 @@ const launcher = new Launcher({ manager, apps, backend, freddie, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
 launcher.notify = (text) => shell.notify(text);
 shell.settings = settings;
+holdTab().then((others) => others && shell.notify("Sandbox " + currentSandbox().name + " is also open in another tab. Freddie runs in one tab per sandbox, so the Freddie window here waits until that tab closes.", { label: "Switch sandbox…", run: openPicker }, 0));
 const migrations = runMigrations(settings);
 shell.restoreBrightness();
 launcher.vfs = new Vfs();
