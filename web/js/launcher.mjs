@@ -194,7 +194,7 @@ export class Launcher {
       address,
       el("button", { class: "browser-go", title: "Go", text: "Go", on: { click: () => address.value.trim() && load(address.value.trim()) } }),
       el("button", { class: "browser-bookmark", title: "Bookmark this page", "aria-label": "Bookmark this page", text: "★", on: { click: () => { if (address.value) { const marks = readBookmarks(); if (!marks.includes(address.value)) writeBookmarks([...marks, address.value]); this.announce("Bookmarked " + address.value); } } } }),
-      el("button", { class: "browser-bookmarks", title: "Bookmarks", "aria-label": "Bookmarks", text: "☰", on: { click: (event) => { const marks = readBookmarks(); openPopup({ anchor: event.currentTarget, items: marks.length ? marks.map((mark) => ({ label: mark, action: () => load(mark) })) : [{ label: "No bookmarks yet", action: () => {} }] }); } } }),
+      el("button", { class: "browser-bookmarks", title: "Bookmarks", "aria-label": "Bookmarks", "aria-haspopup": "menu", "aria-expanded": "false", text: "☰", on: { click: (event) => { const marks = readBookmarks(); openPopup({ anchor: event.currentTarget, items: marks.length ? marks.map((mark) => ({ label: mark, action: () => load(mark) })) : [{ label: "No bookmarks yet", action: () => {} }] }); } } }),
       el("button", { class: "browser-external", title: "Open in a browser tab", "aria-label": "Open in a browser tab", text: "↗", on: { click: () => address.value && window.open(address.value, "_blank", "noopener") } }),
     );
     address.addEventListener("keydown", (event) => {

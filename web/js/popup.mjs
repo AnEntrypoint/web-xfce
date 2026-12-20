@@ -2,6 +2,9 @@ import { el } from "./dom.mjs";
 
 let current = null;
 let opener = null;
+let expanded = null;
+
+const expand = (anchor, value) => anchor?.hasAttribute?.("aria-haspopup") && anchor.setAttribute("aria-expanded", String(value));
 
 const escape = (event) => {
   if (event.key === "Escape") closePopup({ restoreFocus: true });
@@ -13,6 +16,8 @@ export const closePopup = ({ restoreFocus = false } = {}) => {
   current.remove();
   current = null;
   opener = null;
+  expand(expanded, false);
+  expanded = null;
   document.removeEventListener("pointerdown", dismiss, true);
   document.removeEventListener("keydown", escape, true);
   refocus?.focus();
@@ -70,6 +75,8 @@ export const openPopup = ({ items, anchor, x = 0, y = 0 }) => {
   document.body.append(menu);
   place(menu, { anchor, x, y });
   current = menu;
+  expanded = anchor ?? null;
+  expand(expanded, true);
   menu.querySelector(".popup-item")?.focus({ preventScroll: true });
   setTimeout(() => {
     if (current !== menu) return;
