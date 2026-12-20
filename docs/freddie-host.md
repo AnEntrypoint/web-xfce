@@ -62,7 +62,12 @@ Not done: a background shell command (the page has no process model; the call is
 
 ## One tab per sandbox
 
-thebird hosts Freddie in one tab per sandbox (a Web Lock on its store); a second tab's Freddie window shows "Connection: Reconnecting" with thebird's busy message and connects once the first tab closes. A desktop opened on a sandbox that another tab shows says so in a notification ([sandboxes.md](sandboxes.md#limits)) whose "Use Freddie here" calls `takeover()` on the tunnel: it posts `{ns: "freddie-tunnel", kind: "takeover"}` to the engine frame once the frame is ready, and the thebird page asks the holding tab to finish its writes and let go (thebird `docs/freddie-page-host.md`). A thebird page without that message ignores it. The thebird page's own "Use Freddie here" bar shows in the Terminal window, which seats the same frame.
+thebird hosts Freddie in one tab per sandbox (a Web Lock on its store); a second tab's Freddie window shows "Connection: Reconnecting" and connects once the first tab lets go. The thebird page posts `{ns: "freddie-tunnel", kind: "owner", state, sandbox, message?}` to the desktop once after `ready` and on every change (states and meanings: thebird `docs/web-xfce-hooks.md`), and the tunnel passes `{state, wanted}` to its `onOwner` callback; `wanted` turns true at the first request a Freddie UI frame sends, because a prewarm alone sends none. `main.mjs` turns that into a notification that stays until dismissed:
+
+- `moved`: another tab took Freddie from this one. "Use Freddie here" takes it back.
+- `busy` while `wanted`, still busy 2.5 s later: another tab that has used Freddie holds it. "Use Freddie here" and "Switch sandbox…". The delay covers a holder that only prewarmed, which hands Freddie to the tab that opens it within about two seconds, so that case shows nothing.
+
+A later state removes the notification. "Use Freddie here" calls `takeover()` on the tunnel: it posts `{ns: "freddie-tunnel", kind: "takeover"}` to the engine frame once the frame is ready, and the thebird page asks the holding tab to finish its writes and let go (thebird `docs/freddie-page-host.md`). A thebird page that posts no `owner` message also has no takeover, so the desktop offers none there. The thebird page's own "Use Freddie here" bar shows in the Terminal window, which seats the same frame.
 
 ## One engine frame per desktop
 
@@ -87,7 +92,7 @@ Witness (2026-12-14, Chromium, thebird built from `scripts/build-pages.mjs` serv
 
 Without a warm start the window opens in a chain: the UI frame boots (51 plugin modules, about 650 KB gzip), its first API request creates the engine frame, the thebird page loads and posts `ready`, and only the first tunnelled request makes the page import and start the host (`vendor/freddie/host.js`, 328 KB gzip, 1.2 MB decoded). Same-site frames share one main thread, so the engine's script work and the UI's boot add up instead of overlapping ([measurements](performance.md)).
 
-`installFreddieTunnel` returns `{ stop, warm, takeover }` (`takeover`: [One tab per sandbox](#one-tab-per-sandbox)). `warm()` creates the engine frame (the one the craft loader and the Terminal share) and, once the frame posts `ready`, sends one `GET /api/events.host` request followed at once by its `abort`. The thebird page awaits the host's `start()` before it serves any request, so the host is imported and started and the aborted request returns nothing. The replies carry the id `warm`, which has no route in the relay, so they are dropped. It runs once; later calls only ensure the frame.
+`installFreddieTunnel({ backend, win, onOwner })` returns `{ stop, warm, takeover }` (`onOwner` and `takeover`: [One tab per sandbox](#one-tab-per-sandbox)). `warm()` only creates the engine frame (the one the craft loader and the Terminal share): the thebird page imports and starts the host in an idle callback once it posts `ready`, before any request. It used to also send a `GET /api/events.host` request and its `abort`, but thebird counts a tunnel request as someone opening Freddie, so that request made every newly loaded desktop tab take a prewarmed Freddie from an older tab, and that tab's host shut down and restarted for nothing. Calling `warm()` again only ensures the frame.
 
 `freddie.prewarm` in `web/config/apps.json` chooses when:
 
