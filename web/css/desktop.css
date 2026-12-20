@@ -129,6 +129,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .craft-frame { bottom: 24px; height: calc(100% - 24px); }
 .craft-indicator { height: 22px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 4px; background: rgba(79, 143, 214, 0.35); color: inherit; font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
 .craft-indicator[hidden] { display: none; }
+.toast-dismiss { margin-left: 8px; padding: 0 6px; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; line-height: 1; cursor: pointer; }
 .toast-action { margin-left: 10px; padding: 3px 8px; border: 1px solid #7fb0e6; border-radius: 4px; background: var(--accent); color: #fff; font: inherit; cursor: pointer; }
 
 .craft-stage { position: absolute; inset: 0 0 24px 0; overflow: hidden; }

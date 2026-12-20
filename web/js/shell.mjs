@@ -55,6 +55,7 @@ export class Shell {
         }),
       );
     }
+    if (!timeout) note.append(el("button", { class: "toast-dismiss", title: "Dismiss", "aria-label": "Dismiss notification", text: "×", on: { click: () => note.remove() } }));
     this.toasts.append(note);
     if (timeout) setTimeout(() => note.remove(), timeout);
     return note;
