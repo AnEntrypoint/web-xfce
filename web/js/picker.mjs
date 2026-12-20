@@ -139,6 +139,13 @@ const mount = (notice, done) => {
     target?.setAttribute("tabindex", "0");
     for (const button of opens()) if (button !== target) button.setAttribute("tabindex", "-1");
     focusId = null;
+    sandbox.openElsewhere().then((ids) => {
+      for (const id of ids) {
+        const button = items.querySelector('.sb-item[data-id="' + CSS.escape(id) + '"] .sb-open');
+        button?.setAttribute("aria-label", button.getAttribute("aria-label") + ", open in another tab");
+        button?.append(el("span", { class: "sb-meta sb-elsewhere", text: "Open in another tab" }));
+      }
+    });
   };
 
   const focusOpen = (id) => {

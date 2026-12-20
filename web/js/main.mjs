@@ -23,7 +23,7 @@ import { runMigrations } from "./migrations.mjs";
 import { createAgentEvents, watchFiles, watchWindows } from "./agent-events.mjs";
 import { handlerFor } from "./launchers.mjs";
 import { chooseSandbox } from "./picker.mjs";
-import { currentSandbox } from "./sandbox.mjs";
+import { currentSandbox, holdTab, openPicker } from "./sandbox.mjs";
 
 await chooseSandbox();
 
@@ -88,7 +88,28 @@ launcher.shell = shell;
 installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird, migrations, handlerFor, workspace, events: agentEvents });
 installBackendBridge({ backend });
 installBirdmanRelay({ backend });
-launcher.freddieHost = installFreddieTunnel({ backend });
+const OWNER_NOTICES = {
+  busy: (name) => "Freddie is open in another tab on sandbox " + name + ", so this tab's Freddie window waits for it.",
+  moved: (name) => "Freddie moved to another tab on sandbox " + name + ", which keeps its sessions now.",
+};
+const BUSY_NOTICE_DELAY_MS = 2500;
+let ownerNotice = { kind: null, note: null, timer: null };
+const showOwnerNotice = (kind) => {
+  const actions = [{ label: "Use Freddie here", run: () => launcher.freddieHost.takeover() }];
+  if (kind === "busy") actions.push({ label: "Switch sandbox…", run: openPicker });
+  ownerNotice.note = shell.notify(OWNER_NOTICES[kind](currentSandbox().name), actions, 0);
+};
+const freddieOwner = ({ state, wanted }) => {
+  const kind = state === "moved" || (state === "busy" && wanted) ? state : null;
+  if (kind === ownerNotice.kind) return;
+  clearTimeout(ownerNotice.timer);
+  ownerNotice.note?.remove();
+  ownerNotice = { kind, note: null, timer: null };
+  if (kind === "moved") showOwnerNotice(kind);
+  if (kind === "busy") ownerNotice.timer = setTimeout(() => showOwnerNotice(kind), BUSY_NOTICE_DELAY_MS);
+};
+launcher.freddieHost = installFreddieTunnel({ backend, onOwner: freddieOwner });
+holdTab().then((others) => others && shell.notify("Sandbox " + currentSandbox().name + " is also open in another tab. Freddie runs in one tab per sandbox, so this tab's Freddie window may have to wait for that tab.", [{ label: "Switch sandbox…", run: openPicker }], 0));
 if (freddie.inPage && freddie.prewarm === "idle") (window.requestIdleCallback ?? setTimeout)(() => launcher.freddieHost.warm(), { timeout: 3000 });
 installKeyboard({ settings, manager, shell, events: agentEvents });
 installAppearance({ settings, manager });

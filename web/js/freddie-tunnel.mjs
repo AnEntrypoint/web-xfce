@@ -5,24 +5,42 @@ import { TAGS, frames, listen, post, createRelay, createGate } from "./channel.m
 import { engineFrame, peekEngineFrame } from "./engine-frame.mjs";
 
 const UI = "iframe[data-freddie-ui]";
-const WARM = "warm";
+const TAKEOVER = "takeover";
 
-export const installFreddieTunnel = ({ backend, win = window } = {}) => {
+export const installFreddieTunnel = ({ backend, win = window, onOwner = () => {} } = {}) => {
   const relay = createRelay({ alive: () => new Set(frames(win, UI)) });
   const gate = createGate();
   const hostFrame = () => engineFrame(backend.terminalUrl(), win);
 
   const sendToHost = (message) => post(hostFrame().contentWindow, TAGS.tunnel, message, backend.origin);
+  let owner = null;
+  let wanted = false;
+  const report = () => owner && onOwner({ state: owner.state, wanted });
   const answer = (event, message) => relay.reply(message, { keep: message.kind !== "end" && message.kind !== "fail", transfer: message.bytes ? [message.bytes.buffer] : [] });
 
   const stop = listen(win, TAGS.tunnel, [
-    { is: (source) => source === peekEngineFrame(backend.terminalUrl(), win)?.contentWindow, origin: (origin) => origin === backend.origin, on: { ready: () => gate.open(), "*": answer } },
+    {
+      is: (source) => source === peekEngineFrame(backend.terminalUrl(), win)?.contentWindow,
+      origin: (origin) => origin === backend.origin,
+      on: {
+        ready: () => gate.open(),
+        owner: (event, message) => {
+          owner = message;
+          report();
+        },
+        "*": answer,
+      },
+    },
     {
       is: (source) => frames(win, UI).includes(source),
       origin: (origin) => origin === win.location.origin,
       on: {
         request: (event, message) => {
           const forwarded = relay.route(event, message);
+          if (!wanted) {
+            wanted = true;
+            report();
+          }
           hostFrame();
           gate.run(forwarded.id, () => sendToHost(forwarded));
         },
@@ -32,15 +50,11 @@ export const installFreddieTunnel = ({ backend, win = window } = {}) => {
       },
     },
   ]);
-  let started = false;
-  const warm = () => {
+  const warm = () => hostFrame();
+  let takeovers = 0;
+  const takeover = () => {
     hostFrame();
-    if (started) return;
-    started = true;
-    gate.run(WARM, () => {
-      sendToHost({ kind: "request", id: WARM, method: "GET", path: "/api/events.host", headers: [], body: null });
-      sendToHost({ kind: "abort", id: WARM });
-    });
+    gate.run(TAKEOVER + ++takeovers, () => sendToHost({ kind: "takeover" }));
   };
-  return { stop, warm };
+  return { stop, warm, takeover };
 };

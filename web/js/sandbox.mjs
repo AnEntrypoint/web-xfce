@@ -134,6 +134,20 @@ export const storage = {
   removeItem: (name) => store()?.removeItem(keyFor(currentId, name)),
 };
 
+const TAB_LOCK = "web-xfce:open:";
+const heldIds = async (locks) => (await locks.query()).held.map((lock) => lock.name).filter((name) => name?.startsWith(TAB_LOCK)).map((name) => name.slice(TAB_LOCK.length));
+
+export const holdTab = async (id = currentId, locks = globalThis.navigator?.locks) => {
+  if (!locks) return 0;
+  await new Promise((resolve) => locks.request(TAB_LOCK + id, { mode: "shared" }, () => {
+    resolve();
+    return new Promise(() => {});
+  }));
+  return (await heldIds(locks)).filter((held) => held === id).length - 1;
+};
+
+export const openElsewhere = async (locks = globalThis.navigator?.locks) => new Set(locks ? await heldIds(locks) : []);
+
 export const opfsRoot = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(opfsName(currentId), { create: true });
 
 const dataKeys = (id) => {

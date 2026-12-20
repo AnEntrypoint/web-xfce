@@ -13,3 +13,5 @@ export const el = (tag, props = {}, ...children) => {
 };
 
 export const clamp = (value, min, max) => Math.min(Math.max(value, min), max);
+
+export const counted = (count, noun) => count + " " + noun + (count === 1 ? "" : "s");

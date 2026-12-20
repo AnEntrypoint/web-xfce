@@ -114,7 +114,7 @@ export class Panels {
   }
 
   screenshotNode() {
-    const button = el("button", { class: "actions-button screenshot-button", title: "Copy a screenshot to the clipboard", text: "\u2399" });
+    const button = el("button", { class: "actions-button screenshot-button", title: "Copy a screenshot to the clipboard", "aria-haspopup": "menu", "aria-expanded": "false", text: "\u2399" });
     button.setAttribute("aria-label", "Copy a screenshot to the clipboard");
     button.dataset.plugin = "screenshot";
     button.addEventListener("click", () => this.shell.screenshotMenu(button));
@@ -123,7 +123,7 @@ export class Panels {
 
   topNode(plugin) {
     if (plugin.name === "applicationsmenu") {
-      const button = el("button", { class: "app-menu-button", text: "Applications", title: "Applications" });
+      const button = el("button", { class: "app-menu-button", text: "Applications", title: "Applications", "aria-haspopup": "menu", "aria-expanded": "false" });
       button.addEventListener("click", () => this.shell.openApplicationsMenu(button));
       this.shell.applicationsButton = button;
       return button;
@@ -141,7 +141,7 @@ export class Panels {
     }
     if (plugin.name === "clock") { this.clock = el("time", { class: "clock" }); return this.clock; }
     if (plugin.name === "actions") {
-      const button = el("button", { class: "actions-button", title: "Session", "aria-label": "Session", text: "⏻" });
+      const button = el("button", { class: "actions-button", title: "Session", "aria-label": "Session", "aria-haspopup": "menu", "aria-expanded": "false", text: "⏻" });
       button.addEventListener("click", () => this.shell.sessionMenu(button));
       return button;
     }
@@ -217,14 +217,14 @@ export class Panels {
           if (this.manager.repeatUrgentBlink) classes.push("task-blink-repeat");
         }
         const label = (lead.icon ? lead.icon + " " : "") + lead.title + (group.length > 1 ? " (" + group.length + ")" : "");
-        const button = el("button", { class: classes.join(" "), title: lead.title, text: label });
+        const button = el("button", { class: classes.join(" "), title: lead.title, "aria-pressed": String(classes.includes("task-active")), text: label });
         button.addEventListener("click", () => this.toggle(group));
         return button;
       }));
     }
     if (this.pager) {
       this.pager.replaceChildren(...this.manager.workspaceNames.map((name, index) => {
-        const button = el("button", { class: "pager-cell" + (index === this.manager.currentWorkspace ? " pager-active" : ""), title: name, text: String(index + 1) });
+        const button = el("button", { class: "pager-cell" + (index === this.manager.currentWorkspace ? " pager-active" : ""), title: name, "aria-label": name, "aria-pressed": String(index === this.manager.currentWorkspace), text: String(index + 1) });
         button.addEventListener("click", () => this.manager.switchWorkspace(index));
         return button;
       }));

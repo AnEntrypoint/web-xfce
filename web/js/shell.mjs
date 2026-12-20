@@ -37,24 +37,26 @@ export class Shell {
 
   notify(text, action = null, timeout = 4000, app = null) {
     this.registerApp(app);
-    this.log.push({ text, app, action: action?.label ?? null, at: new Date().toISOString() });
+    const actions = [action].flat().filter(Boolean);
+    this.log.push({ text, app, action: actions.map((item) => item.label).join(", ") || null, at: new Date().toISOString() });
     const capped = this.settings ? bool(this.settings.get("xfce4-notifyd", "log-max-size-enabled") ?? "true") : true;
     while (capped && this.log.length > 50) this.log.shift();
     const note = el("div", { class: "toast", text });
-    if (action) {
+    for (const item of actions) {
       note.append(
         el("button", {
           class: "toast-action",
-          text: action.label,
+          text: item.label,
           on: {
             click: () => {
-              action.run();
+              item.run();
               note.remove();
             },
           },
         }),
       );
     }
+    if (!timeout) note.append(el("button", { class: "toast-dismiss", title: "Dismiss", "aria-label": "Dismiss notification", text: "×", on: { click: () => note.remove() } }));
     this.toasts.append(note);
     if (timeout) setTimeout(() => note.remove(), timeout);
     return note;
