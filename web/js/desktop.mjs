@@ -1,4 +1,4 @@
-import { el } from "./dom.mjs";
+import { counted, el } from "./dom.mjs";
 import { openPopup } from "./popup.mjs";
 import { HOME, TRASH, joinPath, baseName } from "./vfs.mjs";
 import { parseChord, keyNames, sameMods } from "./keyboard.mjs";
@@ -231,7 +231,7 @@ export class Desktop {
     const [path] = this.fileSelection();
     if (!path) return false;
     const entry = this.vfs.entries[path];
-    const body = entry.type === "file" ? (entry.content ?? "").length + " bytes" : this.vfs.list(path).length + " items";
+    const body = entry.type === "file" ? counted((entry.content ?? "").length, "byte") : counted(this.vfs.list(path).length, "item");
     const dialog = el("div", { id: "properties-dialog", class: "logout-dialog", role: "dialog", "aria-label": baseName(path) + " Properties" },
       el("h3", { text: baseName(path) + " Properties" }),
       el("p", { class: "props-type", text: "Type: " + (entry.type === "dir" ? "folder" : "file") }),

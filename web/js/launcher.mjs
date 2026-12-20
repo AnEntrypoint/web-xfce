@@ -1,4 +1,4 @@
-import { el } from "./dom.mjs";
+import { counted, el } from "./dom.mjs";
 import { engineFrame, seatOf } from "./engine-frame.mjs";
 import { seatEngineFrame } from "./engine-seat.mjs";
 import { openPopup } from "./popup.mjs";
@@ -478,7 +478,7 @@ export class Launcher {
           return node;
         }),
       );
-      status.textContent = entries.length + " items";
+      status.textContent = counted(entries.length, "item");
       if (refocus) (list.querySelector(".fm-item.selected") ?? list.querySelector(".fm-item") ?? main).focus();
       toolbar.querySelector(".fm-restore").hidden = !inTrash();
       toolbar.querySelector(".fm-empty-trash").hidden = !inTrash();
