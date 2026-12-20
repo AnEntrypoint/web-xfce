@@ -60,6 +60,10 @@ Witness (same setup as Stage 2): the prompt "Use the bash tool to run: echo BASH
 
 Not done: a background shell command (the page has no process model; the call is refused), and an agent-visible view of the other Thebird windows' terminals.
 
+## One tab per sandbox
+
+thebird hosts Freddie in one tab per sandbox (a Web Lock on its store); a second tab's Freddie window shows "Connection: Reconnecting" with thebird's busy message and connects once the first tab closes. A desktop opened on a sandbox that another tab shows says so in a notification ([sandboxes.md](sandboxes.md#limits)) whose "Use Freddie here" calls `takeover()` on the tunnel: it posts `{ns: "freddie-tunnel", kind: "takeover"}` to the engine frame once the frame is ready, and the thebird page asks the holding tab to finish its writes and let go (thebird `docs/freddie-page-host.md`). A thebird page without that message ignores it. The thebird page's own "Use Freddie here" bar shows in the Terminal window, which seats the same frame.
+
 ## One engine frame per desktop
 
 `web/js/engine-frame.mjs` keeps one hidden frame per backend page address. The craft loader (`rootUrl`) and the Freddie tunnel (`terminalUrl`) name the same page, so whichever role starts first boots the thebird engine and the other reuses that frame; the tunnel recognises the frame's `ready` whichever role created it. Witness: with a Freddie window and a craft app open the desktop holds one backend page (it held two before); the Freddie UI lists its sessions and workspaces through the shared frame. The Terminal window is a view of that same frame: it no longer boots a page of its own.
@@ -83,7 +87,7 @@ Witness (2026-12-14, Chromium, thebird built from `scripts/build-pages.mjs` serv
 
 Without a warm start the window opens in a chain: the UI frame boots (51 plugin modules, about 650 KB gzip), its first API request creates the engine frame, the thebird page loads and posts `ready`, and only the first tunnelled request makes the page import and start the host (`vendor/freddie/host.js`, 328 KB gzip, 1.2 MB decoded). Same-site frames share one main thread, so the engine's script work and the UI's boot add up instead of overlapping ([measurements](performance.md)).
 
-`installFreddieTunnel` returns `{ stop, warm }`. `warm()` creates the engine frame (the one the craft loader and the Terminal share) and, once the frame posts `ready`, sends one `GET /api/events.host` request followed at once by its `abort`. The thebird page awaits the host's `start()` before it serves any request, so the host is imported and started and the aborted request returns nothing. The replies carry the id `warm`, which has no route in the relay, so they are dropped. It runs once; later calls only ensure the frame.
+`installFreddieTunnel` returns `{ stop, warm, takeover }` (`takeover`: [One tab per sandbox](#one-tab-per-sandbox)). `warm()` creates the engine frame (the one the craft loader and the Terminal share) and, once the frame posts `ready`, sends one `GET /api/events.host` request followed at once by its `abort`. The thebird page awaits the host's `start()` before it serves any request, so the host is imported and started and the aborted request returns nothing. The replies carry the id `warm`, which has no route in the relay, so they are dropped. It runs once; later calls only ensure the frame.
 
 `freddie.prewarm` in `web/config/apps.json` chooses when:
 

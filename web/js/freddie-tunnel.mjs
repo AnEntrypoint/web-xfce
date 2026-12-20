@@ -6,6 +6,7 @@ import { engineFrame, peekEngineFrame } from "./engine-frame.mjs";
 
 const UI = "iframe[data-freddie-ui]";
 const WARM = "warm";
+const TAKEOVER = "takeover";
 
 export const installFreddieTunnel = ({ backend, win = window } = {}) => {
   const relay = createRelay({ alive: () => new Set(frames(win, UI)) });
@@ -42,5 +43,10 @@ export const installFreddieTunnel = ({ backend, win = window } = {}) => {
       sendToHost({ kind: "abort", id: WARM });
     });
   };
-  return { stop, warm };
+  let takeovers = 0;
+  const takeover = () => {
+    hostFrame();
+    gate.run(TAKEOVER + ++takeovers, () => sendToHost({ kind: "takeover" }));
+  };
+  return { stop, warm, takeover };
 };

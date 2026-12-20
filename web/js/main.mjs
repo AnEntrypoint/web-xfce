@@ -39,7 +39,6 @@ const launcher = new Launcher({ manager, apps, backend, freddie, craft });
 const shell = new Shell({ manager, launcher, toasts: document.getElementById("toasts") });
 launcher.notify = (text) => shell.notify(text);
 shell.settings = settings;
-holdTab().then((others) => others && shell.notify("Sandbox " + currentSandbox().name + " is also open in another tab. Freddie runs in one tab per sandbox, so the Freddie window here waits until that tab closes.", { label: "Switch sandbox…", run: openPicker }, 0));
 const migrations = runMigrations(settings);
 shell.restoreBrightness();
 launcher.vfs = new Vfs();
@@ -90,6 +89,7 @@ installDeskApi({ manager, launcher, apps, shell, craft, settings, thebird, migra
 installBackendBridge({ backend });
 installBirdmanRelay({ backend });
 launcher.freddieHost = installFreddieTunnel({ backend });
+holdTab().then((others) => others && shell.notify("Sandbox " + currentSandbox().name + " is also open in another tab, and Freddie runs in one tab per sandbox: this tab's Freddie window waits until that tab closes.", [{ label: "Use Freddie here", run: () => launcher.freddieHost.takeover() }, { label: "Switch sandbox…", run: openPicker }], 0));
 if (freddie.inPage && freddie.prewarm === "idle") (window.requestIdleCallback ?? setTimeout)(() => launcher.freddieHost.warm(), { timeout: 3000 });
 installKeyboard({ settings, manager, shell, events: agentEvents });
 installAppearance({ settings, manager });
