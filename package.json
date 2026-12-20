@@ -49,6 +49,7 @@
   },
   "devDependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
+    "es-module-lexer": "3.0.6",
     "esbuild": "0.28.2"
   }
 }

@@ -1,4 +1,5 @@
 import { execFileSync } from "node:child_process";
+import { init, parse } from "es-module-lexer";
 import { createHash } from "node:crypto";
 import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
@@ -21,9 +22,13 @@ const enqueue = (pathname) => {
   queue.push(pathname);
 };
 
-const specifiers = (text) => [
-  ...text.matchAll(/\b(?:from|import)\s*\(?\s*["']([^"']+)["']/g),
-  ...text.matchAll(/\bnew URL\(\s*["']([^"']+)["']\s*,\s*import\.meta\.url/g),
+const NEW_URL = /\bnew URL\(\s*(["'])([^"']+)\1\s*,\s*$/;
+const moduleSpecifiers = (text) => parse(text)[0].flatMap((entry) => {
+  if (typeof entry.specifier === "string") return [entry.specifier];
+  if (entry.type === "import-meta" && text.startsWith(".url", entry.end)) return [NEW_URL.exec(text.slice(Math.max(0, entry.start - 400), entry.start))?.[2]].filter(Boolean);
+  return [];
+});
+const styleSpecifiers = (text) => [
   ...text.matchAll(/url\(\s*["']?([^"')]+)["']?\s*\)/g),
   ...text.matchAll(/@import\s+["']([^"']+)["']/g),
 ].map((match) => match[1]);
@@ -36,6 +41,7 @@ const resolveFrom = (from, specifier, css) => {
   return url.origin === source ? url.pathname : null;
 };
 
+await init();
 const index = await (await fetch(source + "/")).text();
 const importmap = JSON.parse(index.match(/<script type="importmap"[^>]*>([\s\S]*?)<\/script>/)[1]);
 const boot = JSON.parse(index.match(/__FREDDIE_BOOT__"\] = (\{[\s\S]*?\})<\/script>/)[1]);
@@ -59,7 +65,7 @@ while (queue.length) {
   const type = response.headers.get("content-type") ?? "";
   if (/javascript|css/.test(type) || /\.(m?js|css)$/.test(pathname)) {
     const css = /css/.test(type) || pathname.endsWith(".css");
-    for (const specifier of specifiers(bytes.toString("utf8"))) {
+    for (const specifier of (css ? styleSpecifiers : moduleSpecifiers)(bytes.toString("utf8"))) {
       const next = resolveFrom(pathname, specifier, css);
       if (next) enqueue(next);
     }
