@@ -45,10 +45,10 @@
   },
   "dependencies": {
     "agent-desktop": "^1.4.1",
-    "playwright-core": "^1.65.1"
+    "playwright-core": "^1.66.1"
   },
   "devDependencies": {
-    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/sdk": "^1.32.3",
     "es-module-lexer": "3.0.6",
     "esbuild": "0.28.2"
   }
