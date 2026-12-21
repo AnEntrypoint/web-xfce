@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import { freePort, frameOf, redact, serve, scenario, startDesktop, thebirdDir } from "./kit/kit.mjs";
+import { build } from "esbuild";
 
 const birdmanDir = path.resolve(process.env.BIRDMAN_DIR ?? path.join(thebirdDir, "..", "birdman"));
 const extension = path.resolve(process.env.BIRDMAN_EXTENSION ?? path.join(birdmanDir, ".output", "chrome-mv3"));
@@ -46,11 +47,16 @@ await scenario("birdman-embedded", { profile, boot: false, need, skipCode: 2, br
     }
     throw new Error("the Birdman service worker did not start");
   };
-  const toolIn = (frame, input) =>
-    frame.evaluate(async (payload) => {
-      const { createBirdmanTool } = await import("./web/birdman-browser.js");
+  let toolSource = null;
+  const birdmanToolSource = async () => {
+    toolSource ??= build({ entryPoints: [path.join(thebirdDir, "web", "birdman-browser.js")], bundle: true, format: "esm", target: "es2022", write: false, nodePaths: [path.join(thebirdDir, "node_modules")] }).then(({ outputFiles }) => outputFiles[0].text);
+    return toolSource;
+  };
+  const toolIn = async (frame, input) =>
+    frame.evaluate(async ({ source, payload }) => {
+      const { createBirdmanTool } = await import(URL.createObjectURL(new Blob([source], { type: "text/javascript" })));
       return JSON.parse(await createBirdmanTool({ storage: null }).execute(payload));
-    }, input);
+    }, { source: await birdmanToolSource(), payload: input });
   const readyFrame = async (page) => {
     const frame = await frameOf(page, thebirdUrl);
     await frame.waitForFunction(() => document.body.dataset.boot === "ready", null, { timeout: 90000 });
@@ -105,13 +111,11 @@ await scenario("birdman-embedded", { profile, boot: false, need, skipCode: 2, br
   results.embeddedOutput = { error: bare.error, state: bare.state, next: bare.next };
   await bystander.close();
 
-  const { startStubOpenAi } = await import(pathToFileURL(path.join(thebirdDir, "test", "support", "stub-openai.mjs")).href);
-  const stub = await startStubOpenAi({
-    respond: (record) => {
-      const tool = [...record.messages].reverse().find((message) => message.role === "tool");
-      if (tool) return { text: `The other tab says: ${tool.text.match(/birdman-witness-marker-[0-9a-f]+/)?.[0] ?? "nothing"}` };
-      return { toolCalls: [{ name: "thebird_browser", args: { action: "read", match: { url: fixtureUrl }, selector: "#secret" } }] };
-    },
+  const { startProviderServer, requestView } = await import(pathToFileURL(path.join(thebirdDir, "node_modules", "gm-lib", "src", "testing", "fake-provider.js")).href);
+  const stub = await startProviderServer((body) => {
+    const tool = [...requestView({ body }).messages].reverse().find((message) => message.role === "tool");
+    if (tool) return { text: `The other tab says: ${tool.text.match(/birdman-witness-marker-[0-9a-f]+/)?.[0] ?? "nothing"}` };
+    return { tools: [{ name: "thebird_browser", args: { action: "read", match: { url: fixtureUrl }, selector: "#secret" } }] };
   });
   defer(() => stub.close());
   const ask = async (config, prompt, settleMs, finished) => {
@@ -130,8 +134,8 @@ await scenario("birdman-embedded", { profile, boot: false, need, skipCode: 2, br
     }
     return screen;
   };
-  const scripted = await ask({ apiKey: "stub-key", model: "stub-model", provider: "openai", baseUrl: `http://127.0.0.1:${stub.port}/v1` }, "Read the secret on the fixture tab.", 90000, (screen) => squash(screen).includes("Theothertabsays:" + MARKER));
-  const toolRequest = stub.requests.find((request) => request.messages.some((message) => message.role === "tool"));
+  const scripted = await ask({ apiKey: "stub-key", model: "stub-model", provider: "openai", baseUrl: stub.url }, "Read the secret on the fixture tab.", 90000, (screen) => squash(screen).includes("Theothertabsays:" + MARKER));
+  const toolRequest = stub.requests.map(requestView).find((request) => request.messages.some((message) => message.role === "tool"));
   const toolResult = toolRequest?.messages.find((message) => message.role === "tool")?.text ?? "";
   check("scriptedAgentToolSawTheOtherTab", toolResult.includes(MARKER));
   check("scriptedAgentAnswered", squash(scripted).includes("Theothertabsays:" + MARKER));
