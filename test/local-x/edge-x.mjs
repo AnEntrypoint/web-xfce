@@ -1,11 +1,14 @@
 import fs from "node:fs";
 import path from "node:path";
-import { scenario } from "../kit/kit.mjs";
+import { scenario, thebirdDir } from "../kit/kit.mjs";
 
 const bounded = (promise, ms, fallback) => Promise.race([promise, new Promise((resolve) => setTimeout(() => resolve(fallback), ms))]);
+const webDir = path.join(thebirdDir, "web");
+const servesEdge = () => fs.existsSync(webDir) && fs.readdirSync(webDir).some((name) => name.endsWith(".js") && fs.readFileSync(path.join(webDir, name), "utf8").includes("THEBIRD_EDGE"));
+const need = () => (servesEdge() ? null : `the thebird checkout at ${thebirdDir} has no edgejs runtime (THEBIRD_EDGE behind ?edge=1): set THEBIRD_DIR to a thebird checkout that serves it`);
 const verdict = { engine: "ready", good: (good) => good.exitCode === 0, goodResult: (got) => got.filled === "0xff8800" && got.background === "0x3a6ea5", badCookie: (bad) => bad.exitCode !== 0, blockedPort: (blocked) => blocked.exitCode !== 0, pageErrors: (errors) => errors.length === 0 };
 
-await scenario("edge-x", { boot: false, verdict, errorLimit: 4000 }, async ({ page, results: checks, root, errors, xdisplay, relay: relay_ }) => {
+await scenario("edge-x", { boot: false, need, verdict, errorLimit: 4000 }, async ({ page, results: checks, root, errors, xdisplay, relay: relay_ }) => {
   const xclient = fs.readFileSync(path.join(root, "web", "xclient", "xclient.cjs"), "utf8");
   const relay = await relay_();
   const session = await xdisplay("edge-x");

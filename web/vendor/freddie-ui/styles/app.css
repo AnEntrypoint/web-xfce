@@ -633,7 +633,7 @@
   margin-top: auto;
   font-family: var(--dsw-font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
   font-size: 11px;
-  color: var(--freddie-alias-label-dimmed);
+  color: var(--freddie-alias-label-secondary);
 }
 
 .freddie-agentPresetSection__cardFoot {
@@ -771,7 +771,7 @@
 }
 
 .freddie-agentPresetSection__input::placeholder {
-  color: var(--freddie-alias-label-dimmed);
+  color: var(--freddie-alias-label-caption);
 }
 
 .freddie-agentPresetSection__dialog {
@@ -1416,6 +1416,10 @@
   white-space: nowrap;
   color: var(--dsw-static-deepseek-500);
   animation: freddie-chatView__freddie-turn-status-pulse 1.4s ease-in-out infinite;
+}
+
+.freddie-chatView__turnStatusWaiting {
+  animation: none;
 }
 
 .freddie-chatView__turnStatusClock {
@@ -3563,9 +3567,13 @@
 }
 
 .freddie-inputBar__trailing {
-  flex: none;
+  flex: 0 1 auto;
   margin-left: auto;
   gap: 12px;
+}
+
+.freddie-inputBar__trailing > [data-ce='freddie-slot-outlet'] {
+  min-width: 0;
 }
 
 .freddie-inputBar__add {
@@ -4634,7 +4642,7 @@
   padding: 8px 10px;
   font-size: 14px;
   line-height: 22px;
-  color: var(--freddie-alias-label-dimmed);
+  color: var(--freddie-alias-label-caption);
 }
 
 /* client-ui-jobs-src-client-JobListAction */
@@ -5325,6 +5333,12 @@
   color: var(--freddie-alias-label-tertiary);
 }
 
+@container (width < 480px) {
+  .freddie-modelSelect__trigger {
+    max-width: 100%;
+  }
+}
+
 @container (width > 0px) {
   .freddie-modelSelect__root {
     position: static;
@@ -5878,7 +5892,7 @@ button.freddie-disclosureRow__leading {
 }
 
 .freddie-input__input::placeholder {
-  color: var(--freddie-alias-label-dimmed);
+  color: var(--freddie-alias-label-caption);
 }
 
 /* client-ui-primitives-src-JsonTree */
@@ -8497,7 +8511,7 @@ select.freddie-modelsSection__input {
 }
 
 .freddie-modelsSection__input::placeholder {
-  color: var(--freddie-alias-label-dimmed);
+  color: var(--freddie-alias-label-caption);
 }
 
 .freddie-modelsSection__input:disabled {
@@ -13899,6 +13913,7 @@ body[data-ds-dark-theme] {
   align-items: center;
   gap: 12px;
   flex-shrink: 0;
+  margin-left: auto;
 }
 
 .freddie-questionComposer__pager {
@@ -14153,9 +14168,10 @@ body[data-ds-dark-theme] {
 
 .freddie-questionComposer__footer {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px 12px;
   flex-shrink: 0;
   margin-top: 12px;
   padding: 0 10px 0 18px;
