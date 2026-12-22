@@ -1,13 +1,1 @@
 node_modules/
-.xroot/
-.runtime/
-.scratch/
-runs/
-.gm/
-.playwriter/
-.claude/
-/dist/
-/pages/
-dist-noshake/
-.build/
-.artifacts/
