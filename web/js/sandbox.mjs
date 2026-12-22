@@ -1,6 +1,6 @@
 // A sandbox is a named, independent desktop. This module is the one place that
 // knows how its data is namespaced: the registry, the localStorage keys, the
-// OPFS folder of its thebird workspace and the URL parameter that selects it.
+// OPFS folders of its thebird machine and the URL parameter that selects it.
 // docs/sandboxes.md is the contract.
 
 export const DEFAULT_ID = "default";
@@ -10,7 +10,7 @@ export const VIEW_KEY = "web-xfce:sandbox-view:v1";
 export const NAME_LIMIT = 40;
 
 const KEY_PREFIX = "web-xfce:sb:";
-export const OPFS_BASES = ["thebird-workspace", "thebird-freddie"];
+const OPFS_BASES = ["thebird-workspace", "thebird-freddie"];
 const ID_PATTERN = /^[A-Za-z0-9-]{1,40}$/;
 const COLORS = ["#4f8fd6", "#d6704f", "#5aa469", "#a05fc4", "#d1a33a", "#3fa7b5", "#c4567f", "#7b8794"];
 const ICONS = ["◈", "◆", "▣", "◉", "✦", "❖", "⬢", "▲"];
@@ -27,7 +27,8 @@ export const KEYS = {
 
 export const isValidId = (id) => typeof id === "string" && ID_PATTERN.test(id);
 export const keyFor = (id, name) => (id === DEFAULT_ID ? name : KEY_PREFIX + id + ":" + name);
-export const opfsName = (id, base = OPFS_BASES[0]) => (id === DEFAULT_ID ? base : base + "--" + id);
+const opfsPaths = (id) => [...OPFS_BASES.map((base) => [id === DEFAULT_ID ? base : base + "--" + id]), ["kwdisk", "thebird-" + id + "-v1"]];
+const thebirdKeys = (id) => ["thebird.tailscale." + id];
 
 const DEFAULT_ENTRY = { id: DEFAULT_ID, name: "Default", created: null, lastOpened: null, color: COLORS[0], icon: "⌂" };
 const store = () => globalThis.localStorage;
@@ -148,8 +149,6 @@ export const holdTab = async (id = currentId, locks = globalThis.navigator?.lock
 
 export const openElsewhere = async (locks = globalThis.navigator?.locks) => new Set(locks ? await heldIds(locks) : []);
 
-export const opfsRoot = async () => (await navigator.storage.getDirectory()).getDirectoryHandle(opfsName(currentId), { create: true });
-
 const dataKeys = (id) => {
   if (id === DEFAULT_ID) return Object.values(KEYS);
   const prefix = KEY_PREFIX + id + ":";
@@ -159,9 +158,11 @@ const dataKeys = (id) => {
 const removeWorkspace = async (id) => {
   if (!navigator.storage?.getDirectory) return;
   const root = await navigator.storage.getDirectory();
-  for (const base of OPFS_BASES) {
+  for (const path of opfsPaths(id)) {
     try {
-      await root.removeEntry(opfsName(id, base), { recursive: true });
+      let folder = root;
+      for (const part of path.slice(0, -1)) folder = await folder.getDirectoryHandle(part);
+      await folder.removeEntry(path.at(-1), { recursive: true });
     } catch (error) {
       if (error?.name !== "NotFoundError") throw error;
     }
@@ -171,7 +172,7 @@ const removeWorkspace = async (id) => {
 const eraseData = async (id) => {
   entryFor(list(), id);
   if (id === currentId && activated) throw new Error("sandbox " + id + " is open in this tab; switch to another sandbox first");
-  for (const key of dataKeys(id)) store().removeItem(key);
+  for (const key of [...dataKeys(id), ...thebirdKeys(id)]) store().removeItem(key);
   await removeWorkspace(id);
 };
 

@@ -35,7 +35,7 @@ The built Freddie document is already one esbuild graph: 89 requests and about 6
 
 - The UI boot: parsing and running 2.2 MB of modules, 51 cordis plugins (the `Proxy` getters in cordis alone are 4% of the window) and the render. About 1.3 s throttled.
 - The engine: `terminal.bundle.js` (858 KB decoded) and then `vendor/freddie/host.js` (1.2 MB decoded), about 1.2 s of script work throttled. The thebird page posts `ready` after the bundle and imports the host only when the first tunnelled request arrives, and the UI's first request comes about a second into its own boot. Frames of one site share a main thread, so the two boots add up.
-- Cold only: the service worker of the thebird page downloads a 1.7 MB package in the background and `shell-worker.js` is 1.8 MB, competing with the UI for the 10 Mbps.
+- Cold only: when this was measured, the thebird page also loaded the shell it had before its Linux machine.
 
 Cold throttled, the host answered its first request 5.8 s after the click.
 

@@ -283,6 +283,16 @@
       "height": 620
     },
     {
+      "id": "linux",
+      "name": "Linux Desktop",
+      "icon": "🐧",
+      "kind": "web",
+      "single": true,
+      "url": "{backend}/?embed=panel:windows",
+      "width": 1100,
+      "height": 720
+    },
+    {
       "id": "servers",
       "name": "Servers",
       "icon": "\ud83d\udda7",

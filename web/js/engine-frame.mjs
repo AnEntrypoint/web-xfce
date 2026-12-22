@@ -7,6 +7,7 @@
 // It lives in the window surface, so its stacking order is compared with the windows' own.
 const frames = new WeakMap();
 const seats = new WeakMap();
+export const THEBIRD_ALLOW = "clipboard-read; clipboard-write; fullscreen; microphone; camera; serial; usb; bluetooth";
 export const HIDDEN = { position: "fixed", width: "720px", height: "440px", border: "0", opacity: "0", pointerEvents: "none", left: "-10px", top: "-10px", visibility: "visible", zIndex: "", clipPath: "" };
 export const peekEngineFrame = (url, win = window) => frames.get(win)?.get(url);
 export const seatOf = (frame) => seats.get(frame) ?? null;
@@ -19,7 +20,7 @@ export const engineFrame = (url, win = window) => {
   frame.id = "backend-frame";
   frame.title = "Backend";
   frame.src = url;
-  frame.setAttribute("allow", "clipboard-read; clipboard-write; fullscreen");
+  frame.setAttribute("allow", THEBIRD_ALLOW);
   frame.setAttribute("aria-hidden", "true");
   Object.assign(frame.style, HIDDEN);
   (win.document.getElementById?.("surface") ?? win.document.body).append(frame);

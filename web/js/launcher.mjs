@@ -1,5 +1,5 @@
 import { counted, el } from "./dom.mjs";
-import { engineFrame, seatOf } from "./engine-frame.mjs";
+import { engineFrame, seatOf, THEBIRD_ALLOW } from "./engine-frame.mjs";
 import { seatEngineFrame } from "./engine-seat.mjs";
 import { openPopup } from "./popup.mjs";
 import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
@@ -680,6 +680,8 @@ export class Launcher {
   }
 
   openWeb(app, options = {}) {
+    const open = app.single && this.manager.windows.find((win) => win.appId === app.id);
+    if (open) return this.manager.focus(open);
     if (!options.run && this.backend.appUrl(app) === this.backend.rootUrl() && !seatOf(engineFrame(this.backend.rootUrl()))) return this.openEngineWindow(app);
     this.manager.open({
       appId: app.id,
@@ -693,7 +695,7 @@ export class Launcher {
             class: "web-frame",
             src: options.run ? this.backend.terminalUrl(options.run) : this.backend.appUrl(app),
             title: app.name,
-            allow: "clipboard-read; clipboard-write; fullscreen",
+            allow: THEBIRD_ALLOW,
           }),
         ),
     });

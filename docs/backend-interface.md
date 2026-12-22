@@ -14,10 +14,14 @@ From thebird to the desktop (web/js/thebird-host.mjs):
 - `interface.registered|updated|removed` with `{interface:{id,kind,title,html?,url?}}`: kinds panel (srcdoc window, hot reload on updated), webserver (Web Browser window at url), terminal (focus the Thebird window), craft.
 - `window.opened|focused|closed` with `{id}`: opens, focuses or closes the desktop window for that interface.
 - `notify` with `{notification:{title,body}}`: shown as a desktop notification.
+- `files.changed`: the desktop lists `/workspace` again ([workspace-files.md](workspace-files.md)).
 From the desktop to thebird, each answered with `{type:"reply",replyTo,ok,result}`: `list`, `notify`, `close` (sent when the user closes an interface window; for a `port:<n>` interface it stops the server), `open`.
 
 ## Servers app
 Hosted servers are listed by a desktop app, `servers` (name Servers, icon on the desktop and entry in the Applications menu, `kind: "servers"` in web/config/apps.json, `openServers` in web/js/launcher.mjs). It lists the thebird interfaces of kind `webserver` with their title and url and updates on every `change` of the interface registry (web/js/thebird-host.mjs). Nothing is registered by hand: thebird announces each listening server (`port:<n>`) by itself, and the existing auto-open puts it in a Web Browser window. **Open** opens (or raises) that Web Browser window; **Stop** sends the `close` command for the interface, which thebird answers by stopping the server, and the row goes when thebird sends `interface.removed`. With no server the window shows an empty-state line. Witness: test/servers.test.mjs.
+
+## Linux Desktop app
+`linux` in web/config/apps.json shows the windows of the Linux machine's programs (`?embed=panel:windows`, thebird docs/linux.md), with a button that starts the real XFCE. The interface `panel:windows` opens the same window. thebird's frames may use the microphone, the camera, serial ports, USB and Bluetooth (`THEBIRD_ALLOW` in web/js/engine-frame.mjs). Inside web-xfce the machine has one processor, because web-xfce is not cross-origin isolated, so XFCE takes about a minute to start; thebird in a tab of its own has up to four.
 
 ## Desktop session
 Windows, geometry, workspace, folder, address and interface windows are saved to localStorage `web-xfce:session:v1` and restored on load. Interface windows return once thebird registers the interface again.

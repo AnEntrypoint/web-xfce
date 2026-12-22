@@ -18,6 +18,12 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
     await page.click('.sb-open[aria-label="Open sandbox ' + name + '"]');
     await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
   };
+  const diskOf = (id) => "thebird-" + id + "-v1";
+  const makeDisk = (page, id) => page.evaluate(async (name) => {
+    const disks = await (await navigator.storage.getDirectory()).getDirectoryHandle("kwdisk", { create: true });
+    await disks.getDirectoryHandle(name, { create: true });
+  }, diskOf(id));
+  const disks = (page) => opfs(page, "kwdisk");
   const focusedId = (page) => page.evaluate(() => document.activeElement.closest(".sb-item")?.dataset.id ?? null);
 
   await page.goto(base, { waitUntil: "load" });
@@ -30,13 +36,12 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
   check("openingSetsUrlParam", new URL(page.url()).searchParams.get("sandbox") === "default");
   check("defaultShownInPanel", (await page.locator(".panel-sandbox").textContent()).includes("Default") && (await page.title()) === "Web XFCE - Default");
   await page.evaluate(() => window.webxfce.vfs.write("/home/user/Documents/default.txt", "D"));
-  await page.evaluate(() => window.webxfce.fs.writeText("/workspace/default-ws.txt", "D"));
+  await makeDisk(page, "default");
   await page.mouse.click(700, 400, { button: "right" });
   await page.locator(".popup-item", { hasText: "Next wallpaper" }).click();
   await sleep(300);
   const defaultKeys = await keys(page);
   check("defaultKeepsUnprefixedKeys", ["wallpaper", "web-xfce:vfs:v1", "web-xfce:sandboxes:v1"].every((key) => defaultKeys.includes(key)) && !defaultKeys.some((key) => key.startsWith("web-xfce:sb:")), JSON.stringify(defaultKeys));
-  check("defaultWorkspaceIsOriginalFolder", JSON.stringify(await opfs(page, "thebird-workspace", "workspace")) === '["default-ws.txt"]', JSON.stringify(await opfs(page, "thebird-workspace", "workspace")));
 
   const toPicker = await page.evaluate(() => window.webxfce.sandbox.picker());
   await onPicker(page);
@@ -126,9 +131,9 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
   await openViaUi(page, "Alpha");
   await onDesktop(alpha);
   check("openAlphaSetsParamAndTitle", new URL(page.url()).searchParams.get("sandbox") === alpha && (await page.title()) === "Web XFCE - Alpha" && (await page.locator(".panel-sandbox").textContent()).includes("Alpha"));
-  check("alphaStartsClean", (await page.evaluate(() => window.webxfce.windows().length)) === 0 && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/default.txt"))) && !(await page.evaluate(() => window.webxfce.fs.exists("/workspace/default-ws.txt"))));
+  check("alphaStartsClean", (await page.evaluate(() => window.webxfce.windows().length)) === 0 && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/default.txt"))));
   await page.evaluate(() => window.webxfce.vfs.write("/home/user/Documents/alpha.txt", "A"));
-  await page.evaluate(() => window.webxfce.fs.writeText("/workspace/alpha-ws.txt", "A"));
+  await makeDisk(page, alpha);
   await page.mouse.click(700, 400, { button: "right" });
   await page.locator(".popup-item", { hasText: "Next wallpaper" }).click();
   await page.mouse.click(700, 400, { button: "right" });
@@ -149,8 +154,6 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
   const alphaWallpaper = await page.evaluate((key) => localStorage.getItem(key), prefix + "wallpaper");
   check("alphaWallpaperIsItsOwn", alphaWallpaper === "wallpaper-slate", alphaWallpaper);
   check("alphaSessionHasItsWindows", (await page.evaluate((key) => localStorage.getItem(key), prefix + "web-xfce:session:v1")).includes("filemanager"));
-  check("alphaWorkspaceFolder", JSON.stringify(await opfs(page, "thebird-workspace--" + alpha, "workspace")) === '["alpha-ws.txt"]', JSON.stringify(await opfs(page, "thebird-workspace--" + alpha, "workspace")));
-  check("defaultWorkspaceUntouchedByAlpha", JSON.stringify(await opfs(page, "thebird-workspace", "workspace")) === '["default-ws.txt"]');
   await page.evaluate(() => window.webxfce.launch("thebird"));
   await sleep(300);
   const termSrc = await page.evaluate(() => { const win = window.webxfce.windows().find((w) => w.appId === "thebird"); return win ? window.webxfce.read(win.id)?.src ?? "" : ""; });
@@ -161,19 +164,16 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
   await onDesktop(beta);
   check("betaStartsClean", (await page.evaluate(() => window.webxfce.windows().length)) === 0
     && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/alpha.txt")))
-    && !(await page.evaluate(() => window.webxfce.fs.exists("/workspace/alpha-ws.txt")))
     && (await page.evaluate((key) => localStorage.getItem(key), "web-xfce:sb:" + beta + ":wallpaper")) === "wallpaper-xfce"
     && (await page.evaluate(() => window.webxfce.settings.get("xfwm4", "general/sandbox_probe"))) !== "alpha"
     && (await page.evaluate(() => window.webxfce.brightness())) === 100);
   await page.evaluate(() => window.webxfce.vfs.write("/home/user/Documents/beta.txt", "B"));
-  await page.evaluate(() => window.webxfce.fs.writeText("/workspace/beta-ws.txt", "B"));
+  await makeDisk(page, beta);
   await page.evaluate(() => window.webxfce.launch("browser"));
   await page.locator(".browser-bookmarks").click();
   check("betaHasNoBookmarks", (await page.locator(".popup-item").count()) <= 1 && !(await page.locator(".popup-item", { hasText: "about:blank" }).count()));
   await page.keyboard.press("Escape");
   await sleep(700);
-  check("betaWorkspaceFolder", JSON.stringify(await opfs(page, "thebird-workspace--" + beta, "workspace")) === '["beta-ws.txt"]');
-  check("alphaWorkspaceUntouchedByBeta", JSON.stringify(await opfs(page, "thebird-workspace--" + alpha, "workspace")) === '["alpha-ws.txt"]');
 
   await page.locator(".app-menu-button").click();
   await page.locator(".popup-item", { hasText: "Switch sandbox" }).click();
@@ -187,8 +187,6 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
   await sleep(500);
   check("alphaRestoresItsState", (await page.evaluate(() => window.webxfce.windows().some((w) => w.appId === "filemanager")))
     && (await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/alpha.txt")))
-    && (await page.evaluate(() => window.webxfce.fs.exists("/workspace/alpha-ws.txt")))
-    && !(await page.evaluate(() => window.webxfce.fs.exists("/workspace/beta-ws.txt")))
     && (await page.evaluate((key) => localStorage.getItem(key), prefix + "wallpaper")) === "wallpaper-slate"
     && (await page.evaluate(() => window.webxfce.brightness())) === 60
     && (await page.evaluate(() => window.webxfce.settings.get("xfwm4", "general/sandbox_probe"))) === "alpha"
@@ -200,8 +198,7 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
     && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/alpha.txt")))
     && !(await page.evaluate(() => window.webxfce.vfs.exists("/home/user/Documents/beta.txt")))
     && (await page.evaluate(() => localStorage.getItem("wallpaper"))) === "wallpaper-dusk"
-    && (await page.evaluate(() => window.webxfce.windows().length)) === 0
-    && JSON.stringify(await opfs(page, "thebird-workspace", "workspace")) === '["default-ws.txt"]');
+    && (await page.evaluate(() => window.webxfce.windows().length)) === 0);
   const refusedOpen = await page.evaluate(() => window.webxfce.sandbox.remove("default").then(() => "removed", (error) => error.message));
   check("apiRefusesDeletingDefault", /cannot be deleted/.test(refusedOpen), refusedOpen);
   const refusedCurrent = await page.evaluate(() => window.webxfce.sandbox.reset("default").then(() => "reset", (error) => error.message));
@@ -241,8 +238,8 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
   await page.waitForFunction((id) => !document.querySelector('.sb-item[data-id="' + id + '"]'), beta);
   const afterDelete = await keys(page);
   check("deleteRemovesNamespacedKeys", !afterDelete.some((key) => key.startsWith("web-xfce:sb:" + beta + ":")), JSON.stringify(afterDelete));
-  check("deleteRemovesWorkspaceFolder", !(await opfs(page)).includes("thebird-workspace--" + beta), JSON.stringify(await opfs(page)));
-  check("deleteLeavesOthers", afterDelete.some((key) => key.startsWith("web-xfce:sb:" + alpha + ":")) && (await opfs(page)).includes("thebird-workspace--" + alpha) && (await opfs(page)).includes("thebird-workspace"));
+  check("deleteRemovesDisk", !(await disks(page)).includes(diskOf(beta)), JSON.stringify(await disks(page)));
+  check("deleteLeavesOthers", afterDelete.some((key) => key.startsWith("web-xfce:sb:" + alpha + ":")) && (await disks(page)).includes(diskOf(alpha)) && (await disks(page)).includes(diskOf("default")));
   check("deleteRemovesFromRegistry", !(await names(page)).includes("Beta") && JSON.stringify(await names(page)) === '["Default","Alpha","Gamma Two"]');
   check("focusMovesAfterDelete", Boolean(await focusedId(page)));
 
@@ -254,5 +251,5 @@ await scenario("sandbox", { serve: "desktop", boot: false, viewport: { width: 12
   await page.locator(".sb-dialog .sb-danger").click();
   await page.waitForFunction(() => document.querySelector(".sb-notice").textContent === "Reset Default.");
   check("resetClearsUnprefixedKeys", await page.evaluate(() => !localStorage.getItem("wallpaper") && !localStorage.getItem("web-xfce:vfs:v1") && !localStorage.getItem("web-xfce:session:v1")));
-  check("resetErasesDefaultOnly", !(await opfs(page)).includes("thebird-workspace") && (await names(page)).includes("Default") && (await keys(page)).some((key) => key.startsWith("web-xfce:sb:" + alpha + ":")) && (await opfs(page)).includes("thebird-workspace--" + alpha));
+  check("resetErasesDefaultOnly", !(await disks(page)).includes(diskOf("default")) && (await names(page)).includes("Default") && (await keys(page)).some((key) => key.startsWith("web-xfce:sb:" + alpha + ":")) && (await disks(page)).includes(diskOf(alpha)));
 });

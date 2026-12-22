@@ -1,8 +1,8 @@
 # One desktop file system
 
-The desktop and thebird-almostnode share one file tree. thebird keeps `/workspace` in OPFS (`thebird-workspace/workspace` at the origin), and web-xfce and thebird are on the same origin. So the desktop mounts it:
+The desktop and thebird-almostnode share one file tree: `/workspace` on the disk of thebird's Linux machine. The desktop mounts it:
 
-- web/js/workspace-fs.mjs reads the OPFS tree and rescans it every 2 s, so files the agent or the terminal save appear live. Writes, mkdir, remove, rename and copy go through thebird's desktop bridge `fs` command (thebird-almostnode docs/web-xfce-hooks.md), which flushes them to OPFS before replying, so the shell and the agent see them at once. With no thebird page open, the desktop writes OPFS directly.
+- web/js/workspace-fs.mjs does every read and change through thebird's desktop bridge `fs` command (thebird-almostnode docs/web-xfce-hooks.md). It lists the tree when a thebird page connects, after its own changes, and when the page sends `files.changed`, so files the agent or a program saves appear live. `node_modules`, `.git` and `.thebird` show without their content. With no thebird page open there is no machine, and a change fails with that reason.
 - web/js/vfs.mjs routes every path under `/workspace` to that mount. The File Manager shows it as the Workspace place, as a `workspace` link in Home and as `/workspace` in File System, with trash and restore through `/workspace/.trash`.
 - Craft windows load with `?control&host=parent`. web/js/craft-files.mjs answers the craft-web-host messages:
   - **Open:** a file opened from the File Manager, the MCP `desktop_open_file` tool or a drop is sent as `<app>:open` with its bytes.

@@ -1,7 +1,7 @@
 import { TAGS, listen, trusting, createCalls } from "./channel.mjs";
 import { peekEngineFrame, seatOf } from "./engine-frame.mjs";
 
-const BUILTIN = new Set(["panel:observability", "panel:craft"]);
+const BUILTIN = new Set(["panel:observability", "panel:craft", "panel:windows"]);
 
 export class ThebirdHost extends EventTarget {
   constructor({ backend, manager, launcher, shell, craft = null, autoOpen = true }) {
@@ -45,7 +45,7 @@ export class ThebirdHost extends EventTarget {
       return engine && event.source === engine.contentWindow && !seatOf(engine);
     });
     const guarded = Object.entries(fromPage).map(([type, run]) => [type, (event, message) => !fromHiddenEngine(event) && run(event, message)]);
-    listen(window, TAGS.thebird, [{ origin: trusting(window, backend), on: { reply: (event, message) => this.calls.settle(message), ...Object.fromEntries(guarded) } }], "type");
+    listen(window, TAGS.thebird, [{ origin: trusting(window, backend), on: { reply: (event, message) => this.calls.settle(message), "files.changed": () => this.dispatchEvent(new Event("files")), ...Object.fromEntries(guarded) } }], "type");
   }
 
   register(source, message) {
@@ -105,6 +105,10 @@ export class ThebirdHost extends EventTarget {
       return open;
     }
     let win = null;
+    if (id === "panel:windows") {
+      this.launcher.open("linux");
+      return null;
+    }
     if (entry.kind === "panel") win = this.launcher.openPanel(entry);
     else if (entry.kind === "webserver") win = this.launcher.open("browser", { url: entry.url, title: entry.title ?? id });
     else if (entry.kind === "terminal") return this.focusTerminal(entry);
