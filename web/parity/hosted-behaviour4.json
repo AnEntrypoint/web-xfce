@@ -1,7 +1,0 @@
-[
-  "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Alt>Print",
-  "xfconf/xfce4-keyboard-shortcuts:commands/custom/<Shift>Print",
-  "xfconf/xfce4-keyboard-shortcuts:commands/custom/Print",
-  "xfconf/xfce4-power-manager:xfce4-power-manager/lock-screen-sleep",
-  "xfconf/xfce4-power-manager:xfce4-power-manager/lock-screen-suspend-hibernate"
-]
