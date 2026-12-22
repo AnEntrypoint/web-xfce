@@ -22,7 +22,7 @@ const ensureSession = async () => {
   if (session) return session;
   const { chromium } = require("playwright-core");
   const gpuArgs = process.env.DESKTOP_GPU === "0" ? ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"] : ["--enable-gpu", "--ignore-gpu-blocklist", "--use-angle=vulkan", "--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan"];
-  const launchArgs = { executablePath: CHROME, headless: process.env.DESKTOP_HEADED !== "1", args: ["--no-sandbox", "--enable-unsafe-webgpu", ...gpuArgs] };
+  const launchArgs = { executablePath: CHROME, headless: process.env.DESKTOP_HEADED !== "1", args: ["--no-sandbox", "--enable-unsafe-webgpu", "--auto-accept-this-tab-capture", ...gpuArgs] };
   const profile = process.env.DESKTOP_PROFILE;
   const context = profile ? await chromium.launchPersistentContext(profile, { ...launchArgs, viewport: { width: 1366, height: 800 } }) : await (await chromium.launch(launchArgs)).newContext({ viewport: { width: 1366, height: 800 } });
   const browser = profile ? context : context.browser();

@@ -188,7 +188,7 @@ const ROWS = [
     return true;
   }), W("desktop_resize")],
   ["read", "A window's content: the frame source of a framed app, otherwise its text.", ID, onWin(null, (c, w) => (frameOf(w) ? { kind: "frame", src: frameOf(w).getAttribute("src") ?? "", text: null } : { kind: "dom", src: null, text: w.body.innerText })), RO],
-  ["tree", "A window's UI tree: roles, names, text, text field values and frame sources.", ID, onWin(null, (c, w) => ({ id: w.id, title: w.title, role: "window", children: [...w.el.children].flatMap((child) => uiNodes(child)) })), { tool: "desktop_read_window", ro: true, out: known }],
+  ["tree", "A window's UI tree: roles, names, text, text field values and frame sources.", ID, onWin(null, (c, w) => ({ id: w.id, title: w.title, role: "window", children: [...w.el.children, ...(w.engineView ? [w.engineView.frame] : [])].flatMap((child) => uiNodes(child)) })), { tool: "desktop_read_window", ro: true, out: known }],
   ["box", "A window's rectangle in desktop coordinates.", ID, onWin(null, (c, w) => (({ x, y, width, height }) => ({ x, y, width, height }))(w.el.getBoundingClientRect())), RO],
   ["frameBox", "The rectangle of a window's app frame in desktop coordinates.", ID, onWin(null, (c, w) => (frameOf(w) ? rounded(frameOf(w).getBoundingClientRect()) : null)), RO],
   ["editorText", "The text of a window's text area.", ID, onWin(null, (c, w) => w.body.querySelector("textarea")?.value ?? null), RO],

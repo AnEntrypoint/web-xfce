@@ -60,7 +60,7 @@ await scenario("mcp-client-witness", { serve: "desktop", browser: false }, async
   check("terminalLaunched", Boolean(terminal?.id));
   if (terminal) {
     await sleep(12000);
-    const terminalBox = await call("desktop_click", { window: terminal.id, x: Math.round(terminal.width / 2), y: Math.round(terminal.height / 2) });
+    const terminalBox = await call("desktop_click", { window: terminal.id, x: Math.round(terminal.width / 4), y: Math.round(terminal.height / 2) });
     check("terminalClicked", !terminalBox.isError);
     await call("desktop_type", { window: terminal.id, text: "echo $((6*7))" });
     await call("desktop_key", { window: terminal.id, key: "Enter" });
@@ -80,5 +80,4 @@ await scenario("mcp-client-witness", { serve: "desktop", browser: false }, async
   }
   await sleep(500);
   check("closedEverything", (await json("desktop_list_windows")).length === 0);
-  notes.limit = "terminal typing needs a terminal hook from thebird-almostnode (stage 4); not witnessed here";
 });
