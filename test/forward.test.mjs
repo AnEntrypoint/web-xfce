@@ -84,6 +84,7 @@ test("replaces the installed old desktop, deletes its caches and keeps the user'
   site = newSite;
   await page.goto(`${origin}/web-xfce/?sandbox=work-a1b2`);
   assert.equal(await page.title(), "Web XFCE");
+  await page.evaluate(async () => void (await navigator.serviceWorker.getRegistration())?.update()).catch(() => {});
   await arrivesAt("?sandbox=work-a1b2");
   await page.waitForFunction(async () => (await navigator.serviceWorker.getRegistrations()).length === 0);
   assert.deepEqual(await cacheNames(), ["thebird-cache"]);
