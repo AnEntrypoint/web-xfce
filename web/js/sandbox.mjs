@@ -27,8 +27,8 @@ export const KEYS = {
 
 export const isValidId = (id) => typeof id === "string" && ID_PATTERN.test(id);
 export const keyFor = (id, name) => (id === DEFAULT_ID ? name : KEY_PREFIX + id + ":" + name);
-const opfsPaths = (id) => [...OPFS_BASES.map((base) => [id === DEFAULT_ID ? base : base + "--" + id]), ["kwdisk", "thebird-" + id + "-v1"]];
-const thebirdKeys = (id) => ["thebird.tailscale." + id];
+export const opfsPaths = (id) => [...OPFS_BASES.map((base) => [id === DEFAULT_ID ? base : base + "--" + id]), ["kwdisk", "thebird-" + id + "-v1"]];
+export const thebirdKeys = (id) => ["thebird.tailscale." + id];
 
 const DEFAULT_ENTRY = { id: DEFAULT_ID, name: "Default", created: null, lastOpened: null, color: COLORS[0], icon: "⌂" };
 const store = () => globalThis.localStorage;
