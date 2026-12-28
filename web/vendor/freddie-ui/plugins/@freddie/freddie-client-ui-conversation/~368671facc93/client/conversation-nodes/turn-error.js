@@ -1,0 +1,60 @@
+import { displayFailureMessage } from '@freddie/freddie-client-runtime/client'
+import { chatNode, lastStep } from './common.js'
+
+function failureFrom(match) {
+  if (match.event.type !== 'turn/end' || match.event.data.reason.kind !== 'error') return undefined
+  const failure = match.event.data.reason.error
+  return {
+    seq: match.event.seq,
+    time: match.event.time,
+    message: displayFailureMessage(failure),
+    code: failure.code,
+  }
+}
+
+function fallbackState(context) {
+  const end = context.matches.find(match => failureFrom(match) !== undefined)
+  if (end?.event.type !== 'turn/end') return undefined
+  const failure = failureFrom(end)
+  if (failure === undefined) return undefined
+  return { turn: end.event.data.turn, failure }
+}
+
+const turnErrorDefinition = {
+  kind: 'turn-error',
+  target: 'chat',
+  match: (event) => {
+    if (event.type === 'turn/start') return { id: String(event.data.turn), role: 'start' }
+    if (event.type === 'turn/end' && event.data.reason.kind === 'error') {
+      return { id: String(event.data.turn), role: 'update' }
+    }
+    return null
+  },
+  start: (_context, match) => {
+    if (match.event.type !== 'turn/start') throw new Error('turn-error start requires turn/start')
+    return { turn: match.event.data.turn }
+  },
+  update: (context, match) => {
+    const failure = failureFrom(match)
+    return failure === undefined ? context.state : { ...context.state, failure }
+  },
+  buildViewNode: (context) => {
+    const state = context.state ?? fallbackState(context)
+    if (state?.failure === undefined) return null
+    const failure = state.failure
+    const node = {
+      kind: 'turn-error',
+      seq: failure.seq,
+      time: failure.time,
+      turn: state.turn,
+      step: lastStep(context),
+      message: failure.message,
+      ...failure.code === undefined ? {} : { code: failure.code },
+    }
+    return chatNode(context, 'turn-error', node.seq, node)
+  },
+}
+
+export function registerTurnErrorConversationNode(ctx) {
+  ctx.conversationEvents.register(turnErrorDefinition)
+}

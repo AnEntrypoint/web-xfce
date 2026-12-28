@@ -1,0 +1,425 @@
+import { applyDiff, createElement as h } from '@freddie/webjsx'
+import clsx from 'clsx'
+import {
+  IconArchiveOutline20, IconBranchOutline16, IconEditOutline16,
+  IconEllipsisOutline16, IconFolderClose16, IconFolderOpen16, IconPlusOutline16,
+  IconTrashOutline16, IconTriangleRightFill14, StateDot, renderHoverCard, renderMenu,
+  assertNever, defineElement,
+} from '@freddie/freddie-client-ui-primitives'
+import { abbreviateHomePath } from '@freddie/freddie-client-runtime/client'
+import { relativeTime } from '../tree.js'
+import css from './Rows.css.js'
+
+function displayTitle(node, t) {
+  if (node.blank) return t('session.new')
+  return node.readOnly === true ? `${node.title} · ${t('session.readOnly')}` : node.title
+}
+
+function timeLabel(updatedAt, now, t) {
+  const { unit, n } = relativeTime(updatedAt, now)
+  return unit === 'now' ? t('time.now') : t(`time.${unit}`, { n })
+}
+
+function hoverTimeLabel(updatedAt, now, t) {
+  const { unit, n } = relativeTime(updatedAt, now)
+  return unit === 'now' ? t('time.now') : t('time.ago', { t: t(`time.${unit}`, { n }) })
+}
+
+function sameSessionRowView(a, b) {
+  const x = a.node
+  const y = b.node
+  return x.id === y.id && x.title === y.title && x.blank === y.blank && x.running === y.running
+    && x.runningSubagentCount === y.runningSubagentCount && x.completed === y.completed
+    && x.updatedAt === y.updatedAt && x.pendingInteraction === y.pendingInteraction
+    && x.readOnly === y.readOnly && x.errored === y.errored
+    && (a.currentId === x.id) === (b.currentId === y.id)
+    && a.accountKey === b.accountKey && a.flat === b.flat && a.t === b.t
+    && a.onOpen === b.onOpen && a.onRename === b.onRename && a.onFork === b.onFork && a.onArchive === b.onArchive
+    && a.onDelete === b.onDelete && a.onUnarchive === b.onUnarchive && a.archived === b.archived
+    && (a.drag === undefined) === (b.drag === undefined)
+    && a.drag?.active === b.drag?.active && a.drag?.marker === b.drag?.marker
+    && timeLabel(x.updatedAt, a.now, a.t) === timeLabel(y.updatedAt, b.now, b.t)
+    && hoverTimeLabel(x.updatedAt, a.now, a.t) === hoverTimeLabel(y.updatedAt, b.now, b.t)
+}
+
+function createdLabel(createdAt, t) {
+  const d = new Date(createdAt)
+  const pad2 = (v) => String(v).padStart(2, '0')
+  const date = t('date.ymd', { y: d.getFullYear(), m: d.getMonth() + 1, d: d.getDate() })
+  return t('hover.created', { time: `${date} ${pad2(d.getHours())}:${pad2(d.getMinutes())}` })
+}
+
+function WorkspaceHoverContent({ label, cwd, createdAt, t }) {
+  return (
+    h('div', {class: css.hoverContent ?? ''},
+      h('div', {class: css.hoverTitle ?? ''}, label),
+      h('div', {class: css.hoverPath ?? ''}, cwd),
+      h('div', {class: css.hoverTime ?? ''}, createdLabel(createdAt, t)),
+    )
+  )
+}
+
+function rowHalf(e) {
+  const rect = e.currentTarget.getBoundingClientRect()
+  return e.clientY < rect.top + rect.height / 2 ? 'before' : 'after'
+}
+
+export class FreddieProjectRowItem extends HTMLElement {
+  #props = null
+  #menuOpen = false
+  #hoverCard = null
+  #menu = null
+
+  setProps(props) {
+    this.#props = props
+    this.#render()
+  }
+
+  connectedCallback() {
+    this.#render()
+  }
+
+  #render() {
+    const props = this.#props
+    if (props === null) return
+    const { group, onToggle, onCreate, actions, drag, home, t } = props
+    const row = group
+    const label = row.workspaceId === undefined ? t('group.ungrouped') : row.label
+    const active = group.expanded && group.containsCurrent
+    const menuOpen = this.#menuOpen
+    const workspaceMenuItems = [
+      { id: 'rename', label: t('rename'), icon: h(IconEditOutline16) },
+      { id: 'delete', label: t('delete.workspace'), icon: h(IconTrashOutline16), danger: true },
+    ]
+    const ownRow = (
+      h('div', {
+        class: clsx(css.projectRow, menuOpen && css.menuOpen),
+        role: 'treeitem',
+        tabIndex: '-1',
+        'aria-expanded': String(row.expanded),
+        onclick: onToggle,
+        onkeydown: (e) => {
+          if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+          e.preventDefault()
+          onToggle()
+        },
+        draggable: drag !== undefined,
+        ondragstart: drag === undefined
+          ? null
+          : (e) => {
+            if (e.dataTransfer === null) return
+            e.dataTransfer.effectAllowed = 'move'
+            e.dataTransfer.setData('text/plain', row.key)
+            drag.start()
+          },
+        ondragend: drag?.end ?? null,
+      },
+        h('span', {class: clsx(css.slot, css.folder, active && css.folderActive)},
+          row.expanded ? h(IconFolderOpen16) : h(IconFolderClose16),
+        ),
+        h('span', {class: clsx(css.slot, css.chevron)},
+          h(IconTriangleRightFill14, {className: clsx(css.arrow, row.expanded && css.arrowOpen)}),
+        ),
+        h('span', {class: css.projectText ?? ''},
+          h('span', {class: css.title ?? ''}, label),
+        ),
+        h('span', {class: css.rowActions ?? ''},
+          actions !== undefined && (
+            this.#menu = renderMenu(this.#menu, {
+              open: menuOpen,
+              onClose: () => { this.#menuOpen = false; this.#render() },
+              items: workspaceMenuItems,
+              onSelect: (id) => {
+                this.#menuOpen = false
+                if (id !== 'rename' && id !== 'delete') { this.#render(); return }
+                if (id === 'rename') actions.rename()
+                else actions.delete()
+                this.#render()
+              },
+              portal: true,
+              closeOnPointerLeave: true,
+              anchor: (
+                h('button', {
+                  type: 'button',
+                  class: css.iconButton ?? '',
+                  'aria-label': t('actions.workspace.aria', { name: label }),
+                  onclick: (e) => { e.stopPropagation(); this.#menuOpen = !this.#menuOpen; this.#render() },
+                },
+                  h(IconEllipsisOutline16),
+                )
+              ),
+            })
+          ),
+          h('button', {
+            type: 'button',
+            class: css.iconButton ?? '',
+            'aria-label': t('actions.newSession.aria', { name: label }),
+            onclick: (e) => { e.stopPropagation(); onCreate() },
+          },
+            h(IconPlusOutline16),
+          ),
+        ),
+      )
+    )
+    if (row.createdAt === undefined) {
+      this.#hoverCard?.remove()
+      this.#hoverCard = null
+      applyDiff(this, ownRow)
+      return
+    }
+    this.#hoverCard = renderHoverCard(this.#hoverCard, {
+      anchor: ownRow,
+      content: h(WorkspaceHoverContent, {
+        label: row.label,
+        cwd: row.cwd === undefined ? undefined : abbreviateHomePath(row.cwd, home),
+        createdAt: row.createdAt,
+        t,
+      }),
+      disabled: menuOpen,
+      copyText: row.cwd,
+      copyLabel: t('copy'),
+      copiedLabel: t('hover.copied'),
+    })
+    applyDiff(this, this.#hoverCard)
+  }
+}
+
+defineElement('freddie-project-row-item', FreddieProjectRowItem)
+
+function sessionStatuses(node, t) {
+  const subagents = node.runningSubagentCount === 0
+    ? undefined
+    : {
+      state: 'ongoing',
+      label: t(
+        node.runningSubagentCount === 1
+          ? 'status.subagentsRunning.one'
+          : 'status.subagentsRunning.other',
+        { n: node.runningSubagentCount },
+      ),
+    }
+  let pending
+  switch (node.pendingInteraction) {
+    case 'approval':
+      pending = { state: 'warning', label: t('status.waitingApproval') }
+      break
+    case 'plan-review':
+      pending = { state: 'warning', label: t('status.planReview') }
+      break
+    case 'question':
+      pending = { state: 'warning', label: t('status.waitingAnswer') }
+      break
+    case undefined: break
+    default: return assertNever(node.pendingInteraction, 'pending interaction')
+  }
+  if (pending !== undefined) return subagents === undefined ? [pending] : [pending, subagents]
+  if (node.running) {
+    const primary = { state: 'ongoing', label: t('status.running') }
+    return subagents === undefined ? [primary] : [primary, subagents]
+  }
+  if (subagents !== undefined) return [subagents]
+  if (node.errored) return [{ state: 'error', label: t('status.errored') }]
+  if (node.completed) return [{ state: 'done', label: t('status.completed') }]
+  return [{ state: 'done', label: t('status.idle') }]
+}
+
+function SessionStatusDots({ statuses }) {
+  return [
+    h(StateDot, {state: statuses[0].state}),
+    ...statuses.map(status => (
+      h('span', {class: css.visuallyHidden ?? '', key: status.label}, status.label)
+    )),
+  ]
+}
+
+function SessionHoverContent({ node, now, t }) {
+  const statuses = sessionStatuses(node, t)
+  return (
+    h('div', {class: css.hoverContent ?? ''},
+      h('div', {class: css.hoverTitle ?? ''}, displayTitle(node, t)),
+      !node.blank && h('div', {class: css.hoverTime ?? ''}, hoverTimeLabel(node.updatedAt, now, t)),
+      statuses.map(status => (
+        h('div', {class: css.hoverStatus ?? '', key: status.label},
+          h(StateDot, {state: status.state}),
+          h('span', null, status.label),
+        )
+      )),
+    )
+  )
+}
+
+export function searchResultElementId(sessionId) {
+  return `freddie-session-search-result-${sessionId}`
+}
+
+export function SearchResultItem({ result, currentId, active, onOpen, t }) {
+  const selected = result.id === currentId || active
+  const statuses = sessionStatuses(result, t)
+  const primaryStatus = statuses[0]
+  return (
+    h('button', {
+      id: searchResultElementId(result.id),
+      type: 'button',
+      class: clsx(css.searchResultRow, selected && css.selected),
+      role: 'treeitem',
+      'aria-selected': String(selected),
+      onclick: () => { onOpen(result.id) },
+    },
+      h('span', {class: css.searchResultHeading ?? ''},
+        h('span', {class: css.slot ?? ''},
+          (primaryStatus.state !== 'done' || result.completed) && (
+            SessionStatusDots({ statuses })
+          ),
+        ),
+        h('span', {class: css.searchResultTitle ?? ''}, result.title),
+      ),
+      h('span', {class: css.searchResultMeta ?? ''},
+        h('span', {class: css.searchResultWorkspace ?? ''}, result.workspace),
+        result.snippet !== undefined && (
+          h('span', {class: css.searchResultSnippet ?? ''}, result.snippet)
+        ),
+      ),
+    )
+  )
+}
+
+export class FreddieSessionNodeItem extends HTMLElement {
+  #props = null
+  #menuOpen = false
+  #hoverCard = null
+  #menu = null
+
+  setProps(props) {
+    const previous = this.#props
+    this.#props = props
+    if (previous !== null && sameSessionRowView(previous, props)) return
+    this.#render()
+  }
+
+  connectedCallback() {
+    this.#render()
+  }
+
+  #render() {
+    const props = this.#props
+    if (props === null) return
+    const {
+      node, currentId, now, onOpen, onRename, onFork, onArchive, onDelete, onUnarchive, archived = false,
+      drag, flat = false, t,
+    } = props
+    const row = node
+    const title = displayTitle(node, t)
+    const selected = node.id === currentId
+    const statuses = sessionStatuses(node, t)
+    const primaryStatus = statuses[0]
+    const showStatus = primaryStatus.state !== 'done' || row.completed
+    const menuOpen = this.#menuOpen
+    const deleteItem = { id: 'delete', label: t('menu.deleteSession'), icon: h(IconTrashOutline16), danger: true }
+    const sessionMenuItems = node.readOnly === true
+      ? []
+      : archived
+        ? [
+          { id: 'unarchive', label: t('menu.unarchiveSession'), icon: h(IconArchiveOutline20, {size: 16}) },
+          deleteItem,
+        ]
+        : [
+          { id: 'rename', label: t('rename'), icon: h(IconEditOutline16) },
+          { id: 'fork', label: t('menu.fork'), icon: h(IconBranchOutline16) },
+          { id: 'archive', label: t('menu.archiveSession'), icon: h(IconArchiveOutline20, {size: 16}) },
+          deleteItem,
+        ]
+    const ownRow = (
+      h('div', {
+        class: clsx(
+          css.sessionRow, selected && css.selected, menuOpen && css.menuOpen,
+          flat && !showStatus && css.flatSessionRowWithoutStatus,
+          drag?.marker === 'before' && css.dropBefore, drag?.marker === 'after' && css.dropAfter,
+        ),
+        role: 'treeitem',
+        tabIndex: '-1',
+        'aria-selected': String(selected),
+        'data-session-id': node.id,
+        onclick: () => { if (node.readOnly !== true) onOpen(node.id) },
+        onkeydown: (e) => {
+          if (e.target !== e.currentTarget || (e.key !== 'Enter' && e.key !== ' ')) return
+          e.preventDefault()
+          if (node.readOnly !== true) onOpen(node.id)
+        },
+        draggable: drag !== undefined && node.readOnly !== true,
+        ondragstart: drag === undefined
+          ? null
+          : (e) => {
+            if (e.dataTransfer === null) return
+            e.dataTransfer.effectAllowed = 'move'
+            e.dataTransfer.setData('text/plain', node.id)
+            drag.start()
+          },
+        ondragend: drag?.end ?? null,
+        ondragover: drag === undefined
+          ? null
+          : (e) => {
+            if (!drag.active) return
+            e.preventDefault()
+            if (e.dataTransfer !== null) e.dataTransfer.dropEffect = 'move'
+            drag.hover(rowHalf(e))
+          },
+        ondrop: drag === undefined
+          ? null
+          : (e) => {
+            if (!drag.active) return
+            e.preventDefault()
+            drag.drop(rowHalf(e))
+          },
+      },
+        (!flat || showStatus) && (
+          h('span', {class: css.slot ?? ''},
+            showStatus && SessionStatusDots({ statuses }),
+          )
+        ),
+        h('span', {class: css.title ?? ''}, title),
+        !row.blank && h('span', {class: css.time ?? ''}, timeLabel(row.updatedAt, now, t)),
+        !row.blank && node.readOnly !== true && (
+          h('span', {class: css.rowActions ?? ''},
+            this.#menu = renderMenu(this.#menu, {
+              open: menuOpen,
+              onClose: () => { this.#menuOpen = false; this.#render() },
+              items: sessionMenuItems,
+              onSelect: (id) => {
+                this.#menuOpen = false
+                if (id === 'rename') onRename(node.id, row.title)
+                if (id === 'fork') onFork(node.id)
+                if (id === 'archive') onArchive(node.id)
+                if (id === 'unarchive') onUnarchive(node.id)
+                if (id === 'delete') onDelete(node.id)
+                this.#render()
+              },
+              portal: true,
+              closeOnPointerLeave: true,
+              anchor: (
+                h('button', {
+                  type: 'button',
+                  class: css.iconButton ?? '',
+                  'aria-label': t('actions.session.aria', { name: title }),
+                  onclick: (e) => { e.stopPropagation(); this.#menuOpen = !this.#menuOpen; this.#render() },
+                },
+                  h(IconEllipsisOutline16),
+                )
+              ),
+            }),
+          )
+        ),
+      )
+    )
+    this.#hoverCard = renderHoverCard(this.#hoverCard, {
+      anchor: ownRow,
+      content: h(SessionHoverContent, {node, now, t}),
+      disabled: menuOpen || drag?.active === true,
+      copyText: row.blank ? undefined : row.title,
+      copyLabel: t('copy'),
+      copiedLabel: t('hover.copied'),
+    })
+    applyDiff(this, this.#hoverCard)
+  }
+}
+
+defineElement('freddie-session-node-item', FreddieSessionNodeItem)
