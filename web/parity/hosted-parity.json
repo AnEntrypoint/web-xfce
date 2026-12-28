@@ -1,0 +1,6 @@
+[
+  "xfconf/xfwm4:general/easy_click",
+  "xfconf/xfwm4:general/show_app_icon",
+  "xfconf/xfwm4:general/title_alignment",
+  "xfconf/xfwm4:general/wrap_cycle"
+]
