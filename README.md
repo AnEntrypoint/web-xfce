@@ -24,6 +24,10 @@ The desktop starts on a picker: choose, create, rename and delete sandboxes, bro
 
 The top panel's screenshot button (next to the clock) copies a screenshot to the clipboard: the whole screen, the active window or a dragged region. It captures the current tab with `getDisplayMedia` (the browser asks once per capture and includes iframe content such as the Freddie window) and falls back to a DOM raster, which draws iframes as blank, when capture is unavailable or declined. The `xfce4-screenshooter` shortcuts still save to `~/Pictures`.
 
+## Freefall
+
+Agents can see and drive the desktop's own windows through Freefall: Applications → Freefall, or gm, Freddie and the `desktop` command in the Terminal. See [docs/freefall.md](docs/freefall.md).
+
 ## X protocol harness
 
 The desktop has no native X apps: the hosted desktop (11ebbcd) removed the X and edge apps from the registry, and the browser X view, the display API and the socket bridge that served only them are gone too. What remains is a test harness for the X client. `server/displays.mjs` starts one Xvfb on TCP 6000+N (N in 100-199) with MIT-MAGIC-COOKIE-1 auth; `npm run x:fetch` puts Xvfb in `.xroot/` (apt-get download + dpkg -x). `web/xclient/xclient.cjs` is an X client that runs under host Node (`npm run test:x`) and inside edgejs (`npm run test:edge-x`).

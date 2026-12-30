@@ -17,6 +17,7 @@ import { WorkspaceFs } from "./workspace-fs.mjs";
 import { installBackendBridge } from "./backend-bridge.mjs";
 import { installBirdmanRelay } from "./birdman-relay.mjs";
 import { installFreddieTunnel } from "./freddie-tunnel.mjs";
+import { installFreefall } from "./freefall/host.mjs";
 import { ThebirdHost } from "./thebird-host.mjs";
 import { installSession } from "./session.mjs";
 import { runMigrations } from "./migrations.mjs";
@@ -43,7 +44,8 @@ const migrations = runMigrations(settings);
 shell.restoreBrightness();
 launcher.vfs = new Vfs();
 launcher.settings = settings;
-new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft });
+launcher.freefall = installFreefall({ backend, manager, launcher, shell });
+new Panels({ top: document.getElementById("panel-top"), dock: document.getElementById("panel-dock"), settings, manager, shell, craft, freefall: launcher.freefall });
 craft.addEventListener("change", (event) => {
   const { type, app, status } = event.detail;
   if (type === "loaded" && status) shell.notify(status.version ? app + " " + status.version + " loaded from " + (status.source ?? "cache") : app + " loaded");

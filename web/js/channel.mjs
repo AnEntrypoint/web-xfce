@@ -8,6 +8,7 @@ export const TAGS = {
   tunnel: { ns: "freddie-tunnel" },
   bridge: { ns: "webxfce", v: 1 },
   thebird: { thebirdDesktop: 1 },
+  freefallSeat: { ns: "freefall-seat" },
 };
 
 const matches = (tag, data) => (typeof tag === "function" ? tag(data) : Object.entries(tag).every(([key, value]) => data[key] === value));

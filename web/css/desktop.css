@@ -276,3 +276,27 @@ html:not(.full-width-title) .window-title { flex: 0 1 auto; margin: 0 auto; }
 .craft-drop-overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; background: rgba(59,130,246,0.18); border: 2px dashed #3b82f6; color: #1e3a8a; font-weight: 600; z-index: 5; }
 body.desktop-file-drag .craft-drop-overlay { display: flex; }
 .window-body:has(> .craft-drop-overlay) { position: relative; }
+
+.freefall-ink { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1500000; }
+.freefall-cursor { fill: rgba(255, 120, 40, 0.35); stroke: #ff7828; stroke-width: 2; opacity: 0; transition: cx 0.12s, cy 0.12s, opacity 0.3s; }
+.freefall-cursor.shown { opacity: 1; }
+.freefall-click, .freefall-shape { fill: none; stroke: #ff7828; stroke-width: 3; }
+.freefall-ink-label { fill: #fff; stroke: #000; stroke-width: 3; paint-order: stroke; font: 600 13px system-ui, sans-serif; }
+.freefall-indicator { height: 22px; padding: 0 8px; border: 1px solid rgba(255, 255, 255, 0.25); border-radius: 4px; background: transparent; color: inherit; font: inherit; font-size: 11px; cursor: pointer; white-space: nowrap; }
+.freefall-indicator.working { background: #c65a17; border-color: #ff9a52; color: #fff; }
+.freefall-indicator[hidden] { display: none; }
+.freefall-dialog { z-index: 2500000; }
+.freefall-summary { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 30vh; overflow: auto; }
+.freefall-count { color: #666; font-size: 12px; }
+.freefall-panel { display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 12px; overflow: auto; color: #222; }
+.freefall-panel p { margin: 0; }
+.freefall-status { font-weight: 600; }
+.freefall-problem { color: #8a1c1c; font-size: 12px; margin: 0; }
+.freefall-hint, .freefall-note { color: #666; font-size: 12px; }
+.freefall-panel fieldset { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 8px 10px; border: 1px solid #c4c8ce; border-radius: 6px; }
+.freefall-mode { display: flex; gap: 8px; align-items: baseline; }
+.freefall-task { flex: none; padding: 6px 8px; font: inherit; resize: vertical; }
+.freefall-actions { display: flex; gap: 8px; }
+.freefall-actions button, .freefall-pixels { padding: 5px 14px; font: inherit; cursor: pointer; }
+.freefall-tasks { margin: 0; padding-left: 18px; font-size: 12px; }
+.freefall-pixels { align-self: flex-start; font-size: 12px; }

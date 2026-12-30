@@ -22,6 +22,7 @@ web/js/channel.mjs is the one library under every postMessage seam of the deskto
 | backend-bridge.mjs | `bridge` | any source at a trusted origin | an op table, reply to the sender |
 | thebird-host.mjs | `thebird` | any source at a trusted origin, keyed by `type` | calls (`replyTo`) for requests to Thebird pages |
 | freddie-ui-transport.mjs | `tunnel` | the parent window at the page's origin | calls for the fetch stream |
+| freefall/host.mjs | `freefallSeat` | frames made for the backend page, at their origin (freefall/seats.mjs) | a handler per `kind`; [docs/freefall.md](freefall.md) |
 | craft-files.mjs | a `type` prefix per app | the craft frame, keyed by the type after the prefix | none |
 
 The wire formats are unchanged by the library; the per-seam contracts stay in docs/birdman-embedded.md, docs/freddie-host.md, docs/backend-interface.md and docs/workspace-files.md.

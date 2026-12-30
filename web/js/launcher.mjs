@@ -1,6 +1,7 @@
 import { counted, el } from "./dom.mjs";
 import { engineFrame, seatOf } from "./engine-frame.mjs";
 import { seatEngineFrame } from "./engine-seat.mjs";
+import { seatFrame } from "./freefall/seats.mjs";
 import { openPopup } from "./popup.mjs";
 import { craftStatusText, progressOf, progressText } from "./craft-loader.mjs";
 import { appForFile } from "./associations.mjs";
@@ -29,7 +30,7 @@ export class Launcher {
   }
 
   openTerminalWindow(entry) {
-    return this.manager.open({ appId: "terminal-window", title: "Terminal", icon: "⌨", width: 720, height: 440, render: (body) => body.append(el("iframe", { class: "web-frame", src: this.backend.scope(entry.url), title: "Terminal", allow: "clipboard-read; clipboard-write" })) });
+    return this.manager.open({ appId: "terminal-window", title: "Terminal", icon: "⌨", width: 720, height: 440, render: (body) => body.append(seatFrame(el("iframe", { class: "web-frame", src: this.backend.scope(entry.url), title: "Terminal", allow: "clipboard-read; clipboard-write" }))) });
   }
 
   openUrl({ title = "Window", url, width = 800, height = 560, icon = "🪟" }) {
@@ -637,6 +638,7 @@ export class Launcher {
     else if (app.kind === "servers") this.openServers(app);
     else if (app.kind === "browser") this.openBrowser(app, options);
     else if (app.kind === "freddie") this.openFreddie(app);
+    else if (app.kind === "freefall") this.freefall.open(app);
     else if (app.kind === "settings") openSettingsManager({ manager: this.manager, settings: this.settings, app, pane: options.pane, agentFrame: () => engineFrame(this.backend.rootUrl()) });
     else if (app.kind === "filemanager") this.openFileManager(app, options);
     else if (app.kind === "unavailable") this.announce(app.name + " is not in the web build yet (stage 3 apps)");
@@ -687,15 +689,16 @@ export class Launcher {
       icon: app.icon,
       width: app.width,
       height: app.height,
-      render: (body) =>
-        body.append(
-          el("iframe", {
-            class: "web-frame",
-            src: options.run ? this.backend.terminalUrl(options.run) : this.backend.appUrl(app),
-            title: app.name,
-            allow: "clipboard-read; clipboard-write; fullscreen",
-          }),
-        ),
+      render: (body) => {
+        const frame = el("iframe", {
+          class: "web-frame",
+          src: options.run ? this.backend.terminalUrl(options.run) : this.backend.appUrl(app),
+          title: app.name,
+          allow: "clipboard-read; clipboard-write; fullscreen",
+        });
+        const backendPage = options.run || this.backend.appUrl(app) === this.backend.rootUrl();
+        body.append(backendPage ? seatFrame(frame) : frame);
+      },
     });
   }
 

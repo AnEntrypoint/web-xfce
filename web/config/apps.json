@@ -307,6 +307,18 @@
       ]
     },
     {
+      "id": "freefall",
+      "name": "Freefall",
+      "icon": "\u25ce",
+      "kind": "freefall",
+      "width": 360,
+      "height": 600,
+      "categories": [
+        "Utility",
+        "Accessibility"
+      ]
+    },
+    {
       "id": "editor",
       "name": "Text Editor",
       "icon": "📝",
