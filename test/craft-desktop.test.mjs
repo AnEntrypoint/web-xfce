@@ -77,4 +77,40 @@ await scenario("craft-desktop", { serve: "static", viewport: { width: 1536, heig
 
   const files = await page.evaluate(() => ({ docx: window.webxfce.openFile("report.docx"), xlsx: window.webxfce.openFile("data.xlsx"), jpg: window.webxfce.openFile("photo.jpg") }));
   check("openFileByType", files.docx === "wordcraft" && files.xlsx === "gridcraft" && files.jpg === null);
+
+  await page.evaluate(() => {
+    document.querySelectorAll('[aria-label="Close"]').forEach((node) => node.click());
+    window.__fakeCraft.set("deckcraft", { phase: "ready", active: "0.20.0", latest: "0.20.0" });
+    window.__fakeCraft.set("lightcraft", { phase: "ready", active: "0.20.0", latest: "0.20.0" });
+  });
+  const handle = await page.evaluate(async () => {
+    const win = window.webxfce.craftWindow("deckcraft");
+    for (let i = 0; i < 50 && !win.frame(); i++) await new Promise((done) => setTimeout(done, 100));
+    await new Promise((done) => setTimeout(done, 300));
+    const view = win.frame().contentWindow;
+    view.deckcraft = { screenshot: () => Promise.reject(new Error("unknown field data")), request: async (channel) => ({ channel }), execute: () => Promise.reject(new Error("ran once")) };
+    const shot = await window.webxfce.craftCall("deckcraft", "screenshot");
+    const run = await window.webxfce.craftCall("deckcraft", "execute", "file.new").catch((error) => error.message);
+    const saved = [];
+    const release = win.capture((name, bytes) => saved.push([name, bytes.length]));
+    view.eval('parent.postMessage({ type: "deckcraft:save", name: "a.pptx", bytes: new Uint8Array([1, 2, 3]) }, "*")');
+    for (let i = 0; i < 50 && !saved.length; i++) await new Promise((done) => setTimeout(done, 100));
+    release();
+    return { shot: shot.channel, run, saved, dialogs: document.querySelectorAll(".window").length, none: window.webxfce.craftWindow("figcraft", false), unknown: window.webxfce.craftWindow("editor") };
+  });
+  check("screenshotFallsBackToTheRequestChannel", handle.shot === "ui.screenshot");
+  check("aFailedCommandIsNotRunTwice", handle.run.includes("ran once"));
+  check("agentSaveIsCapturedWithoutADialog", JSON.stringify(handle.saved) === '[["a.pptx",3]]' && handle.dialogs === 1);
+  check("noHandleWithoutAWindowOrForAnotherApp", handle.none === null && handle.unknown === null);
+
+  const refused = await page.evaluate(async () => {
+    const win = window.webxfce.craftWindow("lightcraft");
+    for (let i = 0; i < 50 && !win.frame(); i++) await new Promise((done) => setTimeout(done, 100));
+    await new Promise((done) => setTimeout(done, 300));
+    win.frame().contentWindow.lightcraft = { command: async () => "{}" };
+    const started = Date.now();
+    const message = await window.webxfce.craftCall("lightcraft", "screenshot").catch((error) => error.message);
+    return { message, seconds: (Date.now() - started) / 1000 };
+  });
+  check("anUnsupportedMethodFailsAtOnce", refused.message.includes("has no screenshot") && refused.seconds < 5);
 });

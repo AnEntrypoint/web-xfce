@@ -68,6 +68,7 @@ const craftCall = async (c, id, method, ...args) => {
   const { manager, launcher, craft } = c;
   const allowed = ["commands", "execute", "docInspect", "uiInspect", "screenshot", "request"];
   if (!allowed.includes(method)) throw new Error("unknown craft method " + method);
+  const READS = new Set(["commands", "docInspect", "uiInspect", "screenshot"]);
   const CHANNEL = { commands: ["ui.commands"], execute: ["ui.command", (command, params = {}) => ({ id: command, params })], docInspect: ["ui.state"], uiInspect: ["ui.inspect"], screenshot: ["ui.screenshot"] };
   const ALIAS = { docInspect: ["inspect"], uiInspect: [] };
   const LIGHTCRAFT_LISTS = ["library.info", "library.folders", "develop.controls", "albums.list", "presets.list", "profiles.list", "history.list", "activity.list", "keyword.list", "models.list", "template.list", "templates.list"];
@@ -89,12 +90,21 @@ const craftCall = async (c, id, method, ...args) => {
   const callable = (candidate) => {
     if (!candidate) return null;
     if (typeof candidate.command === "function" && typeof candidate.request !== "function" && typeof candidate[method] !== "function") return commandOnly(candidate);
-    if (typeof candidate[method] === "function") return (...values) => candidate[method](...values);
-    for (const name of ALIAS[method] ?? []) if (typeof candidate[name] === "function") return (...values) => candidate[name](...values);
     const channel = CHANNEL[method];
-    if (channel && typeof candidate.request === "function") return (...values) => candidate.request(channel[0], channel[1] ? channel[1](...values) : values[0] ?? {});
-    return null;
+    const requested = channel && typeof candidate.request === "function" ? (...values) => candidate.request(channel[0], channel[1] ? channel[1](...values) : values[0] ?? {}) : null;
+    const direct = [method, ...(ALIAS[method] ?? [])].find((name) => typeof candidate[name] === "function");
+    if (!direct) return requested;
+    const call = (...values) => candidate[direct](...values);
+    if (!requested || !READS.has(method)) return call;
+    return async (...values) => {
+      try {
+        return await call(...values);
+      } catch (error) {
+        return requested(...values).catch(() => Promise.reject(error));
+      }
+    };
   };
+  const published = () => views().some((view) => typeof view?.[id]?.command === "function" || typeof view?.[id]?.request === "function");
   const views = () => manager.windows.filter((w) => w.appId === id).map((w) => w.body.querySelector("iframe.craft-frame")?.contentWindow);
   const appApi = () => views().map((view) => callable(view?.[id])).find(Boolean);
   const wake = () => {
@@ -143,6 +153,7 @@ const craftCall = async (c, id, method, ...args) => {
           if ((frameless && Date.now() - frameWaitSince > 20000) || !/wbindgen|undefined|not ready|memory access|initiali|draw a frame|not running yet/i.test(String(error.message ?? error))) throw error;
         }
       }
+      if (!target && published()) throw new Error(id + " has no " + method + " in this build; use desktop_screenshot to see its window");
       if (noApi()) throw new Error(id + " is running but this build publishes no control API (no window." + id + ".request); drive its window with desktop_click, desktop_type, desktop_key and desktop_screenshot");
       await wait(1000);
     }
@@ -151,6 +162,20 @@ const craftCall = async (c, id, method, ...args) => {
   } finally {
     clearInterval(waking);
   }
+};
+
+const craftWindow = ({ manager, launcher }, id, open) => {
+  if (!CRAFT_APPS.includes(id)) return null;
+  const find = () => manager.windows.find((win) => win.appId === id && win.craftFiles && win.el.isConnected);
+  if (!find() && open) launcher.open(id);
+  const win = find();
+  if (!win) return null;
+  return {
+    frame: () => (win.el.isConnected ? win.body.querySelector("iframe.craft-frame") : null),
+    focus: () => manager.focus(win),
+    capture: (push) => win.craftFiles.capture(push),
+    openFile: (path) => win.craftFiles.open(path),
+  };
 };
 
 /* One row per operation: [name, description, args, run(ctx, ...args), more].
@@ -246,6 +271,7 @@ const ROWS = [
     return JSON.parse(await c.craft.loader.tool().execute(input));
   }, { tool: "thebird_craft", call: (args) => ["craftTool", args] }],
   ["craftCall", "Call a craft app's control API (commands, execute, docInspect, uiInspect, screenshot, request), opening and waiting for the app when needed.", { "id!": "string", "method!": "string", "...args": "array" }, craftCall],
+  ["craftWindow", "A craft app's desktop window for an agent running in this page: its frame, focus, and capture of the files the app saves. Opens the window unless open is false.", { "id!": "string", open: "boolean" }, (c, id, open = true) => craftWindow(c, id, open)],
   perApp("commands", "List the commands of {app} (opens its desktop window and loads the app when needed).", {}, { ro: true, call: (args, app) => ["craftCall", app, "commands"] }),
   perApp("execute", "Run a {app} command by id with params; ids come from {app}_commands.", { "id!": "string", params: "object" }, { call: (args, app) => ["craftCall", app, "execute", args.id, args.params ?? {}] }),
   perApp("inspect", "Inspect the open {app} document, or its user interface when ui is true.", { ui: "boolean" }, { ro: true, call: (args, app) => ["craftCall", app, args.ui ? "uiInspect" : "docInspect"] }),

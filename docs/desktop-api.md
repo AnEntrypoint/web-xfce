@@ -61,6 +61,7 @@ Each row is one operation. `window.webxfce.<name>` is the in-page API (desk-api.
 | `craftOpen(id)` |  | no | `id: string` | Open a craft app and return its build URL. |
 | `craftTool(action, app?)` | `thebird_craft` | no | `action: list/status/load/open/switch/native-tools`, `app?: string` | The thebird-almostnode agent tool thebird_craft: action list, status, load, open, switch or native-tools for a craft app. |
 | `craftCall(id, method, ...args?)` |  | no | `id: string`, `method: string`, `...args?: array` | Call a craft app's control API (commands, execute, docInspect, uiInspect, screenshot, request), opening and waiting for the app when needed. |
+| `craftWindow(id, open?)` |  | no | `id: string`, `open?: boolean` | A craft app's desktop window for an agent running in this page: its frame, focus, and capture of the files the app saves. Opens the window unless open is false. |
 | MCP only | `<app>_commands` | yes |  | List the commands of <app> (opens its desktop window and loads the app when needed). |
 | MCP only | `<app>_execute` | no | `id: string`, `params?: object` | Run a <app> command by id with params; ids come from <app>_commands. |
 | MCP only | `<app>_inspect` | yes | `ui?: boolean` | Inspect the open <app> document, or its user interface when ui is true. |

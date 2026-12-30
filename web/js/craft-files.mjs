@@ -46,8 +46,21 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     notify("Saved " + target);
   };
 
+  let captured = null;
+  const capture = (push) => {
+    captured = push;
+    return () => {
+      if (captured === push) captured = null;
+    };
+  };
+
   const save = async ({ name, bytes, id, saveAs }) => {
     const data = await bytesOf(bytes);
+    if (captured) {
+      captured(name || "Untitled", data);
+      if (id !== undefined && view()) tell("saved", { id });
+      return true;
+    }
     let target = !saveAs && state.path && name === baseName(state.path) ? state.path : null;
     if (!target) {
       target = await choose("save", { name: name || "Untitled" });
@@ -214,7 +227,7 @@ export const attachCraftFiles = ({ app, win, stage, vfs, notify = () => {}, hand
     if (!overlay.isConnected) (win.body ?? stage).append(overlay);
   };
 
-  return { adopt, open, close: stop, state, overlay, install };
+  return { adopt, open, capture, close: stop, state, overlay, install };
 };
 
 export const installFileDrag = (node, path) => {
