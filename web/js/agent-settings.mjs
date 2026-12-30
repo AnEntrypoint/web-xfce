@@ -1,7 +1,7 @@
 import { el } from "./dom.mjs";
 
 const FIELDS = [
-  ["provider", "Provider", "text"],
+  ["provider", "Provider name", "text"],
   ["baseUrl", "Base URL", "text"],
   ["model", "Model", "text"],
   ["fallbackModels", "Fallback models", "text"],
@@ -14,6 +14,32 @@ const settingsOf = (frame) => {
   } catch {
     throw new Error("the backend page is on another origin; its settings cannot be reached from here");
   }
+};
+
+const originOf = (url) => {
+  try {
+    return new URL(url).origin;
+  } catch {
+    return "";
+  }
+};
+
+const providerChooser = (api, inputs) => {
+  const other = el("option", { value: "" });
+  const select = el("select", { name: "preset", "aria-label": "Provider" }, ...api.providers().map(({ id, name }) => el("option", { value: id, text: name })), other);
+  select.addEventListener("change", () => {
+    const preset = api.providers().find(({ id }) => id === select.value);
+    if (!preset) return;
+    inputs.provider.value = preset.name;
+    inputs.baseUrl.value = preset.baseUrl;
+    inputs.model.value = preset.model;
+    inputs.apiKey.value = "";
+  });
+  const follow = ({ baseUrl }) => {
+    other.textContent = baseUrl ? "Other" : "Choose a provider";
+    if (select !== select.ownerDocument.activeElement) select.value = api.providers().find((preset) => originOf(preset.baseUrl) === originOf(baseUrl))?.id ?? "";
+  };
+  return { row: el("label", { class: "sm-row" }, el("span", { class: "sm-path", text: "Provider" }), select), follow };
 };
 
 export const agentSettingsForm = ({ frame, timeoutMs = 30000 }) => {
@@ -40,14 +66,17 @@ export const agentSettingsForm = ({ frame, timeoutMs = 30000 }) => {
       else setTimeout(wait, 250);
       return;
     }
+    const chooser = api.providers ? providerChooser(api, inputs) : null;
+    if (chooser) form.prepend(chooser.row);
     const show = () => {
       const current = api.get();
+      chooser?.follow(current);
       for (const [name] of FIELDS) if (name !== "apiKey" && inputs[name] !== inputs[name].ownerDocument.activeElement) inputs[name].value = current[name] ?? "";
       inputs.apiKey.placeholder = current.apiKey ?? "not set";
     };
     show();
     const off = api.subscribe?.(() => (form.isConnected ? show() : off()));
-    status.textContent = "Shared by Freddie, the Terminal and gm: every agent on this desktop uses these.";
+    status.textContent = "Set once for every agent on this desktop: gm, Freddie, opencode and Freefall.";
     form.hidden = false;
     form.onsubmit = (event) => {
       event.preventDefault();

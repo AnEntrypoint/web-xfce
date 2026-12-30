@@ -144,6 +144,7 @@ export const freefallWindow = (body, host) => {
     if (!text) return;
     host.ask(text);
     task.value = "";
+    task.ownerDocument.activeElement?.blur();
   };
   task.addEventListener("keydown", (event) => {
     if (event.key === "Enter" && !event.shiftKey && event.isTrusted) {

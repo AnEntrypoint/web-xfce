@@ -52,6 +52,8 @@ export const createSession = ({ send, hooks, pointer, keyboard }) => {
   let looking = Promise.resolve();
   let working = Promise.resolve();
   let busyLoop = null;
+  let opened = null;
+  const established = new Promise((resolve) => (opened = resolve));
   let consented = hooks.mode() === "drive";
 
   const emit = (type, data) => {
@@ -320,6 +322,7 @@ export const createSession = ({ send, hooks, pointer, keyboard }) => {
     "session.created": (data) => {
       hooks.created(data);
       look();
+      opened();
     },
     "computer.label.updated": ({ label: next, detail }) => {
       label = next;
@@ -365,7 +368,12 @@ export const createSession = ({ send, hooks, pointer, keyboard }) => {
       if (Object.hasOwn(events, event.type)) events[event.type](event.data);
     },
     look,
-    ask: (text) => emit("input.text.append", { text }),
+    async ask(text) {
+      const generation = halted;
+      await established;
+      await look();
+      if (generation === halted) emit("input.text.append", { text });
+    },
     stop: () => halt("escape"),
     interrupted() {
       if (pending.length || BUSY.has(label)) {

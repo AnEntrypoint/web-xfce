@@ -46,7 +46,7 @@ Freddie is the front end for thebird: its web UI opens as the Freddie app window
 
 The `freddie` row of web/js/hosts.mjs holds the host address and the probe ([docs/hosts.md](docs/hosts.md)). Running the host inside thebird's in-page engine, so the hosted page needs no server, is the next stage.
 
-The model, base URL and API key every agent on the desktop uses (Freddie, the Terminal's gm) are one setting: Settings Manager, Agent pane. It edits the thebird page's `THEBIRD_GM`, which the in-page Freddie host reads too. It needs the backend page on the desktop's origin, like the craft loader.
+The model, base URL and API key every agent on the desktop uses (Freddie, the Terminal's gm and opencode, and Freefall) are one setting: Settings Manager, Agent pane. Pick a provider there, paste its key and save. It edits the thebird page's `THEBIRD_GM`, which the in-page Freddie host reads too. It needs the backend page on the desktop's origin, like the craft loader.
 
 ## Build and serve
 
