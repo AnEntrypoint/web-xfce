@@ -97,6 +97,9 @@ const relativeIndex = withoutHmr(index)
   .replace(/<script type="module" src="\.\/src\/main\.js"><\/script>/, BOOT)
   .replace("</head>", '<script>for (const entry of globalThis.__FREDDIE_BOOT__.entries) entry.url = new URL(entry.url, document.baseURI).href</script></head>');
 
+const connection = [...fetched].find(([path]) => /\/freddie-client-connection\/[^/]+\/client\/index\.js$/.test(path));
+if (!connection?.[1]?.includes("__FREDDIE_TRANSPORT__")) throw new Error("the Freddie client no longer reads __FREDDIE_TRANSPORT__, so it would bypass the desktop's tunnel and never connect: see web/js/freddie-ui-transport.mjs");
+
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const written = [];
