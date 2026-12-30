@@ -75,10 +75,17 @@ export const createDialogs = () => {
 
   const show = ({ title, summary, seconds }) => new Promise((resolve) => {
     const held = deepActive();
+    const framed = held && held.ownerDocument.defaultView !== window ? held.ownerDocument.defaultView : null;
     const giveBack = () => {
       if (!held?.isConnected) return;
-      if (held.ownerDocument.defaultView !== window) held.ownerDocument.defaultView.focus();
+      framed?.focus();
       held.focus({ preventScroll: true });
+    };
+    const onFramedKey = (event) => {
+      if (!event.isTrusted) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      if (["Enter", " ", "Escape"].includes(event.key)) finish(false);
     };
     let left = Math.max(1, Math.round(seconds || 30));
     const count = el("p", { class: "freefall-count" });
@@ -86,12 +93,13 @@ export const createDialogs = () => {
     const finish = (approved) => {
       clearInterval(timer);
       window.removeEventListener("keydown", onKey, true);
+      framed?.removeEventListener("keydown", onFramedKey, true);
       dialog.remove();
       giveBack();
       dismiss = () => {};
       resolve(approved);
     };
-    const button = (text, approved, name) => el("button", { class: name, text, on: { click: (event) => event.isTrusted && finish(approved) } });
+    const button = (text, approved, name) => el("button", { class: name, text, on: { mousedown: (event) => framed && event.preventDefault(), click: (event) => event.isTrusted && finish(approved) } });
     const deny = button("Don’t allow", false, "freefall-deny");
     const dialog = el("div", { class: "logout-dialog freefall-dialog", role: "alertdialog", "aria-label": title, "data-freefall-ui": "" }, el("strong", { text: title }), el("p", { class: "freefall-summary", text: summary }), count, button("Allow", true, "freefall-allow"), deny);
     const onKey = (event) => {
@@ -108,7 +116,8 @@ export const createDialogs = () => {
     paint();
     window.addEventListener("keydown", onKey, true);
     document.body.append(dialog);
-    deny.focus();
+    if (framed) framed.addEventListener("keydown", onFramedKey, true);
+    else deny.focus();
   });
 
   return {
