@@ -232,12 +232,42 @@ const paint = (node, width, height, scale, pictures) =>
     },
   });
 
+const CRAFT_PATH = /\/craft-live\/([a-z0-9-]+)\//;
+const APP_PICTURE_MS = 2000;
+
+const appPicture = async (frame, doc) => {
+  const id = frame.dataset.craft ?? CRAFT_PATH.exec(doc.location.pathname)?.[1];
+  const api = id && doc.defaultView[id];
+  const take = typeof api?.screenshot === "function" ? () => api.screenshot() : typeof api?.request === "function" ? () => api.request("ui.screenshot", {}) : null;
+  if (!take) return null;
+  let timer = null;
+  try {
+    const shot = await Promise.race([take(), new Promise((resolve) => (timer = setTimeout(resolve, APP_PICTURE_MS)))]);
+    const data = shot?.base64 ?? shot?.data?.replace?.(/^data:[^,]*,/, "");
+    return data ? await createImageBitmap(await (await fetch("data:image/png;base64," + data)).blob()) : null;
+  } catch {
+    return null;
+  } finally {
+    clearTimeout(timer);
+  }
+};
+
+const drawApp = async (canvas, frame, doc, scale) => {
+  const image = await appPicture(frame, doc);
+  if (!image) return;
+  const [target] = [...doc.querySelectorAll("canvas")].sort((a, b) => b.clientWidth * b.clientHeight - a.clientWidth * a.clientHeight);
+  if (!target) return;
+  const rect = target.getBoundingClientRect();
+  canvas.getContext("2d").drawImage(image, rect.left * scale, rect.top * scale, rect.width * scale, rect.height * scale);
+};
+
 const paintFrames = async (doc, scale, pictures) => {
   for (const frame of doc.querySelectorAll("iframe")) {
     const child = sameOrigin(frame);
     if (!child || !shown(frame) || !rendered(frame) || frame.clientWidth < 1 || frame.clientHeight < 1) continue;
     await paintFrames(child, scale, pictures);
     const canvas = await paint(child.documentElement, frame.clientWidth, frame.clientHeight, scale, pictures);
+    await drawApp(canvas, frame, child, scale);
     const key = String(pictures.size + 1);
     pictures.set(key, { url: canvas.toDataURL("image/png"), style: placement(frame) + ";display:block;box-sizing:content-box;width:" + frame.clientWidth + "px;height:" + frame.clientHeight + "px", root: child.documentElement });
     child.documentElement.setAttribute(PICTURE, key);

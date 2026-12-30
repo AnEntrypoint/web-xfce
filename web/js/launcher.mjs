@@ -558,7 +558,7 @@ export class Launcher {
       footer.textContent = this.craft ? craftStatusText(app.name, status) : app.name + ": loader not connected";
       const url = this.craft?.urls.get(app.id);
       if (url && !frame) {
-        frame = el("iframe", { class: "web-frame craft-frame", src: url + query, title: app.name, allow: "clipboard-read; clipboard-write; fullscreen" });
+        frame = el("iframe", { class: "web-frame craft-frame", src: url + query, title: app.name, allow: "clipboard-read; clipboard-write; fullscreen", "data-craft": app.id });
         stage.replaceChildren(frame);
         files?.adopt(frame);
       } else if (url && frame && frame.dataset.url !== url) {

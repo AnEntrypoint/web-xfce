@@ -25,7 +25,7 @@ Freefall's own window is left out of the agent's screenshot and element list, an
 ## Reach and limits
 
 - Agents reach the desktop's own page and every frame on its origin. On the hosted site that includes the Terminal, Freddie and the craft apps; a development server with thebird on another origin shows their windows blank.
-- The screenshot is a rendering of the DOM, one frame at a time, by `modern-screenshot` (vendored by `scripts/vendor-screenshot.mjs`). Frames from other origins, cross-origin images and canvases that do not keep their picture (most WebGL) come out blank. "Use the real screen" in the Freefall window switches to the browser's screen capture, which asks you first.
+- The screenshot is a rendering of the DOM, one frame at a time, by `modern-screenshot` (vendored by `scripts/vendor-screenshot.mjs`). A craft app paints on a WebGL canvas that cannot be read back, so its own `screenshot` call is drawn over it. Frames from other origins, cross-origin images and other canvases that do not keep their picture come out blank. "Use the real screen" in the Freefall window switches to the browser's screen capture, which asks you first.
 - Password fields are blacked out in screenshots and take text only after you allow it.
 
 ## How it connects
