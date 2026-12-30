@@ -4,6 +4,7 @@ import { InputError, elementPoint } from "./input.mjs";
 const DISPLAY = 1;
 const APP_ID = "web-xfce";
 const SETTLE_MS = 250;
+const INPUT_GAP_MS = 100;
 const BUSY_GAP_MS = 500;
 const KEPT = 32;
 const FOCUS_WAIT_MS = 1500;
@@ -248,6 +249,7 @@ export const createSession = ({ send, hooks, pointer, keyboard }) => {
       } catch (error) {
         result = { cmd_id, ok: false, error: error instanceof InputError ? error.message : "bad_command: " + error.message };
       }
+      if (POSTS.has(command.verb)) await sleep(INPUT_GAP_MS);
       running = null;
       lastRan = cmd_id;
       ran = true;

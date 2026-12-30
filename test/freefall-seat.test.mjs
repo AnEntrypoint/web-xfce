@@ -80,6 +80,17 @@ await scenario("freefall-seat", { serve: "desktop", boot: false, clear: true, pa
   check("typesIntoANumberedElement", typed.ok && value.includes("typed by the agent"), JSON.stringify(typed) + " " + value);
 
   await page.evaluate(() => {
+    const field = document.querySelector("textarea.editor");
+    window.times = [];
+    for (const type of ["input", "keydown"]) field.addEventListener(type, () => window.times.push(performance.now()));
+    field.focus();
+  });
+  await reply("computer.commands", { cmds: [{ cmd_id: "g1", verb: "type", args: { text: "a" }, line: "type" }, { cmd_id: "g2", verb: "press", args: { keys: ["return"] }, line: "press" }] });
+  await finished("g2");
+  const times = await page.evaluate(() => window.times);
+  check("actionsReachAnAppAFrameApart", times[1] - times[0] >= 80, JSON.stringify(times));
+
+  await page.evaluate(() => {
     const panel = document.createElement("div");
     panel.id = "settings-panel";
     panel.style.cssText = "position:fixed;left:700px;top:600px;z-index:99999";
