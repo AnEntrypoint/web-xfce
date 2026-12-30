@@ -1,9 +1,9 @@
 {
   "generator": "scripts/vendor-freddie-ui.mjs",
   "source": "freddie web (client snapshot)",
-  "commit": "293d946b2d3b73193ef3be82af7e18fb1d140cd5",
-  "files": 983,
-  "bytes": 7811928,
-  "sha256": "d540bc004d647724d4ebc2ec622fb6f8a8817723bd6d82f5c40275a4d7cd2164",
+  "commit": "437822cf2bb78066a17f5049ba671669ab64d1d7",
+  "files": 985,
+  "bytes": 7816946,
+  "sha256": "ade79e566fb31d8e96ed323798ef3e02238f6d79174a1099503c137a18b54de0",
   "failures": []
 }
