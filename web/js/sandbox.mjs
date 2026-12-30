@@ -23,6 +23,7 @@ export const KEYS = {
   bookmarks: "web-xfce:bookmarks",
   brightness: "web-xfce:brightness",
   wallpaper: "wallpaper",
+  freefallMode: "web-xfce:freefall-mode",
 };
 
 export const isValidId = (id) => typeof id === "string" && ID_PATTERN.test(id);

@@ -5,6 +5,8 @@
 // Its viewport is a real 720 by 440 even while it is invisible: a 1 by 1 viewport made the page's tile area
 // zero wide (every tile reported width -8) and fitted its terminal to xterm's minimum of 2 columns by 1 row.
 // It lives in the window surface, so its stacking order is compared with the windows' own.
+import { seatFrame } from "./freefall/seats.mjs";
+
 const frames = new WeakMap();
 const seats = new WeakMap();
 export const HIDDEN = { position: "fixed", width: "720px", height: "440px", border: "0", opacity: "0", pointerEvents: "none", left: "-10px", top: "-10px", visibility: "visible", zIndex: "", clipPath: "" };
@@ -16,6 +18,7 @@ export const engineFrame = (url, win = window) => {
   const known = peekEngineFrame(url, win);
   if (known) return known;
   const frame = win.document.createElement("iframe");
+  seatFrame(frame);
   frame.id = "backend-frame";
   frame.title = "Backend";
   frame.src = url;

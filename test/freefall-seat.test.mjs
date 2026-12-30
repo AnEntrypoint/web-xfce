@@ -1,0 +1,120 @@
+import { scenario, serve } from "./kit/kit.mjs";
+
+const ENGINE = `<!doctype html><title>stub engine</title><script>
+const seat = { got: [], kinds: [], media: null };
+window.seat = seat;
+seat.say = (kind, extra) => parent.postMessage({ ns: "freefall-seat", kind, ...extra }, "*");
+seat.reply = (type, data) => seat.say("message", { data: JSON.stringify({ type, data }) });
+addEventListener("message", (event) => {
+  const message = event.data;
+  if (event.source !== parent || message?.ns !== "freefall-seat") return;
+  seat.kinds.push(message.kind);
+  if (message.kind === "connect") seat.say("open");
+  if (message.kind !== "send") return;
+  if (typeof message.data !== "string") {
+    seat.media = { kind: message.data[0], bytes: message.data.length };
+    return;
+  }
+  const sent = JSON.parse(message.data);
+  seat.got.push(sent);
+  if (sent.type === "session.create") seat.reply("session.created", { session: "stub", provider: "stub:model" });
+});
+seat.say("ready");
+</script>`;
+
+await scenario("freefall-seat", { serve: "desktop", boot: false, clear: true, pageErrors: true }, async ({ page, base, check, until, defer }) => {
+  const stub = await serve((request, response) => response.writeHead(200, { "content-type": "text/html" }).end(ENGINE));
+  defer(stub.stop);
+  const origin = new URL(stub.url).origin;
+
+  await page.goto(base + "?sandbox=default&backend=" + encodeURIComponent(stub.url), { waitUntil: "load" });
+  await page.waitForFunction(() => Boolean(window.webxfce), null, { timeout: 30000 });
+  await page.evaluate(() => window.webxfce.launch("freefall"));
+  await until(() => page.frames().some((frame) => frame.name() === "freefall-desktop" && frame.url().startsWith(origin)), 15000);
+  const engine = page.frames().find((frame) => frame.name() === "freefall-desktop");
+
+  const sent = (type) => engine.evaluate((wanted) => window.seat.got.filter((message) => message.type === wanted).map((message) => message.data), type);
+  const reply = (type, data) => engine.evaluate(([kind, body]) => window.seat.reply(kind, body), [type, data]);
+  await until(async () => (await sent("client.state")).length > 0, 20000);
+
+  const [created] = await sent("session.create");
+  check("sessionDescribesTheDesktop", created.client === "web-xfce" && created.mode === "background" && created.input_backend === "dom" && created.capabilities.includes("ax.hit") && !created.drive_consent, JSON.stringify(created));
+  check("screenshotIsSent", (await engine.evaluate(() => window.seat.media))?.kind === 1, "no video frame");
+
+  const table = async () => (await sent("ax.elements")).filter((data) => data.elements).at(-1);
+  const look = async () => {
+    const before = await engine.evaluate(() => window.seat.kinds.filter((kind) => kind === "looked").length);
+    await engine.evaluate(() => window.seat.say("look"));
+    await until(() => engine.evaluate((count) => window.seat.kinds.filter((kind) => kind === "looked").length > count, before), 20000);
+  };
+  const find = async (predicate) => {
+    await look();
+    const current = await table();
+    const at = current.elements.findIndex(predicate);
+    return at < 0 ? null : { table: current.table, n: at + 1 };
+  };
+  let id = 0;
+  const results = async () => (await sent("computer.command.results")).flatMap((data) => data.results);
+  const start = async (command) => {
+    const cmd_id = "c" + (id += 1);
+    await reply("computer.commands", { cmds: [{ cmd_id, args: {}, line: command.verb, ...command }] });
+    return cmd_id;
+  };
+  const finished = async (cmd_id) => {
+    await until(async () => (await results()).some((result) => result.cmd_id === cmd_id), 20000);
+    return (await results()).find((result) => result.cmd_id === cmd_id);
+  };
+  const run = async (command) => finished(await start(command));
+  const windows = () => page.evaluate(() => [...document.querySelectorAll(".window-title")].map((node) => node.textContent));
+
+  const planned = await run({ verb: "open", args: { text: "Text Editor" }, mode: "dry-run" });
+  check("dryRunPostsNothing", planned.observed?.via === "dry-run" && !(await windows()).includes("Text Editor"), JSON.stringify(planned));
+
+  const opened = await run({ verb: "open", args: { text: "Text Editor" } });
+  check("opensAnApp", opened.ok && (await windows()).includes("Text Editor"), JSON.stringify(opened));
+
+  const field = await find((entry) => entry.role === "field");
+  const typed = await run({ verb: "el_type", args: { text: "typed by the agent" }, element: field });
+  const value = await page.evaluate(() => [...document.querySelectorAll("textarea")].map((node) => node.value).join(""));
+  check("typesIntoANumberedElement", typed.ok && value.includes("typed by the agent"), JSON.stringify(typed) + " " + value);
+
+  await page.evaluate(() => {
+    const panel = document.createElement("div");
+    panel.id = "settings-panel";
+    panel.style.cssText = "position:fixed;left:700px;top:600px;z-index:99999";
+    const button = document.createElement("button");
+    button.textContent = "Only the person";
+    button.addEventListener("click", () => (window.pressed = true));
+    panel.append(button);
+    document.body.append(panel);
+  });
+  const theirs = await find((entry) => entry.title === "Only the person");
+  const refused = await run({ verb: "el_press", element: theirs });
+  check("thePersonsControlsAreRefused", !refused.ok && refused.error.startsWith("system_prompt_in_front") && !(await page.evaluate(() => window.pressed)), JSON.stringify(refused));
+
+  await page.evaluate(() => window.webxfce.launch("freefall"));
+  await look();
+  const listed = (await table()).elements.map((entry) => entry.title);
+  check("freefallsOwnControlsAreNotOffered", !listed.some((title) => ["Start task", "Task for Freefall", "Use the real screen (the browser asks)"].includes(title)), JSON.stringify(listed));
+
+  await reply("confirm.request", { confirm_id: "q1", summary: "send the message", countdown_s: 60 });
+  await page.waitForSelector(".freefall-dialog .freefall-allow");
+  const allow = await page.evaluate(() => {
+    const rect = document.querySelector(".freefall-allow").getBoundingClientRect();
+    return { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2, width: innerWidth };
+  });
+  await look();
+  const shown = (await sent("media.frame.meta")).at(-1);
+  const scale = shown.width / allow.width;
+  const clicked = await run({ verb: "click", args: { x: Math.round(allow.x * scale), y: Math.round(allow.y * scale) }, frame_seq: shown.seq });
+  const pressed = await run({ verb: "press", args: { keys: ["return"] } });
+  check("anAgentCannotAnswerTheQuestion", [clicked, pressed].every((result) => !result.ok && result.error.startsWith("system_prompt_in_front")) && (await sent("confirm.reply")).length === 0, JSON.stringify([clicked, pressed]));
+  await page.click(".freefall-dialog .freefall-allow");
+  await until(async () => (await sent("confirm.reply")).length > 0, 5000);
+  check("thePersonAnswersTheQuestion", (await sent("confirm.reply"))[0].approved === true, "not approved");
+
+  const asking = await start({ verb: "open", args: { text: "Video" }, mode: "drive" });
+  await page.click(".freefall-dialog button:not(.freefall-allow)");
+  const driven = await finished(asking);
+  check("driveNeedsConsent", !driven.ok && driven.error.includes("drive needs consent"), JSON.stringify(driven));
+});

@@ -16,8 +16,9 @@ const TRAY_GLYPH = { blueman: "B", "nm-applet": "\u25C9" };
 const pad = (value) => String(value).padStart(2, "0");
 
 export class Panels {
-  constructor({ top, dock, settings, manager, shell, craft = null }) {
+  constructor({ top, dock, settings, manager, shell, craft = null, freefall = null }) {
     this.craft = craft;
+    this.freefall = freefall;
     this.top = top;
     this.dock = dock;
     this.settings = settings;
@@ -77,7 +78,7 @@ export class Panels {
     shown.splice(menuAt + 1, 0, this.sandboxNode());
     const clockAt = shown.findIndex((node) => node.dataset.plugin === "clock");
     shown.splice(clockAt < 0 ? shown.length : clockAt, 0, this.screenshotNode());
-    this.top.replaceChildren(...shown, this.craftNode());
+    this.top.replaceChildren(...shown, ...(this.freefall ? [this.freefallNode()] : []), this.craftNode());
     this.refresh();
   }
 
@@ -87,6 +88,24 @@ export class Panels {
     button.dataset.sandbox = entry.id;
     button.addEventListener("click", () => openPicker());
     return button;
+  }
+
+  freefallNode() {
+    if (!this.freefallButton) {
+      const button = el("button", { class: "freefall-indicator", "data-freefall-ui": "", hidden: "" });
+      button.addEventListener("click", () => {
+        if (this.freefall.state().working) this.freefall.stop();
+        else this.shell.launcher.open("freefall");
+      });
+      this.freefall.subscribe((state) => {
+        button.hidden = !state.ready && !state.working;
+        button.classList.toggle("working", state.working);
+        button.textContent = state.working ? "\u25ce Working \u00b7 Stop" : "\u25ce Freefall";
+        button.title = state.working ? "Stop what Freefall is doing (or press Esc twice)" : "Open Freefall";
+      });
+      this.freefallButton = button;
+    }
+    return this.freefallButton;
   }
 
   craftNode() {
