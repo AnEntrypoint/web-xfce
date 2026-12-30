@@ -180,6 +180,39 @@ await scenario("freefall-seat", { serve: "desktop", boot: false, clear: true, pa
   const byKey = await answered("q3");
   check("thePersonsReturnRefusesAndStaysOutOfTheApp", byKey === false && (await app.evaluate(() => window.keys)) === 0, JSON.stringify([byKey, await app.evaluate(() => window.keys)]));
 
+  const before = await engine.evaluate(() => window.seat.got.length);
+  await page.locator(".freefall-task").fill("say hello");
+  await page.click(".freefall-run");
+  await until(async () => (await sent("input.text.append")).length > 0, 20000);
+  const order = await engine.evaluate((from) => window.seat.got.slice(from).map((message) => message.type), before);
+  check("aTypedTaskFollowsAFreshScreenshot", order.includes("media.frame.meta") && order.indexOf("media.frame.meta") < order.indexOf("input.text.append"), JSON.stringify(order));
+  check("startingATaskLeavesNoButtonFocused", await page.evaluate(() => document.activeElement === document.body));
+
+  const box = await page.evaluate(() => {
+    const field = document.querySelector("textarea.editor");
+    field.closest(".window").style.zIndex = "100000";
+    const rect = field.getBoundingClientRect();
+    return { x: rect.left + 2, y: rect.top + 2, w: rect.width - 24, h: 40, width: innerWidth };
+  });
+  const darkIn = async (text) => {
+    await page.evaluate((value) => (document.querySelector("textarea.editor").value = value), text);
+    await look();
+    return engine.evaluate(async (area) => {
+      const bitmap = await createImageBitmap(new Blob([window.seat.jpeg], { type: "image/jpeg" }));
+      const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+      const ink = canvas.getContext("2d");
+      ink.drawImage(bitmap, 0, 0);
+      const scale = bitmap.width / area.width;
+      const pixels = ink.getImageData(area.x * scale, area.y * scale, area.w * scale, area.h * scale).data;
+      let dark = 0;
+      for (let at = 0; at < pixels.length; at += 4) if (pixels[at] < 128) dark += 1;
+      return dark;
+    }, box);
+  };
+  const [blank, written] = [await darkIn(""), await darkIn("WWWWWWWWWWWWWWWW")];
+  check("textTypedIntoAFieldIsSeen", written - blank > 100, JSON.stringify([blank, written]));
+  await page.evaluate(() => (document.querySelector("textarea.editor").closest(".window").style.zIndex = ""));
+
   const asking = await start({ verb: "open", args: { text: "Video" }, mode: "drive" });
   await page.click(".freefall-dialog button:not(.freefall-allow)");
   const driven = await finished(asking);

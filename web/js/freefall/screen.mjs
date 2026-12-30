@@ -195,7 +195,15 @@ const maskSecrets = (context, scale) => {
   }
 };
 
-const shown = (node) => !(node.nodeType === 1 && (node.matches(OWN_UI) || (node.id === "backend-frame" && !node.dataset.seated)));
+const PICTURE = "data-freefall-picture";
+const HTML = "http://www.w3.org/1999/xhtml";
+
+const undisplayed = (node) => node.namespaceURI === HTML && node.nodeName !== "STYLE" && node.ownerDocument.body?.contains(node) && node.ownerDocument.defaultView.getComputedStyle(node).display === "none";
+
+const shown = (node) => {
+  if (node.parentNode?.nodeType === 1 && node.parentNode.hasAttribute(PICTURE)) return false;
+  return !(node.nodeType === 1 && (node.matches(OWN_UI) || (node.id === "backend-frame" && !node.dataset.seated) || undisplayed(node)));
+};
 
 const fromStream = async (video, view) => {
   const canvas = document.createElement("canvas");
@@ -205,12 +213,17 @@ const fromStream = async (video, view) => {
   return canvas;
 };
 
-const PICTURE = "data-freefall-picture";
 const PLACEMENT = ["position", "left", "top", "right", "bottom", "z-index", "margin", "float", "flex", "align-self", "transform", "transform-origin", "visibility", "opacity", "clip-path", "border-radius"];
 
 const placement = (frame) => {
   const style = frame.ownerDocument.defaultView.getComputedStyle(frame);
   return PLACEMENT.map((name) => name + ":" + style.getPropertyValue(name)).join(";");
+};
+
+const showValue = (copy) => {
+  if (copy.nodeName === "TEXTAREA") copy.textContent = copy.getAttribute("value");
+  if (copy.nodeName !== "SELECT") return;
+  for (const option of copy.querySelectorAll("option")) option.toggleAttribute("selected", option.value === copy.getAttribute("value"));
 };
 
 const paint = (node, width, height, scale, pictures) =>
@@ -221,6 +234,7 @@ const paint = (node, width, height, scale, pictures) =>
     filter: shown,
     backgroundColor: getComputedStyle(node.ownerDocument.body).backgroundColor,
     features: { restoreScrollPosition: true },
+    onCloneEachNode: showValue,
     onCloneNode: (copy) => {
       for (const framed of copy.querySelectorAll("[" + PICTURE + "]")) {
         const picture = pictures.get(framed.getAttribute(PICTURE));

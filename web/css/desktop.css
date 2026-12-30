@@ -183,7 +183,7 @@ html, body { margin: 0; height: 100%; overflow: hidden; background: #1c2a3c; col
 .sm-rows { flex: 1; overflow: auto; padding: 0 8px 8px; }
 .sm-row { display: grid; grid-template-columns: minmax(8em, 1fr) minmax(0, 180px); gap: 8px; align-items: center; padding: 3px 0; border-bottom: 1px solid #eceef1; font-size: 12px; }
 .sm-path { overflow-wrap: anywhere; color: #444; }
-.sm-row input[type="text"], .sm-row input[type="number"] { width: 100%; padding: 2px 4px; font: inherit; }
+.sm-row input[type="text"], .sm-row input[type="number"], .sm-row input[type="password"], .sm-row select { width: 100%; padding: 2px 4px; font: inherit; }
 
 .window { box-shadow: var(--win-shadow, none); }
 .window:not(.active) { opacity: var(--inactive-opacity, 1); }

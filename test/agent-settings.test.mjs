@@ -40,4 +40,23 @@ await scenario("agent-settings", { serve: "desktop", viewport: { width: 1280, he
   check("typedKeyIsSaved", result.saved[1].apiKey === "k-test");
   check("paneFollowsChangesMadeElsewhere", result.followed.model === "m7" && result.followed.provider === "p7" && result.followed.placeholder === "••••wxyz");
   check("detachedPaneUnsubscribes", result.listenersLeft === 0);
+
+  const chosen = await page.evaluate(async () => {
+    const { agentSettingsForm } = await import("/js/agent-settings.mjs");
+    const saved = [];
+    const presets = [{ id: "one", name: "One", baseUrl: "https://one.example/v1", model: "m-one" }, { id: "two", name: "Two", baseUrl: "https://two.example/v1", model: "m-two" }];
+    const stub = { contentWindow: { THEBIRD_SETTINGS: { get: () => ({ apiKey: "not set", model: "", provider: "", baseUrl: "", fallbackModels: "" }), save: (patch) => saved.push(patch), providers: () => presets } } };
+    const root = agentSettingsForm({ frame: () => stub });
+    document.body.append(root);
+    await new Promise((resolve) => setTimeout(resolve, 600));
+    const select = root.querySelector("select");
+    const before = select.selectedOptions[0].textContent;
+    select.value = "two";
+    select.dispatchEvent(new Event("change"));
+    root.querySelector('input[name="apiKey"]').value = "k-two";
+    root.querySelector("form").dispatchEvent(new Event("submit", { cancelable: true }));
+    root.remove();
+    return { before, saved };
+  });
+  check("choosingAProviderFillsItsAddressAndModel", chosen.before === "Choose a provider" && chosen.saved[0]?.baseUrl === "https://two.example/v1" && chosen.saved[0].model === "m-two" && chosen.saved[0].provider === "Two" && chosen.saved[0].apiKey === "k-two", JSON.stringify(chosen));
 });
