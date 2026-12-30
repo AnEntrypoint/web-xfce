@@ -35,7 +35,7 @@ await scenario("engine-seat-thebird", { serve: "desktop", boot: false, need, pag
   check("typingInTheTerminalRunsACommand", Boolean(await until(() => frame.evaluate(() => /seated-ok\s*\n\s*seated-ok/.test(document.body.innerText) || document.body.innerText.split("seated-ok").length > 2), 15000, 300)));
 
   const ui = await frameOf(page, (item) => item.url().includes("freddie-ui"), 20000);
-  check("freddieStillListsItsWorkspacesThroughTheSeatedFrame", Boolean(await until(() => ui.evaluate(() => /Workspaces/.test(document.body.innerText)), 15000, 300)));
+  check("freddieConnectsAndListsItsWorkspacesThroughTheSeatedFrame", Boolean(await until(() => ui.evaluate(() => /Workspaces/.test(document.body.innerText) && /Select model/.test(document.body.innerText) && !/Reconnecting/.test(document.body.innerText)), 30000, 300)));
 
   const bootBefore = await frame.evaluate(() => performance.timeOrigin);
   await page.evaluate(() => window.webxfce.windows().filter((win) => win.appId === "thebird").forEach((win) => window.webxfce.close(win.id)));
