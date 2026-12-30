@@ -153,6 +153,33 @@ await scenario("freefall-seat", { serve: "desktop", boot: false, clear: true, pa
   }, await page.evaluate(() => innerWidth));
   check("anAppThatPaintsItsOwnCanvasIsSeen", seen[0] > 200 && seen[1] < 60 && seen[2] < 60, JSON.stringify(seen));
 
+  const app = page.frames().find((frame) => frame.parentFrame() === page.mainFrame() && frame.url() === "about:srcdoc");
+  const ask = async (confirm_id) => {
+    await app.evaluate(() => {
+      const field = document.querySelector("input") ?? document.body.appendChild(document.createElement("input"));
+      window.lost = 0;
+      window.keys = 0;
+      field.onblur = () => (window.lost += 1);
+      field.onkeydown = () => (window.keys += 1);
+      field.focus();
+    });
+    await reply("confirm.request", { confirm_id, summary: "press return", countdown_s: 60 });
+    await page.waitForSelector(".freefall-dialog");
+  };
+  const answered = async (confirm_id) => {
+    await until(async () => (await sent("confirm.reply")).some((data) => data.confirm_id === confirm_id), 5000);
+    return (await sent("confirm.reply")).find((data) => data.confirm_id === confirm_id).approved;
+  };
+  await page.click('iframe[data-craft="stubcraft"]', { position: { x: 5, y: 5 } });
+  await ask("q2");
+  await page.click(".freefall-dialog .freefall-allow");
+  const allowed = await answered("q2");
+  check("askingLeavesTheAppItsKeyboard", allowed === true && (await app.evaluate(() => window.lost)) === 0, JSON.stringify([allowed, await app.evaluate(() => window.lost)]));
+  await ask("q3");
+  await page.keyboard.press("Enter");
+  const byKey = await answered("q3");
+  check("thePersonsReturnRefusesAndStaysOutOfTheApp", byKey === false && (await app.evaluate(() => window.keys)) === 0, JSON.stringify([byKey, await app.evaluate(() => window.keys)]));
+
   const asking = await start({ verb: "open", args: { text: "Video" }, mode: "drive" });
   await page.click(".freefall-dialog button:not(.freefall-allow)");
   const driven = await finished(asking);
