@@ -13,6 +13,7 @@ addEventListener("message", (event) => {
   if (message.kind !== "send") return;
   if (typeof message.data !== "string") {
     seat.media = { kind: message.data[0], bytes: message.data.length };
+    seat.jpeg = message.data.slice(13);
     return;
   }
   const sent = JSON.parse(message.data);
@@ -112,6 +113,34 @@ await scenario("freefall-seat", { serve: "desktop", boot: false, clear: true, pa
   await page.click(".freefall-dialog .freefall-allow");
   await until(async () => (await sent("confirm.reply")).length > 0, 5000);
   check("thePersonAnswersTheQuestion", (await sent("confirm.reply"))[0].approved === true, "not approved");
+
+  await page.evaluate(() => {
+    const frame = document.createElement("iframe");
+    frame.dataset.craft = "stubcraft";
+    frame.style.cssText = "position:fixed;left:900px;top:500px;width:200px;height:100px;border:0;z-index:99999";
+    frame.srcdoc = `<body style="margin:0"><canvas width="200" height="100" style="display:block"></canvas><script>
+      document.querySelector("canvas").getContext("webgl2");
+      const picture = document.createElement("canvas");
+      picture.width = 200;
+      picture.height = 100;
+      const ink = picture.getContext("2d");
+      ink.fillStyle = "#f00";
+      ink.fillRect(0, 0, 200, 100);
+      window.stubcraft = { screenshot: async () => ({ base64: picture.toDataURL("image/png").split(",")[1] }) };
+    </scr` + `ipt>`;
+    document.body.append(frame);
+  });
+  await until(() => page.evaluate(() => Boolean(document.querySelector('iframe[data-craft="stubcraft"]').contentWindow.stubcraft)), 5000);
+  await look();
+  const seen = await engine.evaluate(async (width) => {
+    const bitmap = await createImageBitmap(new Blob([window.seat.jpeg], { type: "image/jpeg" }));
+    const canvas = new OffscreenCanvas(bitmap.width, bitmap.height);
+    const ink = canvas.getContext("2d");
+    ink.drawImage(bitmap, 0, 0);
+    const scale = bitmap.width / width;
+    return [...ink.getImageData(Math.round(1000 * scale), Math.round(550 * scale), 1, 1).data];
+  }, await page.evaluate(() => innerWidth));
+  check("anAppThatPaintsItsOwnCanvasIsSeen", seen[0] > 200 && seen[1] < 60 && seen[2] < 60, JSON.stringify(seen));
 
   const asking = await start({ verb: "open", args: { text: "Video" }, mode: "drive" });
   await page.click(".freefall-dialog button:not(.freefall-allow)");
