@@ -1,6 +1,6 @@
 # Freefall
 
-The desktop is a [Freefall](https://github.com/walidboulanouar/freefall) client: agents see its windows and drive them with a pointer and keyboard of their own. Freefall's brain is the upstream Python program, run by the thebird page in the Terminal engine; the desktop plays the part the native client plays on a computer. Nothing is installed.
+The desktop is a [Freefall](https://github.com/walidboulanouar/freefall) client: agents see its windows and drive them with a pointer and keyboard of their own. Freefall's brain is the upstream program translated to JavaScript, run by the thebird page in the Terminal engine; the desktop plays the part the native client plays on a computer. Nothing is installed.
 
 ## Use
 
