@@ -537,6 +537,7 @@ export class Launcher {
     const stage = el("div", { class: "craft-stage" });
     const footer = el("div", { class: "craft-status" });
     let frame = null;
+    let checked = false;
     const card = (status) => {
       if (status.state === "downloading") {
         const percent = progressOf(status);
@@ -562,7 +563,7 @@ export class Launcher {
     const paint = () => {
       const status = this.craft ? this.craft.status(app.id) : { id: app.id, state: "idle" };
       footer.textContent = this.craft ? craftStatusText(app.name, status) : app.name + ": loader not connected";
-      const url = this.craft?.urls.get(app.id);
+      const url = checked ? this.craft?.urls.get(app.id) : undefined;
       if (url && !frame) {
         frame = el("iframe", { class: "web-frame craft-frame", src: url + query, title: app.name, allow: "clipboard-read; clipboard-write; fullscreen", "data-craft": app.id });
         stage.replaceChildren(frame);
@@ -570,7 +571,7 @@ export class Launcher {
       } else if (url && frame && frame.dataset.url !== url) {
         frame.src = url + query;
       }
-      if (frame) frame.dataset.url = url;
+      if (frame && url) frame.dataset.url = url;
       if (!frame) stage.replaceChildren(card(status));
     };
     const craftWindow = this.manager.open({
@@ -609,7 +610,10 @@ export class Launcher {
         if (event.detail.app === app.id || event.detail.type === "unreachable" || event.detail.type === "refresh") paint();
       };
       this.craft.addEventListener("change", listener);
-      this.craft.open(app.id).then(paint, paint);
+      this.craft.open(app.id).then(() => {
+        checked = true;
+        paint();
+      }, paint);
     }
   }
 

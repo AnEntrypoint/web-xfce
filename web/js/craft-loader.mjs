@@ -28,7 +28,7 @@ export const progressOf = (status) => (status.total ? Math.min(100, Math.floor((
 export const progressText = (name, status) => {
   const percent = progressOf(status);
   const what = status.unit === "files" ? "file " + (status.received + 1 > status.total ? status.total : status.received + 1) + " of " + status.total : formatBytes(status.received) + " of " + formatBytes(status.total);
-  return "Downloading " + name + " " + (status.available ?? "") + ": " + (percent === null ? "starting" : what + " (" + percent + "%)") + (status.file ? "  " + status.file : "");
+  return "Downloading " + [name, status.available ?? status.version].filter(Boolean).join(" ") + ": " + (percent === null ? "starting" : what + " (" + percent + "%)") + (status.file ? "  " + status.file : "");
 };
 
 export const craftStatusText = (name, status) => {
