@@ -287,7 +287,7 @@
       "name": "opencode CLI",
       "icon": "\u232c",
       "kind": "web",
-      "url": "{backend}/",
+      "url": "{backend}/?embed=term",
       "run": "opencode",
       "width": 980,
       "height": 620,
