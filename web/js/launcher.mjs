@@ -682,7 +682,8 @@ export class Launcher {
   }
 
   openWeb(app, options = {}) {
-    if (!options.run && this.backend.appUrl(app) === this.backend.rootUrl() && !seatOf(engineFrame(this.backend.rootUrl()))) return this.openEngineWindow(app);
+    const run = options.run ?? app.run;
+    if (!run && this.backend.appUrl(app) === this.backend.rootUrl() && !seatOf(engineFrame(this.backend.rootUrl()))) return this.openEngineWindow(app);
     this.manager.open({
       appId: app.id,
       title: app.name,
@@ -692,11 +693,11 @@ export class Launcher {
       render: (body) => {
         const frame = el("iframe", {
           class: "web-frame",
-          src: options.run ? this.backend.terminalUrl(options.run) : this.backend.appUrl(app),
+          src: run ? this.backend.terminalUrl(run) : this.backend.appUrl(app),
           title: app.name,
           allow: "clipboard-read; clipboard-write; fullscreen",
         });
-        const backendPage = options.run || this.backend.appUrl(app) === this.backend.rootUrl();
+        const backendPage = run || this.backend.appUrl(app) === this.backend.rootUrl();
         body.append(backendPage ? seatFrame(frame) : frame);
       },
     });
