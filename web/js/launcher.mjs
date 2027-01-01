@@ -12,6 +12,12 @@ import { WORKSPACE } from "./workspace-fs.mjs";
 import { ICON_GLYPH, launcherEntries, showsInXfce } from "./launchers.mjs";
 import { KEYS, storage as sandboxStorage, openPicker } from "./sandbox.mjs";
 
+const commandUrl = (page, command) => {
+  const url = new URL(page, window.location.href);
+  url.searchParams.set("run", command);
+  return url.href;
+};
+
 export class Launcher {
   constructor({ manager, apps, backend, freddie, craft = null }) {
     this.manager = manager;
@@ -682,7 +688,8 @@ export class Launcher {
   }
 
   openWeb(app, options = {}) {
-    if (!options.run && this.backend.appUrl(app) === this.backend.rootUrl() && !seatOf(engineFrame(this.backend.rootUrl()))) return this.openEngineWindow(app);
+    const run = options.run ?? app.run;
+    if (!run && this.backend.appUrl(app) === this.backend.rootUrl() && !seatOf(engineFrame(this.backend.rootUrl()))) return this.openEngineWindow(app);
     this.manager.open({
       appId: app.id,
       title: app.name,
@@ -692,11 +699,11 @@ export class Launcher {
       render: (body) => {
         const frame = el("iframe", {
           class: "web-frame",
-          src: options.run ? this.backend.terminalUrl(options.run) : this.backend.appUrl(app),
+          src: options.run ? this.backend.terminalUrl(options.run) : app.run ? commandUrl(this.backend.appUrl(app), app.run) : this.backend.appUrl(app),
           title: app.name,
           allow: "clipboard-read; clipboard-write; fullscreen",
         });
-        const backendPage = options.run || this.backend.appUrl(app) === this.backend.rootUrl();
+        const backendPage = run || this.backend.appUrl(app) === this.backend.rootUrl();
         body.append(backendPage ? seatFrame(frame) : frame);
       },
     });

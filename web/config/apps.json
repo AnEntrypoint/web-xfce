@@ -283,6 +283,31 @@
       "height": 620
     },
     {
+      "id": "opencode",
+      "name": "opencode CLI",
+      "icon": "\u232c",
+      "kind": "web",
+      "url": "{backend}/?embed=term",
+      "run": "opencode",
+      "width": 980,
+      "height": 620,
+      "categories": [
+        "Development"
+      ]
+    },
+    {
+      "id": "opencode-gui",
+      "name": "opencode GUI",
+      "icon": "\u25a3",
+      "kind": "web",
+      "url": "{backend}/web/opencode/gui.html",
+      "width": 1100,
+      "height": 720,
+      "categories": [
+        "Development"
+      ]
+    },
+    {
       "id": "servers",
       "name": "Servers",
       "icon": "\ud83d\udda7",
