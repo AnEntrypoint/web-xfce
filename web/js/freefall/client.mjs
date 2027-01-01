@@ -7,6 +7,7 @@ const SETTLE_MS = 250;
 const INPUT_GAP_MS = 100;
 const BUSY_GAP_MS = 500;
 const KEPT = 32;
+const KEPT_FRAMES = 20000;
 const FOCUS_WAIT_MS = 1500;
 const LONGEST_WAIT_MS = 10000;
 const BUSY = new Set(["Thinking", "Working"]);
@@ -29,9 +30,9 @@ const media = (kind, ts, seq, payload) => {
   return bytes;
 };
 
-const remember = (map, key, value) => {
+const remember = (map, key, value, kept = KEPT) => {
   map.set(key, value);
-  if (map.size > KEPT) map.delete(map.keys().next().value);
+  if (map.size > kept) map.delete(map.keys().next().value);
 };
 
 export const createSession = ({ send, hooks, pointer, keyboard }) => {
@@ -80,7 +81,7 @@ export const createSession = ({ send, hooks, pointer, keyboard }) => {
     if (closed) return;
     frameSeq += 1;
     const seq = frameSeq;
-    remember(frames, seq, { width: shot.width, height: shot.height, cssWidth: window.innerWidth, cssHeight: window.innerHeight });
+    remember(frames, seq, { width: shot.width, height: shot.height, cssWidth: window.innerWidth, cssHeight: window.innerHeight }, KEPT_FRAMES);
     send(media(1, now(), seq, shot.jpeg));
     emit("media.frame.meta", { seq, width: shot.width, height: shot.height, display: DISPLAY, scale: shot.width / window.innerWidth, captured });
     const read = readElements(shot);
